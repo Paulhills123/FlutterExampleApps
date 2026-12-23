@@ -1,0 +1,65 @@
+# UNN Campus Life
+
+Goal: an open-world game about student life at the University of Nigeria, Nsukka (UNN). The environment comes first, then the gameplay. The owner is Paul, a student there. He will add photos of real buildings; use them to correct the models.
+
+## Start here
+- `game/` is a working browser version (three.js r160, plain JavaScript, no build step). Run `python3 -m http.server` inside `game/` and open http://localhost:8000. It works offline: three.js and the Overpass font are in `game/lib/`.
+- `game/main.js` is the engine: ground, buildings, roads, trees, player, camera, map. `game/scenery.js` is everything that dresses the campus: lane markings, parking bays, street lights, power lines, signboards, water tanks, vehicles, benches, bins, snack stalls and the distant hills. Each kind has its own block there.
+- `tools/walk_check.js` walks the player along every road and lists where it gets stuck. Run it after adding anything solid.
+- `map/UNN_campus_map.png` shows the whole campus with its boundary, gates and building types.
+- `map/UNN_campus.geojson` holds everything in longitude and latitude. Filter by `properties.layer`: boundary (1), building (1307), road (375), gate (5), stadium (5), arena (1), sports (11), car_park (3), tree (17395).
+- `map/UNN_building_list.csv` lists the 1307 buildings. The IDs (such as B0365) match the GeoJSON and the on-screen label in the game.
+- `map/UNN_departments.json` lists 64 departments in the 10 faculties of the Nsukka campus. `status` says how sure the location is: 7 have a building named on the map, 14 have no known location, and the rest point to their faculty building only. Department names come from unn.edu.ng/academics/faculties. That page may be out of date and its Agriculture list looks short. Political Science was added from the map, and Computer Education, Home Economics and Vocational Teacher Education were moved to the Faculty of VTE by us. Ask Paul to check.
+- `photos/` is where Paul puts his own photos and videos, named after building IDs. `FILMING_CHECKLIST.csv` shows what is still needed. Read it at the start of each session. For videos, pull still frames with ffmpeg and study those.
+
+## `game/campus.json`
+Local metres: x is east, y is north. Origin is longitude 7.4073165, latitude 6.864522. In three.js a point is (x, height, -y).
+Coordinates in flat arrays are in tenths of a metre: [x1, y1, x2, y2, ...]. `gates[].p`, `gs`, `gx0`, `gy0`, `gw` and `gh` are in whole metres.
+- `b`: buildings, each [id, name, index into `cats`, floors, floor count source: 0 estimate / 1 map / 2 ground photo, index into `roofs`, outline, courtyard outlines, roof wings, 1 if cone roof, footprint m2, facade style: '' generic, or lib / arts / pharm / gs / admin / ias / shade]. A roof wing is [centre x, centre y, length, width, angle in radians], in metres.
+- `trees`: flat [x, y, crown radius, ...]. `roads`: [points, width in metres, 0 tarred / 1 dirt / 2 footpath, name].
+- `stad`: `inn` and `out` are matching inner and outer edges of the stadium seating; `west` stands (the second is covered); `aro` and `ari` are the arena's outer and inner edges; `pitch`, `ground` and `tents`.
+- `lei`: sports areas and pools. `park`: car parks. `bnd`: boundary. `town`: buildings outside. `gates`: p position, a heading in radians, w width, ok 1 if the position is confirmed.
+- `z`: ground heights in tenths of a metre relative to the Main Gate (about 410 m above sea level). Grid of `ny` rows by `nx` columns, `gs` metres apart, starting at the north-west corner (`gx0`, `gy0`), going east then south.
+- `ground.jpg` covers 2884.7 m east by 2240.4 m south from that same corner.
+
+## What is real and what is a guess
+- From OpenStreetMap: most building outlines, roads and names.
+- Traced from a satellite photo: 80 or so extra buildings, the stadium seating, the arena, trees and the boundary. The boundary is not from an official plan.
+- Estimates: nearly all floor counts, all wall designs, windows and doors, the look of every gate, and the positions of any gate marked "estimated".
+- Also guesses: the spot and look of every street light, power pole, water tank, signboard, bench, bin, stall and parked vehicle, which trees are flame trees or plantains, and the shape of the hills. Signboard and street names are from the map, with obvious spelling slips corrected on screen (`spell` in `main.js`); the raw names in `campus.json` are unchanged.
+- Tree crowns are traced. A trunk that would stand on a road or in a wall is moved up to 5 m, or left out.
+- The part-built blocks in the north-west follow the photo and may be finished now. Ask Paul.
+- Do not present a guess as fact. Ask Paul or use his photos.
+
+## Landmarks already matched to photos (viewed on Wikimedia Commons, as reference only)
+- Main Gate: long white sign with dark lettering on green posts; about 40 m behind it a red-roofed gatehouse on green and white pillars with twin pale pylons; oil palms on the south side.
+- Nnamdi Azikiwe Library (B0713): 3 visible floors, cream walls behind a blue sun-shade grid, two courtyards, white and green fence, tall narrow trees in front.
+- Faculty of Arts (B0797, B0798): 4 floors, red-brown concrete, deep vertical fins, wide sloping canopy at the roof.
+- Pharmaceutical Sciences (B0726): 4 floors, brown columns, khaki walls, honeycomb grilles, blue roof edge. A second photo shows the same blue roof beside the main dual carriageway, which fits this footprint.
+- General Studies (B0851): 3 floors, green panels, cream frame. Still missing: the curved cream tower, golden lions monument and teal car shades. Their exact spots are unknown.
+- Administration building (B0860): 2 floors, white, arched bays, rounded porch on the south side, teal car shades beside it. OpenStreetMap calls it the VC building and says 6 floors.
+- Institute of African Studies (B0876): 3 floors, white with cream-yellow bands, curved front, wide entrance canopy (not modelled yet). The photo shows a curved building in open land. This footprint is the best match, but it is NOT confirmed. OpenStreetMap puts the institute at B0912.
+- Fountain garden in front of the administration building: a round pool with a stone pedestal. A lion statue stands on the real one. It is an artwork, so the game has a plain pedestal. Ask UNN before copying the statue or the university logo.
+- Stadium: weathered dark concrete terraces with rails on top, worn red track, bare red earth, hills behind. Students exercise and play football there in the morning.
+- Kerbs are painted black and white.
+
+## Rules
+- Keep the credit "(c) OpenStreetMap contributors" visible in the game. The data is under the ODbL licence, which has share-alike terms for adapted databases.
+- Check Esri's World Imagery terms before a commercial release, because some features were traced from it.
+- Keep building IDs stable, since Paul reports corrections by ID.
+- It must run well on a phone. Test at 430 x 860. Put repeated objects through `pool()` in `scenery.js`, which draws only the ones near the player.
+
+## Student life: confirmed facts to build on
+- The university calls its students Lions and Lionesses, and the campus "the Den" (from public reviews).
+- The Nsukka campus has 10 faculties. Law, Business Administration, Environmental Studies and the medical faculties are at other campuses, so do not place them here.
+- There are many campus fellowships. Christ Church Chapel and St Peter's Chaplaincy are on the map.
+- Do not invent real staff, real students or prices. Use fictional characters. Ask Paul about hostel rooms, shuttle routes, food, slang, exams and daily routine.
+- UNN's name, logo and statues belong to others. Ask the university before a public or paid release.
+
+## Work in stages
+Finish and test one stage before starting the next: (1) correct buildings from photos, (2) one hostel room and one lecture hall inside, (3) other students and shuttles, (4) day clock, lectures, food, money and energy, (5) tasks and story.
+
+## Good next steps
+1. Replace the Main Gate, library, a hostel and a staff house with models based on Paul's photos.
+2. Add interiors for a hostel room and a lecture hall.
+3. Add other students, a day clock and simple daily goals (lectures, food, money, energy).

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>UNN Campus Life</title>
+<meta name="claude:search" content="A 3D open-world walk through the University of Nigeria, Nsukka campus, like a third-person game. You steer a student with a thumb stick or keyboard, run, jump, climb the stadium stands, fly a drone view and tap a map to jump to gates, hostels, the library or the arena. Sunlit red-earth campus with trees, houses and roads.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>
+@font-face{font-family:Overpass;font-weight:500;font-display:swap;src:url(lib/overpass-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:Overpass;font-weight:700;font-display:swap;src:url(lib/overpass-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:Overpass;font-weight:900;font-display:swap;src:url(lib/overpass-latin-900-normal.woff2) format('woff2')}
+
+:root{--earth:#a8472a;--cream:#fbf1da;--leaf:#17382b;--sun:#ffc64a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#17382b;color:var(--cream);font:500 16px/1.4 Overpass,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{display:block}#view{position:fixed;inset:0;width:100%;height:100%}
+button{font:700 15px/1.1 Overpass,system-ui,sans-serif;color:var(--cream);background:rgba(23,56,43,.86);border:0;border-radius:10px;min-height:46px;padding:0 14px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--sun)}
+[hidden]{display:none!important}
+</style></head><body>
+<canvas id="view" aria-label="3D view of the campus"></canvas>
+<style>
+#hud{position:fixed;inset:0;pointer-events:none}#hud>*{position:absolute}#hud button,#mini{pointer-events:auto}
+#where{left:12px;top:12px;max-width:calc(100% - 156px);background:rgba(23,56,43,.86);border-radius:10px;padding:9px 13px}
+#where b{display:block;font-weight:900;font-size:18px;line-height:1.15}#where span{font-size:14px}
+#mini{right:12px;top:12px;width:124px;height:124px;border-radius:50%;border:4px solid var(--cream);background:#b9a878;padding:0;overflow:hidden}
+#mini canvas{width:116px;height:116px}
+#acts{right:12px;bottom:22px;display:grid;grid-template-columns:repeat(2,84px);gap:8px}#acts button{padding:0 6px}#run[aria-pressed=true]{background:var(--sun);color:#2b1a08}
+#stick{width:124px;height:124px;border-radius:50%;background:rgba(251,241,218,.2);border:3px solid rgba(251,241,218,.6);left:22px;bottom:26px}
+#nub{position:absolute;left:35px;top:35px;width:48px;height:48px;border-radius:50%;background:var(--cream)}
+</style>
+<div id="hud" hidden>
+<div id="where" aria-live="off"><b id="wn"></b><span id="wd"></span></div>
+<button id="mini" aria-label="Open the campus map"><canvas width="232" height="232"></canvas></button>
+<div id="stick"><div id="nub"></div></div>
+<div id="acts"><button id="mode">Drone view</button><button id="time">Evening</button><button id="run" aria-pressed="false">Run</button><button id="jump">Jump</button></div>
+</div>
+<style>
+#map{position:fixed;inset:0;background:#17382b;display:flex;flex-direction:column;padding:12px;gap:10px;touch-action:auto}
+#map header{display:flex;justify-content:space-between;align-items:center;gap:10px}#map h2{margin:0;font-weight:900;font-size:22px}
+#mc{flex:1;min-height:0;position:relative}#mc canvas{position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%;border-radius:8px;cursor:crosshair}
+#find{font:500 16px Overpass,system-ui,sans-serif;min-height:46px;border:0;border-radius:10px;padding:0 14px;background:var(--cream);color:#17382b;width:100%;max-width:560px;user-select:text;-webkit-user-select:text}#find:focus-visible{outline:3px solid var(--sun)}#res{display:flex;flex-direction:column;gap:6px;max-width:560px}#res button{text-align:left;padding:8px 14px}#res button:disabled{opacity:.75;cursor:default}#res button{background:rgba(251,241,218,.14)}#res span{display:block;font-weight:500;font-size:13px;margin-top:3px}
+#pl{display:flex;flex-wrap:wrap;gap:7px}#pl button{background:var(--earth);min-height:44px;font-size:14px;padding:0 12px}
+#map p{margin:0;font-size:13px}
+</style>
+<section id="map" hidden><header><h2>Tap anywhere to go there</h2><button id="mx" style="background:var(--earth)">Close</button></header><input id="find" type="search" placeholder="Find a department or building" aria-label="Find a department or building" autocomplete="off"><div id="res"></div><div id="mc"></div><div id="pl"></div>
+<p>Red: storey buildings. Blue: bungalows. Purple: large single-storey. Grey: part-built. Yellow: small shops.</p></section>
+<style>
+#start{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:24px 22px 34px;background:linear-gradient(rgba(23,56,43,0) 25%,rgba(23,56,43,.93) 72%)}
+#start h1{font-weight:900;font-size:clamp(38px,10vw,64px);line-height:1;margin:0 0 10px;max-width:12ch}#start p{margin:0 0 14px;max-width:52ch}
+#go{background:var(--earth);font-size:19px;min-height:56px;max-width:420px}#bar{height:8px;border-radius:4px;background:rgba(251,241,218,.25);max-width:420px;margin-bottom:14px;overflow:hidden}#bar i{display:block;height:100%;width:2%;background:var(--sun)}
+#start small{font-size:13px;margin-top:14px;max-width:70ch;opacity:.9}
+</style>
+<section id="start"><h1>UNN Campus Life</h1>
+<p>Left thumb walks, right thumb looks around. On a computer, use W A S D, drag to look, Shift to run and Space to jump.</p>
+<div id="bar"><i></i></div><button id="go" disabled>Loading the campus</button>
+<small>Buildings and roads © OpenStreetMap contributors (ODbL). Extra buildings, trees and boundary traced from Esri World Imagery. Main Gate, library, Arts, Pharmacy, General Studies, administration and African Studies follow public photos (Wikimedia Commons). Most other walls, heights and three gates are estimates, and so are the street lights, poles, water tanks, signboards, stalls and vehicles. A student project, not an official University of Nigeria product.</small></section>
+<script src="lib/three.min.js"></script>
+<script src="scenery.js"></script>
+<script src="main.js"></script>
+</body></html>

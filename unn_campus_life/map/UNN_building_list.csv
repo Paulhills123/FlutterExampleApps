@@ -1,0 +1,1308 @@
+﻿ID,Name,Type,Floors,Floors source,Footprint m2,Length m,Width m,Roof colour in photo,Outline from,Latitude,Longitude
+B0001,,unfinished,1,estimated,907,40.3,25.6,pale,satellite photo,6.873395,7.402791
+B0002,,unfinished,1,estimated,852,40.3,24.0,pale,satellite photo,6.873602,7.40295
+B0003,,bungalow,1,estimated,142,18.0,9.9,grey,map,6.873417,7.406095
+B0004,,bungalow,1,estimated,144,22.6,9.5,grey,map,6.873403,7.406332
+B0005,,unfinished,1,estimated,782,39.5,22.5,pale,satellite photo,6.872427,7.401697
+B0006,,under construction,3,estimated,777,39.3,24.8,pale,map,6.872614,7.402001
+B0007,,under construction,3,estimated,770,39.8,23.0,grey,map,6.872825,7.402157
+B0008,,under construction,3,estimated,625,39.0,19.3,pale,map,6.872475,7.402415
+B0009,,unfinished,1,estimated,977,43.4,25.6,pale,satellite photo,6.872907,7.402473
+B0010,,unfinished,1,estimated,914,41.8,24.8,pale,satellite photo,6.873136,7.402631
+B0011,,unfinished,1,estimated,828,41.8,22.5,pale,satellite photo,6.872797,7.402847
+B0012,,unfinished,1,estimated,809,39.5,23.2,pale,satellite photo,6.873273,7.403222
+B0013,,under construction,3,estimated,916,40.0,25.9,grey,map,6.872493,7.40337
+B0014,,under construction,3,estimated,671,38.0,20.4,grey,map,6.872974,7.403686
+B0015,,under construction,3,estimated,949,41.6,24.8,pale,map,6.872364,7.403782
+B0016,,under construction,3,estimated,820,39.3,24.4,grey,map,6.872618,7.403942
+B0017,,single-storey block,1,estimated,695,38.5,21.8,pale,map,6.872853,7.404098
+B0018,,bungalow,1,estimated,88,12.1,7.3,pale,satellite photo,6.873312,7.405711
+B0019,,bungalow,1,estimated,107,12.2,11.2,pale,map,6.872693,7.405715
+B0020,,bungalow,1,estimated,154,12.4,12.4,grey,satellite photo,6.87248,7.405747
+B0021,,bungalow,1,estimated,126,11.6,10.8,pale,satellite photo,6.872466,7.40575
+B0022,,bungalow,1,estimated,96,13.2,7.3,grey,map,6.873156,7.405941
+B0023,,bungalow,1,estimated,87,11.7,7.4,grey,map,6.872545,7.405976
+B0024,,bungalow,1,estimated,72,10.2,7.0,pale,map,6.872757,7.406067
+B0025,,bungalow,1,estimated,218,23.4,13.1,grey,map,6.873146,7.406202
+B0026,,bungalow,1,estimated,83,10.5,8.0,brown,map,6.872821,7.40627
+B0027,,bungalow,1,estimated,208,23.4,12.8,pale,map,6.872571,7.406298
+B0028,,bungalow,1,estimated,77,12.6,6.1,brown,map,6.87258,7.406581
+B0029,,bungalow,1,estimated,376,45.0,13.3,grey,map,6.873143,7.406654
+B0030,,bungalow,1,estimated,170,22.7,7.5,brown,map,6.872686,7.40688
+B0031,,bungalow,1,estimated,170,23.7,11.4,grey,map,6.873366,7.406922
+B0032,,bungalow,1,estimated,196,24.1,12.7,grey,map,6.873145,7.407096
+B0033,,bungalow,1,estimated,114,13.8,8.3,grey,map,6.872562,7.407104
+B0034,,bungalow,1,estimated,208,23.0,17.4,grey,map,6.872814,7.407215
+B0035,,bungalow,1,estimated,178,17.0,10.4,pale,map,6.87275,7.407548
+B0036,,bungalow,1,estimated,220,24.5,12.7,grey,map,6.873075,7.407571
+B0037,,bungalow,1,estimated,277,20.4,13.6,grey,map,6.873041,7.407876
+B0038,,bungalow,1,estimated,240,22.0,10.9,pale,map,6.872699,7.407885
+B0039,,bungalow,1,estimated,110,15.2,7.3,grey,map,6.87292,7.407996
+B0040,,bungalow,1,estimated,64,12.0,5.3,grey,map,6.872833,7.408002
+B0041,,bungalow,1,estimated,245,21.2,13.6,grey,map,6.872678,7.408402
+B0042,,bungalow,1,estimated,337,29.0,14.4,pale,map,6.87305,7.408418
+B0043,,bungalow,1,estimated,185,14.6,12.7,grey,map,6.872704,7.409063
+B0044,,bungalow,1,estimated,57,9.2,6.2,brown,map,6.872529,7.409199
+B0045,,bungalow,1,estimated,242,20.8,13.7,grey,map,6.87265,7.409421
+B0046,,small shop or shed,1,estimated,42,8.5,5.0,brown,map,6.872405,7.409638
+B0047,,bungalow,1,estimated,121,21.5,5.6,brown,map,6.872478,7.40966
+B0048,,small shop or shed,1,estimated,41,8.1,5.2,grey,map,6.872389,7.409724
+B0049,,bungalow,1,estimated,238,21.3,12.6,pale,map,6.872594,7.410256
+B0050,,small shop or shed,1,estimated,39,8.0,4.9,grey,map,6.872405,7.41039
+B0051,,bungalow,1,estimated,322,21.1,20.4,pale,map,6.872528,7.410599
+B0052,,small shop or shed,1,estimated,36,10.5,3.4,grey,map,6.872354,7.410792
+B0053,,bungalow,1,estimated,170,17.8,9.6,grey,map,6.872504,7.410966
+B0054,,bungalow,1,estimated,280,27.7,10.1,grey,map,6.872375,7.411433
+B0055,,small shop or shed,1,estimated,32,5.7,5.6,brown,map,6.87144,7.399226
+B0056,,bungalow,1,estimated,54,7.7,7.0,pale,satellite photo,6.871312,7.399521
+B0057,,bungalow,1,estimated,260,33.2,7.9,brown,map,6.871819,7.399579
+B0058,,bungalow,1,estimated,70,10.1,7.0,pale,satellite photo,6.871472,7.399616
+B0059,,unfinished,1,estimated,782,67.4,13.2,pale,satellite photo,6.871357,7.399998
+B0060,,unfinished,1,estimated,962,40.3,27.1,pale,satellite photo,6.871552,7.400706
+B0061,,unfinished,1,estimated,1029,45.7,25.6,pale,satellite photo,6.871399,7.401124
+B0062,,bungalow,1,estimated,126,23.2,5.4,pale,satellite photo,6.871698,7.40115
+B0063,,small shop or shed,1,estimated,43,9.3,4.6,brown,satellite photo,6.871708,7.401319
+B0064,,unfinished,1,estimated,825,40.3,23.2,pale,satellite photo,6.872228,7.401543
+B0065,,unfinished,1,estimated,934,40.3,26.3,pale,satellite photo,6.871597,7.401673
+B0066,,unfinished,1,estimated,1054,44.1,27.1,pale,satellite photo,6.871322,7.401691
+B0067,,under construction,3,estimated,408,25.4,18.8,pale,map,6.872114,7.401891
+B0068,,unfinished,1,estimated,1029,45.7,25.6,pale,satellite photo,6.871468,7.402084
+B0069,,bungalow,1,estimated,48,7.7,6.2,pale,satellite photo,6.871979,7.402349
+B0070,,bungalow,1,estimated,72,9.3,7.7,brown,satellite photo,6.87168,7.402377
+B0071,,bungalow,1,estimated,168,21.7,7.7,brown,satellite photo,6.871325,7.402468
+B0072,,bungalow,1,estimated,134,12.4,10.8,pale,satellite photo,6.872049,7.402727
+B0073,,bungalow,1,estimated,108,11.6,9.3,pale,satellite photo,6.87168,7.40278
+B0074,,bungalow,1,estimated,194,20.9,9.3,pale,satellite photo,6.871979,7.403088
+B0075,,bungalow,1,estimated,73,8.5,8.5,pale,satellite photo,6.872052,7.403221
+B0076,,bungalow,1,estimated,124,17.8,7.0,pale,satellite photo,6.871677,7.403263
+B0077,,under construction,3,estimated,746,38.5,21.8,pale,map,6.872157,7.403606
+B0078,,bungalow,1,estimated,160,14.7,10.8,pale,satellite photo,6.871639,7.403746
+B0079,,bungalow,1,estimated,126,11.6,10.8,pale,satellite photo,6.871419,7.403778
+B0080,,bungalow,1,estimated,246,25.5,10.1,grey,map,6.871473,7.404251
+B0081,,bungalow,1,estimated,318,30.2,13.2,grey,map,6.871807,7.404364
+B0082,,bungalow,1,estimated,147,12.2,12.0,pale,satellite photo,6.8723,7.404388
+B0083,,bungalow,1,estimated,145,22.9,6.4,grey,map,6.871632,7.404794
+B0084,,bungalow,1,estimated,95,16.1,5.9,grey,map,6.872065,7.404973
+B0085,,bungalow,1,estimated,129,21.6,6.0,brown,map,6.871508,7.405084
+B0086,,bungalow,1,estimated,119,20.1,5.9,grey,map,6.87196,7.405242
+B0087,,bungalow,1,estimated,159,24.4,6.5,grey,map,6.871372,7.405386
+B0088,,bungalow,1,estimated,192,26.1,7.3,grey,map,6.871849,7.40552
+B0089,,bungalow,1,estimated,66,12.3,5.4,grey,map,6.872182,7.405779
+B0090,,small shop or shed,1,estimated,15,4.0,3.7,pale,map,6.872244,7.405788
+B0091,,bungalow,1,estimated,150,23.0,6.5,grey,map,6.871739,7.405825
+B0092,,bungalow,1,estimated,100,12.3,8.2,grey,map,6.87204,7.405957
+B0093,,bungalow,1,estimated,78,13.3,5.9,grey,map,6.872241,7.406073
+B0094,,small shop or shed,1,estimated,27,5.3,5.2,grey,map,6.872313,7.406124
+B0095,,bungalow,1,estimated,143,18.1,7.9,grey,map,6.871596,7.406141
+B0096,,bungalow,1,estimated,86,9.3,9.3,grey,satellite photo,6.872202,7.406153
+B0097,,bungalow,1,estimated,152,15.2,10.0,grey,map,6.871882,7.406172
+B0098,,small shop or shed,1,estimated,24,5.5,4.5,grey,map,6.872221,7.406326
+B0099,,bungalow,1,estimated,108,16.1,6.7,grey,map,6.87147,7.406503
+B0100,,bungalow,1,estimated,96,12.5,11.5,pale,map,6.872157,7.406561
+B0101,,bungalow,1,estimated,224,23.2,14.2,brown,map,6.872306,7.406847
+B0102,,bungalow,1,estimated,355,27.3,13.0,grey,map,6.871452,7.407084
+B0103,,bungalow,1,estimated,236,27.6,11.9,grey,map,6.871988,7.407125
+B0104,,bungalow,1,estimated,154,12.4,12.4,grey,satellite photo,6.872272,7.407176
+B0105,,bungalow,1,estimated,157,23.1,10.5,grey,map,6.872178,7.407514
+B0106,,bungalow,1,estimated,171,21.6,11.1,grey,map,6.872003,7.407823
+B0107,,bungalow,1,estimated,312,23.6,14.0,pale,map,6.872328,7.407881
+B0108,,bungalow,1,estimated,73,12.3,5.9,pale,map,6.872187,7.407987
+B0109,,bungalow,1,estimated,59,11.2,5.3,grey,map,6.87137,7.408172
+B0110,,bungalow,1,estimated,47,9.4,5.0,grey,map,6.872112,7.408231
+B0111,,bungalow,1,estimated,47,10.6,4.5,grey,map,6.872231,7.40826
+B0112,,bungalow,1,estimated,314,22.5,16.0,grey,map,6.87148,7.408369
+B0113,,bungalow,1,estimated,249,24.7,10.1,grey,map,6.871968,7.408387
+B0114,,bungalow,1,estimated,300,28.8,13.1,grey,map,6.872325,7.408404
+B0115,,small shop or shed,1,estimated,15,3.9,3.8,grey,map,6.871362,7.408456
+B0116,,bungalow,1,estimated,191,17.5,10.9,grey,map,6.871766,7.40906
+B0117,,bungalow,1,estimated,199,18.6,10.7,grey,map,6.87228,7.409069
+B0118,,bungalow,1,estimated,62,9.3,6.7,grey,map,6.871592,7.409193
+B0119,,bungalow,1,estimated,47,8.5,5.6,pale,map,6.871584,7.409274
+B0120,,bungalow,1,estimated,230,23.7,9.7,grey,map,6.871765,7.409413
+B0121,,bungalow,1,estimated,255,19.2,16.3,pale,map,6.872257,7.409464
+B0122,,bungalow,1,estimated,66,9.1,7.3,grey,map,6.871544,7.409467
+B0123,,bungalow,1,estimated,264,28.9,9.1,grey,map,6.871703,7.409745
+B0124,,small shop or shed,1,estimated,45,8.3,5.3,grey,map,6.871541,7.409797
+B0125,,bungalow,1,estimated,264,23.0,11.5,grey,map,6.872178,7.409859
+B0126,,small shop or shed,1,estimated,40,6.5,6.2,grey,map,6.871522,7.409903
+B0127,,bungalow,1,estimated,46,10.4,4.4,grey,map,6.87151,7.410033
+B0128,,small shop or shed,1,estimated,27,6.5,4.2,grey,map,6.871581,7.410038
+B0129,,bungalow,1,estimated,208,23.3,8.9,grey,map,6.871691,7.410086
+B0130,,small shop or shed,1,estimated,35,9.0,3.9,grey,map,6.871554,7.410111
+B0131,,small shop or shed,1,estimated,24,5.2,4.6,pale,map,6.871808,7.41012
+B0132,,bungalow,1,estimated,192,20.1,9.6,grey,map,6.872131,7.410271
+B0133,,bungalow,1,estimated,56,12.2,4.6,grey,map,6.872312,7.410398
+B0134,,bungalow,1,estimated,104,15.4,6.8,grey,map,6.871557,7.410453
+B0135,,bungalow,1,estimated,95,14.6,6.5,grey,map,6.871657,7.410477
+B0136,,bungalow,1,estimated,96,12.9,7.5,pale,map,6.872261,7.410587
+B0137,,bungalow,1,estimated,46,9.8,4.7,brown,map,6.8714,7.410628
+B0138,,bungalow,1,estimated,261,22.3,13.9,pale,map,6.872109,7.410643
+B0139,,bungalow,1,estimated,92,10.0,9.3,grey,map,6.871405,7.410743
+B0140,,small shop or shed,1,estimated,26,5.3,4.9,pale,map,6.872276,7.410744
+B0141,,bungalow,1,estimated,229,24.4,9.4,grey,map,6.871557,7.410796
+B0142,,bungalow,1,estimated,176,13.5,13.0,grey,map,6.871365,7.41104
+B0143,,bungalow,1,estimated,292,19.0,17.3,pale,map,6.872094,7.411074
+B0144,,bungalow,1,estimated,275,29.0,11.7,grey,map,6.871532,7.411173
+B0145,,bungalow,1,estimated,53,10.6,5.0,grey,map,6.872234,7.411187
+B0146,,bungalow,1,estimated,50,10.9,4.6,brown,map,6.872298,7.411295
+B0147,,bungalow,1,estimated,56,10.2,5.5,brown,map,6.872213,7.411308
+B0148,,bungalow,1,estimated,219,23.8,10.5,pale,map,6.872028,7.411431
+B0149,,bungalow,1,estimated,97,11.3,8.6,pale,map,6.871327,7.41145
+B0150,,bungalow,1,estimated,192,22.0,10.5,pale,map,6.87151,7.411481
+B0151,,bungalow,1,estimated,141,16.2,8.7,brown,map,6.871647,7.411576
+B0152,,bungalow,1,estimated,307,23.7,13.0,grey,map,6.872332,7.411786
+B0153,,bungalow,1,estimated,265,22.0,12.1,brown,map,6.871956,7.411856
+B0154,,bungalow,1,estimated,211,22.2,10.3,pale,map,6.871469,7.411859
+B0155,,bungalow,1,estimated,196,26.1,7.5,grey,map,6.871472,7.412234
+B0156,,bungalow,1,estimated,210,15.4,13.7,pale,map,6.871936,7.412269
+B0157,,bungalow,1,estimated,320,21.5,14.9,grey,map,6.872296,7.412357
+B0158,,bungalow,1,estimated,174,15.4,13.3,pale,map,6.871383,7.412663
+B0159,,bungalow,1,estimated,63,8.1,7.8,brown,map,6.870642,7.398967
+B0160,,bungalow,1,estimated,101,11.0,9.2,brown,map,6.871043,7.400662
+B0161,,unfinished,1,estimated,970,41.8,26.3,pale,satellite photo,6.871263,7.400714
+B0162,,storey building,4,estimated,2771,117.9,46.8,pale,map,6.870353,7.400753
+B0163,,bungalow,1,estimated,123,18.9,6.5,brown,map,6.870987,7.400945
+B0164,,bungalow,1,estimated,54,10.1,5.3,brown,map,6.870864,7.400949
+B0165,,small shop or shed,1,estimated,27,5.6,4.8,grey,map,6.870856,7.401044
+B0166,,small shop or shed,1,estimated,39,8.0,4.8,grey,map,6.870785,7.401103
+B0167,,small shop or shed,1,estimated,26,6.2,4.1,grey,map,6.870707,7.4012
+B0168,,storey building,2,estimated,1812,49.2,36.8,pale,map,6.870871,7.401528
+B0169,,bungalow,1,estimated,134,25.2,5.3,brown,map,6.871115,7.401554
+B0170,,under construction,2,estimated,934,40.3,26.3,pale,satellite photo,6.870345,7.402108
+B0171,,under construction,2,estimated,999,41.8,27.1,pale,satellite photo,6.870626,7.402115
+B0172,,under construction,2,estimated,1017,42.6,27.1,pale,satellite photo,6.871169,7.402133
+B0173,,under construction,2,estimated,1006,43.4,26.3,pale,satellite photo,6.870901,7.402136
+B0174,,under construction,2,estimated,688,28.7,24.0,pale,satellite photo,6.871051,7.402457
+B0175,,under construction,3,estimated,360,23.2,15.5,pale,satellite photo,6.870776,7.402531
+B0176,,bungalow,1,estimated,125,14.7,8.5,pale,satellite photo,6.870285,7.402808
+B0177,,under construction,2,estimated,752,29.4,25.6,pale,satellite photo,6.870515,7.402909
+B0178,,unfinished,1,estimated,1078,46.5,26.3,pale,satellite photo,6.871096,7.402977
+B0179,,under construction,2,estimated,980,41.0,27.1,pale,satellite photo,6.870647,7.403247
+B0180,,under construction,2,estimated,924,41.0,25.6,pale,satellite photo,6.870376,7.403247
+B0181,,under construction,2,estimated,970,41.8,26.3,pale,satellite photo,6.871242,7.403383
+B0182,,unfinished,1,estimated,980,41.0,27.1,pale,satellite photo,6.870953,7.403394
+B0183,,under construction,3,estimated,341,31.1,12.4,pale,map,6.870403,7.403932
+B0184,,bungalow,1,estimated,76,12.1,6.2,brown,map,6.870273,7.404016
+B0185,,bungalow,1,estimated,306,30.5,12.1,pale,map,6.870842,7.404084
+B0186,,bungalow,1,estimated,99,11.4,11.4,pale,map,6.871038,7.404297
+B0187,,bungalow,1,estimated,287,29.2,10.9,grey,map,6.870379,7.404401
+B0188,,bungalow,1,estimated,214,21.6,9.9,grey,map,6.870816,7.404511
+B0189,,bungalow,1,estimated,60,11.1,5.4,pale,map,6.870925,7.404784
+B0190,,bungalow,1,estimated,300,26.2,14.1,pale,map,6.870378,7.404814
+B0191,,bungalow,1,estimated,205,20.8,9.8,pale,map,6.871154,7.404895
+B0192,,bungalow,1,estimated,303,26.8,13.6,pale,map,6.87078,7.404904
+B0193,,small shop or shed,1,estimated,40,6.8,5.9,pale,map,6.871301,7.405016
+B0194,,bungalow,1,estimated,57,11.0,5.2,grey,map,6.871304,7.405134
+B0195,,bungalow,1,estimated,347,29.1,11.9,grey,map,6.870388,7.405195
+B0196,,bungalow,1,estimated,192,19.3,9.9,pale,map,6.871149,7.405224
+B0197,,bungalow,1,estimated,65,10.4,6.3,brown,map,6.870942,7.405277
+B0198,,bungalow,1,estimated,272,23.1,11.8,pale,map,6.870829,7.405359
+B0199,,small shop or shed,1,estimated,18,5.1,3.6,pale,map,6.870929,7.405372
+B0200,,small shop or shed,1,estimated,23,7.3,5.6,pale,map,6.870996,7.405391
+B0201,,bungalow,1,estimated,62,10.3,6.0,grey,map,6.870973,7.405532
+B0202,,bungalow,1,estimated,331,29.3,11.3,grey,map,6.87038,7.405664
+B0203,,bungalow,1,estimated,289,35.9,8.1,brown,map,6.871243,7.405694
+B0204,,bungalow,1,estimated,75,11.5,6.5,green,map,6.871046,7.405751
+B0205,,bungalow,1,estimated,310,27.7,14.1,pale,map,6.870824,7.405762
+B0206,,bungalow,1,estimated,214,23.5,9.1,grey,map,6.870348,7.406038
+B0207,,bungalow,1,estimated,47,8.2,5.8,grey,map,6.871044,7.406138
+B0208,,bungalow,1,estimated,53,8.1,6.6,pale,map,6.870336,7.406294
+B0209,,bungalow,1,estimated,353,28.2,12.5,pale,map,6.870801,7.406412
+B0210,,small shop or shed,1,estimated,19,7.3,2.7,brown,map,6.870929,7.406441
+B0211,,bungalow,1,estimated,260,22.2,11.7,grey,map,6.87036,7.406442
+B0212,,small shop or shed,1,estimated,30,5.9,5.0,grey,map,6.870926,7.406494
+B0213,,bungalow,1,estimated,74,11.4,6.5,brown,map,6.871076,7.406585
+B0214,,bungalow,1,estimated,357,28.9,12.4,pale,map,6.870626,7.407061
+B0215,,bungalow,1,estimated,265,24.9,10.7,grey,map,6.871,7.407089
+B0216,,bungalow,1,estimated,48,9.3,5.2,grey,map,6.871111,7.407278
+B0217,,small shop or shed,1,estimated,11,5.1,2.2,pale,map,6.870836,7.407433
+B0218,,bungalow,1,estimated,107,13.3,8.0,grey,map,6.870271,7.407462
+B0219,,bungalow,1,estimated,69,10.6,6.5,pale,map,6.871057,7.407488
+B0220,,bungalow,1,estimated,60,9.1,6.7,grey,map,6.871148,7.407489
+B0221,,bungalow,1,estimated,298,25.8,11.6,grey,map,6.870472,7.407659
+B0222,,bungalow,1,estimated,397,28.4,18.9,grey,map,6.871302,7.40766
+B0223,,bungalow,1,estimated,185,18.1,10.2,grey,map,6.870622,7.407661
+B0224,,bungalow,1,estimated,259,23.8,13.2,pale,map,6.870894,7.407663
+B0225,,bungalow,1,estimated,124,12.6,9.9,grey,map,6.870495,7.408161
+B0226,,bungalow,1,estimated,51,10.6,4.8,grey,map,6.871274,7.408168
+B0227,,bungalow,1,estimated,148,24.2,6.1,grey,map,6.870986,7.408199
+B0228,,single-storey block,1,estimated,425,32.3,13.2,grey,map,6.870782,7.408348
+B0229,,bungalow,1,estimated,300,23.6,14.2,grey,map,6.871164,7.408362
+B0230,,bungalow,1,estimated,231,23.0,10.1,grey,map,6.870362,7.408405
+B0231,,bungalow,1,estimated,79,9.3,8.5,grey,map,6.87058,7.408566
+B0232,,bungalow,1,estimated,69,10.1,6.8,grey,map,6.870714,7.408948
+B0233,,bungalow,1,estimated,244,20.6,15.9,pale,map,6.870441,7.408974
+B0234,,bungalow,1,estimated,117,14.1,8.3,grey,map,6.871261,7.408992
+B0235,,bungalow,1,estimated,94,11.3,8.3,grey,map,6.87081,7.409029
+B0236,,bungalow,1,estimated,226,21.8,13.2,grey,map,6.870411,7.409213
+B0237,,bungalow,1,estimated,276,18.4,18.2,grey,map,6.871198,7.40922
+B0238,,bungalow,1,estimated,327,22.7,16.1,pale,map,6.870782,7.409238
+B0239,,bungalow,1,estimated,251,20.1,15.4,grey,map,6.870419,7.409412
+B0240,,bungalow,1,estimated,200,15.8,15.6,grey,map,6.871215,7.40942
+B0241,,bungalow,1,estimated,278,20.4,15.0,grey,map,6.870748,7.409457
+B0242,,bungalow,1,estimated,255,20.8,15.7,pale,map,6.870436,7.409637
+B0243,,bungalow,1,estimated,263,21.8,18.2,pale,map,6.871176,7.409656
+B0244,,bungalow,1,estimated,335,24.6,14.9,pale,map,6.870753,7.409679
+B0245,,small shop or shed,1,estimated,22,5.0,4.3,grey,map,6.87058,7.4098
+B0246,,bungalow,1,estimated,268,21.2,15.0,grey,map,6.870428,7.40988
+B0247,,bungalow,1,estimated,240,21.2,15.5,pale,map,6.871207,7.409892
+B0248,,bungalow,1,estimated,295,22.4,15.7,grey,map,6.870736,7.409901
+B0249,,bungalow,1,estimated,109,21.6,5.0,grey,map,6.870579,7.409922
+B0250,,bungalow,1,estimated,82,15.7,5.2,brown,map,6.87119,7.410133
+B0251,,small shop or shed,1,estimated,23,5.9,3.9,grey,map,6.870809,7.41024
+B0252,,bungalow,1,estimated,155,15.4,10.1,grey,map,6.870978,7.410293
+B0253,,bungalow,1,estimated,50,10.3,4.9,brown,map,6.870807,7.41031
+B0254,,bungalow,1,estimated,152,21.6,7.0,brown,map,6.871207,7.410339
+B0255,,bungalow,1,estimated,89,13.6,6.5,pale,map,6.871219,7.410526
+B0256,,bungalow,1,estimated,103,15.1,6.8,grey,map,6.870334,7.410753
+B0257,,bungalow,1,estimated,137,20.2,6.8,grey,map,6.870405,7.41078
+B0258,,bungalow,1,estimated,403,40.2,14.3,pale,map,6.870634,7.410792
+B0259,,bungalow,1,estimated,210,21.3,9.8,grey,map,6.871227,7.410813
+B0260,,bungalow,1,estimated,361,38.9,12.2,pale,map,6.871107,7.410813
+B0261,,single-storey block,1,estimated,567,30.0,18.9,grey,map,6.870825,7.410814
+B0262,,bungalow,1,estimated,75,11.0,6.8,grey,map,6.870379,7.411247
+B0263,,bungalow,1,estimated,61,10.9,5.6,brown,map,6.870855,7.411263
+B0264,,bungalow,1,estimated,58,11.4,5.0,pale,map,6.870963,7.411268
+B0265,,bungalow,1,estimated,236,22.0,14.5,pale,map,6.870727,7.411351
+B0266,,bungalow,1,estimated,405,27.3,14.8,pale,map,6.871079,7.411377
+B0267,,single-storey block,1,estimated,516,30.5,21.3,grey,map,6.870662,7.411643
+B0268,,bungalow,1,estimated,53,9.8,5.4,brown,map,6.870912,7.411663
+B0269,,bungalow,1,estimated,193,17.8,10.9,grey,map,6.870925,7.411774
+B0270,,bungalow,1,estimated,246,21.3,13.6,grey,map,6.871119,7.411792
+B0271,,small shop or shed,1,estimated,18,5.1,3.5,grey,map,6.87038,7.411803
+B0272,,bungalow,1,estimated,334,23.7,14.8,grey,map,6.87077,7.411943
+B0273,,bungalow,1,estimated,91,12.7,7.1,grey,map,6.871102,7.411951
+B0274,,small shop or shed,1,estimated,39,7.1,5.5,grey,map,6.870514,7.412106
+B0275,,bungalow,1,estimated,273,25.6,10.7,grey,map,6.871117,7.412144
+B0276,,small shop or shed,1,estimated,27,5.6,4.8,grey,map,6.870498,7.412183
+B0277,,bungalow,1,estimated,394,33.2,11.9,grey,map,6.871085,7.412691
+B0278,,bungalow,1,estimated,236,28.7,8.2,grey,map,6.870767,7.412704
+B0279,,small shop or shed,1,estimated,34,8.6,4.0,grey,map,6.870943,7.412784
+B0280,,bungalow,1,estimated,111,12.0,10.1,brown,map,6.871293,7.412795
+B0281,,bungalow,1,estimated,52,9.8,5.3,brown,map,6.871061,7.412932
+B0282,,bungalow,1,estimated,363,27.8,13.0,grey,map,6.871203,7.413072
+B0283,,bungalow,1,estimated,337,25.8,13.1,grey,map,6.87074,7.413091
+B0284,,bungalow,1,estimated,62,11.8,5.2,brown,map,6.871141,7.41332
+B0285,,bungalow,1,estimated,261,25.2,10.4,grey,map,6.870731,7.413466
+B0286,,bungalow,1,estimated,271,25.8,10.5,pale,map,6.871243,7.41347
+B0287,,bungalow,1,estimated,89,12.5,7.1,brown,map,6.87102,7.413548
+B0288,,small shop or shed,1,estimated,24,9.9,4.1,grey,map,6.871206,7.413612
+B0289,,bungalow,1,estimated,109,12.2,8.9,grey,map,6.870917,7.413698
+B0290,,bungalow,1,estimated,51,9.0,5.6,brown,map,6.870869,7.41378
+B0291,,bungalow,1,estimated,310,26.1,14.4,pale,map,6.870736,7.413828
+B0292,,bungalow,1,estimated,232,24.0,9.7,grey,map,6.871244,7.413862
+B0293,,small shop or shed,1,estimated,22,4.8,4.5,grey,map,6.871021,7.414039
+B0294,,bungalow,1,estimated,46,8.5,5.4,brown,map,6.870868,7.41418
+B0295,,bungalow,1,estimated,322,27.9,11.5,pale,map,6.871224,7.414234
+B0296,,bungalow,1,estimated,397,30.3,13.1,grey,map,6.870722,7.414248
+B0297,,bungalow,1,estimated,261,27.4,9.5,grey,map,6.870732,7.414577
+B0298,,bungalow,1,estimated,340,32.2,14.4,pale,map,6.871204,7.414618
+B0299,,bungalow,1,estimated,84,12.9,6.5,pale,map,6.871023,7.414707
+B0300,,bungalow,1,estimated,51,10.5,4.9,brown,map,6.871027,7.414838
+B0301,,bungalow,1,estimated,67,10.5,6.4,brown,map,6.870944,7.414842
+B0302,,bungalow,1,estimated,228,22.0,14.5,grey,map,6.870723,7.414956
+B0303,,bungalow,1,estimated,51,7.2,7.0,pale,map,6.870846,7.414972
+B0304,,bungalow,1,estimated,283,25.8,11.0,grey,map,6.871205,7.415024
+B0305,,single-storey block,1,estimated,576,24.8,23.2,pale,satellite photo,6.870713,7.415416
+B0306,,bungalow,1,estimated,278,24.0,11.6,grey,map,6.871215,7.415487
+B0307,,small shop or shed,1,estimated,24,5.5,4.5,brown,map,6.870553,7.41557
+B0308,,bungalow,1,estimated,96,14.7,6.6,pale,map,6.870926,7.415571
+B0309,,bungalow,1,estimated,68,12.1,5.6,brown,map,6.871053,7.415574
+B0310,,bungalow,1,estimated,397,33.9,15.4,pale,map,6.870742,7.415801
+B0311,,bungalow,1,estimated,374,28.9,16.5,brown,map,6.871228,7.415864
+B0312,,bungalow,1,estimated,95,11.9,8.0,pale,map,6.870922,7.415933
+B0313,,small shop or shed,1,estimated,43,7.0,6.2,pale,satellite photo,6.869395,7.399861
+B0314,,bungalow,1,estimated,269,30.6,8.8,grey,map,6.869994,7.400473
+B0315,Nkrumah,storey building,4,on map,2355,104.5,46.8,brown,map,6.869649,7.400723
+B0316,,small shop or shed,1,estimated,24,6.2,3.8,brown,map,6.869398,7.40094
+B0317,,bungalow,1,estimated,389,19.7,19.7,pale,map,6.869667,7.401178
+B0318,,bungalow,1,estimated,59,9.1,6.5,brown,map,6.86984,7.401196
+B0319,,bungalow,1,estimated,120,15.5,7.7,pale,satellite photo,6.870226,7.40176
+B0320,,under construction,2,estimated,962,40.3,27.1,pale,satellite photo,6.87007,7.40208
+B0321,,under construction,2,estimated,970,41.8,26.3,pale,satellite photo,6.869802,7.402087
+B0322,Alvan Ikoku,storey building,4,on map,2684,108.0,46.3,pale,map,6.869347,7.40233
+B0323,,under construction,2,estimated,775,29.4,26.3,pale,satellite photo,6.869948,7.402405
+B0324,,bungalow,1,estimated,73,8.5,8.5,grey,satellite photo,6.869666,7.402534
+B0325,,unfinished,1,estimated,720,31.0,23.2,pale,satellite photo,6.869948,7.402867
+B0326,,small shop or shed,1,estimated,28,6.2,4.4,blue,map,6.869395,7.40293
+B0327,,under construction,2,estimated,540,38.7,13.9,pale,satellite photo,6.870143,7.403203
+B0328,,unfinished,1,estimated,795,41.0,19.4,pale,satellite photo,6.869979,7.403207
+B0329,,unfinished,1,estimated,795,41.0,19.4,pale,satellite photo,6.869792,7.403207
+B0330,,bungalow,1,estimated,59,8.5,7.0,pale,satellite photo,6.870139,7.403438
+B0331,,bungalow,1,estimated,139,14.2,9.8,pale,map,6.869681,7.403678
+B0332,,bungalow,1,estimated,66,10.1,6.5,pale,map,6.870237,7.404685
+B0333,,bungalow,1,estimated,297,27.2,14.0,pale,map,6.869999,7.405233
+B0334,,bungalow,1,estimated,185,26.4,7.0,grey,map,6.87022,7.405431
+B0335,,bungalow,1,estimated,160,25.7,6.2,grey,map,6.870128,7.405432
+B0336,,bungalow,1,estimated,341,28.1,14.2,pale,map,6.869999,7.405641
+B0337,,bungalow,1,estimated,287,25.0,14.6,pale,map,6.869986,7.406051
+B0338,,bungalow,1,estimated,61,10.5,5.8,brown,map,6.870223,7.406177
+B0339,,bungalow,1,estimated,66,10.3,6.5,pale,map,6.870122,7.406177
+B0340,,bungalow,1,estimated,53,9.5,5.6,brown,map,6.870123,7.406315
+B0341,,bungalow,1,estimated,74,10.2,7.3,brown,map,6.870217,7.406316
+B0342,,small shop or shed,1,estimated,34,7.1,4.8,grey,map,6.870162,7.406415
+B0343,,bungalow,1,estimated,305,28.5,13.7,brown,map,6.869995,7.406444
+B0344,,bungalow,1,estimated,100,15.3,6.6,brown,map,6.870143,7.406986
+B0345,,bungalow,1,estimated,383,29.9,16.0,pale,map,6.870008,7.407045
+B0346,,bungalow,1,estimated,72,11.1,6.5,grey,map,6.870137,7.40722
+B0347,,small shop or shed,1,estimated,21,5.2,4.0,grey,map,6.870098,7.407418
+B0348,,bungalow,1,estimated,75,11.0,6.8,pale,map,6.870162,7.407457
+B0349,,bungalow,1,estimated,338,29.2,14.7,pale,map,6.869999,7.40757
+B0350,,bungalow,1,estimated,79,10.3,7.7,brown,map,6.869774,7.408158
+B0351,,bungalow,1,estimated,103,11.4,9.1,grey,map,6.869678,7.408166
+B0352,,bungalow,1,estimated,94,14.6,6.4,brown,map,6.869827,7.408261
+B0353,,bungalow,1,estimated,306,27.4,13.5,grey,map,6.869523,7.408366
+B0354,,bungalow,1,estimated,345,28.2,14.6,grey,map,6.869955,7.408377
+B0355,,bungalow,1,estimated,202,19.3,14.4,grey,map,6.869981,7.408964
+B0356,,bungalow,1,estimated,275,21.4,16.0,pale,map,6.869996,7.409215
+B0357,,bungalow,1,estimated,247,20.8,15.1,pale,map,6.869552,7.40924
+B0358,,bungalow,1,estimated,224,21.0,15.3,grey,map,6.869999,7.409408
+B0359,,bungalow,1,estimated,112,12.2,9.2,pale,map,6.869688,7.409439
+B0360,,small shop or shed,1,estimated,45,8.5,5.3,pale,map,6.869587,7.40945
+B0361,,bungalow,1,estimated,74,11.9,6.2,grey,map,6.869693,7.409579
+B0362,,bungalow,1,estimated,230,21.0,14.7,grey,map,6.869971,7.409634
+B0363,,bungalow,1,estimated,197,20.5,9.6,grey,map,6.869544,7.409775
+B0364,,bungalow,1,estimated,280,21.1,16.0,pale,map,6.869968,7.409879
+B0365,,bungalow,1,estimated,214,16.3,13.2,brown,satellite photo,6.870132,7.410242
+B0366,,bungalow,1,estimated,66,12.1,5.5,brown,map,6.869839,7.410263
+B0367,,bungalow,1,estimated,197,20.5,9.6,grey,map,6.869566,7.410266
+B0368,,bungalow,1,estimated,80,12.9,6.2,brown,map,6.870034,7.410297
+B0369,,bungalow,1,estimated,91,13.9,6.5,green,map,6.869724,7.410615
+B0370,,bungalow,1,estimated,174,23.6,7.4,grey,map,6.869801,7.410646
+B0371,,bungalow,1,estimated,162,18.8,8.6,pale,map,6.869563,7.410764
+B0372,,bungalow,1,estimated,227,29.3,7.7,grey,map,6.86994,7.410776
+B0373,,bungalow,1,estimated,391,39.0,14.6,pale,map,6.870139,7.410781
+B0374,,bungalow,1,estimated,50,9.5,5.3,grey,map,6.869741,7.411162
+B0375,,bungalow,1,estimated,53,9.2,5.8,brown,map,6.869882,7.411176
+B0376,,bungalow,1,estimated,197,20.5,9.6,pale,map,6.869562,7.411294
+B0377,,bungalow,1,estimated,265,22.0,12.1,grey,map,6.870246,7.411343
+B0378,,bungalow,1,estimated,305,21.8,14.0,pale,map,6.869982,7.411346
+B0379,,bungalow,1,estimated,63,10.7,5.9,brown,map,6.869912,7.411547
+B0380,,bungalow,1,estimated,66,10.5,6.3,pale,map,6.869816,7.411551
+B0381,,small shop or shed,1,estimated,38,9.3,4.0,brown,map,6.870192,7.411591
+B0382,,bungalow,1,estimated,197,20.5,9.6,pale,map,6.869625,7.411709
+B0383,,bungalow,1,estimated,69,15.4,4.5,pale,map,6.869904,7.411829
+B0384,,small shop or shed,1,estimated,32,6.6,4.8,pale,map,6.869964,7.411904
+B0385,,bungalow,1,estimated,297,26.4,11.3,grey,map,6.870127,7.411905
+B0386,,bungalow,1,estimated,197,20.5,9.6,pale,map,6.869616,7.412416
+B0387,,bungalow,1,estimated,399,23.1,17.3,grey,map,6.870138,7.412433
+B0388,,bungalow,1,estimated,80,10.4,7.7,brown,map,6.8698,7.412543
+B0389,,bungalow,1,estimated,82,13.6,6.0,grey,map,6.870034,7.41258
+B0390,,bungalow,1,estimated,236,30.5,7.7,pale,map,6.870142,7.412785
+B0391,,bungalow,1,estimated,197,20.5,9.6,grey,map,6.869615,7.412817
+B0392,,bungalow,1,estimated,85,11.9,7.1,grey,map,6.869795,7.412923
+B0393,,bungalow,1,estimated,68,11.3,6.1,pale,map,6.869919,7.412928
+B0394,,bungalow,1,estimated,68,12.0,5.6,grey,map,6.869793,7.413065
+B0395,,bungalow,1,estimated,233,24.5,9.5,grey,map,6.870137,7.413181
+B0396,,bungalow,1,estimated,197,20.5,9.6,grey,map,6.869621,7.413198
+B0397,,bungalow,1,estimated,48,15.4,3.1,grey,map,6.870161,7.413535
+B0398,,bungalow,1,estimated,197,20.5,9.6,blue,map,6.869619,7.41358
+B0399,,bungalow,1,estimated,59,8.8,6.8,grey,map,6.869811,7.413845
+B0400,,bungalow,1,estimated,288,24.9,11.6,grey,map,6.870108,7.413954
+B0401,,bungalow,1,estimated,197,20.5,9.6,pale,map,6.869611,7.413962
+B0402,,bungalow,1,estimated,73,11.9,6.1,brown,map,6.869828,7.414219
+B0403,,bungalow,1,estimated,64,11.0,5.8,brown,map,6.869916,7.414228
+B0404,,bungalow,1,estimated,186,18.7,9.9,grey,map,6.870133,7.414318
+B0405,,bungalow,1,estimated,197,20.5,9.6,pale,map,6.869611,7.414362
+B0406,,bungalow,1,estimated,197,20.5,9.6,pale,map,6.869608,7.414752
+B0407,,bungalow,1,estimated,49,10.9,4.5,grey,map,6.869898,7.414828
+B0408,,bungalow,1,estimated,62,9.5,6.6,pale,map,6.869786,7.414829
+B0409,,bungalow,1,estimated,274,23.7,11.6,grey,map,6.87014,7.41484
+B0410,,bungalow,1,estimated,197,20.5,9.6,pale,map,6.869607,7.415236
+B0411,,bungalow,1,estimated,206,23.1,8.9,grey,map,6.870119,7.415306
+B0412,,bungalow,1,estimated,58,8.8,6.7,grey,map,6.869756,7.415396
+B0413,,bungalow,1,estimated,197,20.5,9.6,pale,map,6.8696,7.415636
+B0414,,bungalow,1,estimated,250,29.1,8.6,grey,map,6.8701,7.415729
+B0415,,bungalow,1,estimated,46,7.7,6.0,grey,map,6.868386,7.399143
+B0416,,bungalow,1,estimated,259,20.9,12.4,grey,map,6.868799,7.399219
+B0417,,small shop or shed,1,estimated,45,6.8,6.6,brown,map,6.868439,7.399268
+B0418,,bungalow,1,estimated,141,12.3,11.5,pale,map,6.868575,7.399299
+B0419,,bungalow,1,estimated,358,19.5,18.4,brown,map,6.868868,7.399353
+B0420,,single-storey block,1,estimated,441,21.2,20.8,grey,map,6.868425,7.399497
+B0421,,bungalow,1,estimated,84,10.8,7.8,grey,map,6.868498,7.400561
+B0422,PG Hostel,storey building,4,on map,3501,105.8,49.1,pale,map,6.869016,7.400978
+B0423,Eni Njoku,storey building,4,on map,2810,120.1,46.0,pale,map,6.868656,7.402354
+B0424,,small shop or shed,1,estimated,36,6.5,5.5,brown,map,6.869023,7.402399
+B0425,,bungalow,1,estimated,285,30.6,9.3,pale,map,6.869008,7.402698
+B0426,,single-storey block,1,estimated,524,42.1,12.5,brown,map,6.868772,7.403668
+B0427,,bungalow,1,estimated,363,41.9,8.7,green,map,6.868656,7.407113
+B0428,,storey building,2,estimated,941,37.3,25.2,pale,map,6.868959,7.408198
+B0429,,single-storey block,1,estimated,600,25.4,23.6,pale,map,6.868664,7.408257
+B0430,,storey building,2,estimated,1170,41.4,30.8,pale,map,6.868461,7.408516
+B0431,,storey building,2,estimated,718,35.5,26.9,brown,map,6.868298,7.409209
+B0432,,small shop or shed,1,estimated,34,6.2,5.4,pale,satellite photo,6.868247,7.409468
+B0433,,storey building,2,estimated,1221,59.4,31.6,pale,map,6.868385,7.409669
+B0434,,bungalow,1,estimated,332,37.9,8.8,pale,map,6.868214,7.410193
+B0435,,single-storey block,1,estimated,649,30.3,21.4,pale,map,6.868362,7.410195
+B0436,,bungalow,1,estimated,77,13.8,5.6,brown,map,6.868517,7.410492
+B0437,,bungalow,1,estimated,51,10.5,4.9,brown,map,6.868586,7.410494
+B0438,,single-storey block,1,estimated,480,37.1,13.0,pale,map,6.868211,7.410708
+B0439,,single-storey block,1,estimated,434,35.6,12.2,pale,map,6.86836,7.410711
+B0440,,bungalow,1,estimated,160,13.1,12.2,grey,map,6.868476,7.411331
+B0441,,bungalow,1,estimated,126,18.2,6.9,pale,map,6.868543,7.411441
+B0442,,bungalow,1,estimated,146,19.3,7.6,brown,map,6.868355,7.411565
+B0443,,storey building,2,estimated,750,29.4,25.5,pale,map,6.868302,7.413635
+B0444,,small shop or shed,1,estimated,19,5.1,3.7,grey,map,6.868265,7.414189
+B0445,,small shop or shed,1,estimated,40,7.7,5.2,pale,map,6.868422,7.414655
+B0446,,storey building,2,estimated,1557,51.2,38.5,pale,map,6.868632,7.414793
+B0447,,bungalow,1,estimated,102,12.8,7.9,pale,map,6.868178,7.415235
+B0448,,bungalow,1,estimated,249,19.3,12.9,pale,map,6.86849,7.41536
+B0449,,bungalow,1,estimated,93,15.5,6.0,brown,map,6.868832,7.415894
+B0450,,single-storey block,1,estimated,436,32.4,13.5,grey,map,6.868236,7.415969
+B0451,,bungalow,1,estimated,50,9.5,5.3,grey,map,6.868874,7.416114
+B0452,,single-storey block,1,estimated,437,27.0,16.2,grey,map,6.86824,7.416346
+B0453,,bungalow,1,estimated,48,10.5,4.5,grey,map,6.868933,7.417231
+B0454,,small shop or shed,1,estimated,43,7.0,6.2,green,satellite photo,6.867298,7.397973
+B0455,,bungalow,1,estimated,162,14.5,11.2,brown,map,6.868029,7.398331
+B0456,,small shop or shed,1,estimated,30,5.9,5.0,pale,map,6.86725,7.399832
+B0457,,small shop or shed,1,estimated,36,6.8,5.4,brown,map,6.867182,7.39987
+B0458,,bungalow,1,estimated,89,15.9,5.6,pale,map,6.867351,7.399879
+B0459,,bungalow,1,estimated,99,11.9,11.4,brown,map,6.867368,7.399995
+B0460,,bungalow,1,estimated,79,10.9,7.3,pale,map,6.867968,7.400482
+B0461,,bungalow,1,estimated,117,15.0,7.8,pale,map,6.868157,7.400613
+B0462,,single-storey block,1,estimated,657,38.1,17.2,pale,map,6.867319,7.401014
+B0463,,bungalow,1,estimated,61,10.8,5.6,pale,map,6.867684,7.401019
+B0464,,single-storey block,1,estimated,555,32.3,17.2,pale,map,6.867586,7.401272
+B0465,,bungalow,1,estimated,217,18.6,15.6,pale,map,6.867402,7.401504
+B0466,,bungalow,1,estimated,210,18.3,15.0,pale,map,6.867226,7.401533
+B0467,,bungalow,1,estimated,76,10.8,7.0,pale,satellite photo,6.867159,7.403207
+B0468,,bungalow,1,estimated,86,11.0,7.9,brown,map,6.867237,7.403214
+B0469,,small shop or shed,1,estimated,25,5.4,4.6,pale,satellite photo,6.867339,7.403221
+B0470,,small shop or shed,1,estimated,66,12.4,5.3,grey,map,6.867726,7.403605
+B0471,,bungalow,1,estimated,118,14.7,8.0,grey,map,6.867877,7.403737
+B0472,,single-storey block,1,estimated,424,44.9,9.4,grey,map,6.86761,7.405349
+B0473,,single-storey block,1,estimated,511,46.3,11.0,brown,map,6.867576,7.405849
+B0474,,storey building,2,estimated,1001,35.7,28.0,pale,map,6.867575,7.406459
+B0475,,bungalow,1,estimated,119,11.9,10.0,brown,map,6.867469,7.406755
+B0476,,storey building,2,estimated,817,42.1,19.4,brown,map,6.867712,7.407112
+B0477,,small shop or shed,1,estimated,40,6.5,6.1,grey,map,6.867273,7.407236
+B0478,,bungalow,1,estimated,288,22.5,17.5,grey,map,6.867166,7.407314
+B0479,,storey building,2,estimated,1208,39.1,39.0,grey,map,6.867456,7.407638
+B0480,,small shop or shed,1,estimated,19,4.9,3.9,pale,map,6.867602,7.407871
+B0481,,bungalow,1,estimated,91,15.3,5.9,grey,map,6.867247,7.40808
+B0482,,small shop or shed,1,estimated,31,6.8,4.6,grey,map,6.86743,7.408182
+B0483,,bungalow,1,estimated,50,9.6,5.2,grey,map,6.867247,7.408209
+B0484,,bungalow,1,estimated,132,12.5,10.6,grey,map,6.867683,7.408229
+B0485,,bungalow,1,estimated,290,19.0,15.3,pale,map,6.867718,7.408433
+B0486,,bungalow,1,estimated,322,30.4,15.3,pale,map,6.867385,7.408484
+B0487,,bungalow,1,estimated,197,15.6,12.7,pale,map,6.867593,7.408589
+B0488,,bungalow,1,estimated,172,14.0,12.3,pale,map,6.867744,7.40861
+B0489,Mechanical Engineering lecture room,storey building,2,estimated,2455,96.8,32.0,pale,map,6.867298,7.40949
+B0490,,storey building,2,estimated,2329,91.5,34.3,brown,map,6.867861,7.409497
+B0491,,single-storey block,1,estimated,651,38.5,21.7,pale,map,6.867606,7.40964
+B0492,,bungalow,1,estimated,420,31.4,13.4,grey,map,6.867586,7.410064
+B0493,,single-storey block,1,estimated,610,27.3,22.4,pale,map,6.867941,7.410161
+B0494,,bungalow,1,estimated,274,21.8,12.6,pale,map,6.867533,7.41029
+B0495,,bungalow,1,estimated,106,11.2,9.5,pale,map,6.867972,7.410497
+B0496,,storey building,2,estimated,1299,60.2,21.6,pale,map,6.867462,7.411482
+B0497,,storey building,2,estimated,1045,43.5,24.0,grey,map,6.867135,7.411739
+B0498,,bungalow,1,estimated,190,21.8,8.7,pale,map,6.86811,7.411759
+B0499,,bungalow,1,estimated,116,18.4,6.3,pale,map,6.868121,7.411861
+B0500,,bungalow,1,estimated,71,13.4,5.3,pale,map,6.867806,7.412332
+B0501,,storey building,2,estimated,1113,50.0,46.9,pale,map,6.868039,7.41264
+B0502,,storey building,2,estimated,1984,51.4,41.9,pale,map,6.867205,7.41269
+B0503,,bungalow,1,estimated,64,8.9,7.2,pale,map,6.867612,7.412787
+B0504,,small shop or shed,1,estimated,41,6.8,6.0,brown,map,6.867615,7.412993
+B0505,,bungalow,1,estimated,64,12.7,5.0,grey,map,6.867136,7.41402
+B0506,,bungalow,1,estimated,70,13.5,5.2,grey,map,6.86777,7.414036
+B0507,,bungalow,1,estimated,126,14.4,13.7,brown,map,6.867867,7.414045
+B0508,,bungalow,1,estimated,67,8.8,8.3,grey,map,6.868038,7.414219
+B0509,,small shop or shed,1,estimated,31,8.7,3.6,pale,map,6.867334,7.414308
+B0510,,small shop or shed,1,estimated,22,5.5,4.0,brown,map,6.867205,7.41436
+B0511,,single-storey block,1,estimated,657,25.7,25.5,pale,map,6.867476,7.414464
+B0512,,storey building,2,estimated,1033,34.8,29.6,pale,map,6.86802,7.414505
+B0513,,bungalow,1,estimated,143,16.4,8.8,pale,map,6.868018,7.414859
+B0514,,bungalow,1,estimated,72,10.8,6.6,pale,map,6.867368,7.41667
+B0515,,small shop or shed,1,estimated,23,5.6,4.2,brown,map,6.867478,7.416685
+B0516,,bungalow,1,estimated,59,14.2,4.1,grey,map,6.868118,7.416996
+B0517,,storey building,2,estimated,1859,52.2,35.6,pale,map,6.867339,7.417089
+B0518,,small shop or shed,1,estimated,24,7.3,3.3,grey,map,6.868124,7.417123
+B0519,,small shop or shed,1,estimated,24,6.2,3.8,grey,map,6.866276,7.400479
+B0520,,bungalow,1,estimated,63,9.6,6.6,grey,map,6.866186,7.400597
+B0521,,bungalow,1,estimated,69,10.5,6.5,grey,map,6.866666,7.400874
+B0522,,small shop or shed,1,estimated,39,7.7,5.0,brown,map,6.867066,7.400883
+B0523,,bungalow,1,estimated,397,31.3,15.9,pale,map,6.866115,7.400967
+B0524,,bungalow,1,estimated,376,28.2,14.3,pale,map,6.866553,7.400979
+B0525,,single-storey block,1,estimated,569,32.8,27.2,pale,map,6.867086,7.401258
+B0526,,bungalow,1,estimated,119,13.3,8.9,red,map,6.86689,7.401331
+B0527,,bungalow,1,estimated,74,10.5,7.0,grey,map,6.866695,7.401349
+B0528,,bungalow,1,estimated,298,27.6,15.4,pale,map,6.866096,7.401499
+B0529,,bungalow,1,estimated,296,27.9,15.1,pale,map,6.866576,7.401506
+B0530,,small shop or shed,1,estimated,33,6.7,4.9,grey,map,6.866512,7.401655
+B0531,,bungalow,1,estimated,130,17.6,10.2,pale,map,6.866655,7.401764
+B0532,,bungalow,1,estimated,271,24.3,12.8,pale,map,6.866561,7.401903
+B0533,,bungalow,1,estimated,84,10.8,7.7,pale,map,6.866663,7.402332
+B0534,,bungalow,1,estimated,320,28.3,15.6,pale,map,6.866552,7.402483
+B0535,,storey building,2,estimated,748,32.3,29.6,green,map,6.867096,7.402492
+B0536,,small shop or shed,1,estimated,41,8.3,4.9,brown,map,6.867125,7.403148
+B0537,,bungalow,1,estimated,47,8.9,5.3,brown,map,6.866088,7.405784
+B0538,,bungalow,1,estimated,102,11.6,8.7,grey,map,6.866979,7.406798
+B0539,,bungalow,1,estimated,65,10.2,6.4,pale,map,6.866917,7.407334
+B0540,Lion water building,storey building,2,estimated,687,38.7,24.0,pale,map,6.866499,7.408086
+B0541,,storey building,2,estimated,844,46.3,31.9,pale,map,6.867024,7.408454
+B0542,,single-storey block,1,estimated,533,30.4,26.9,pale,map,6.866521,7.40853
+B0543,,storey building,2,estimated,1139,56.2,20.3,pale,map,6.86647,7.409348
+B0544,civil engineering building UNN,storey building,2,estimated,1484,86.9,36.0,pale,map,6.866952,7.409545
+B0545,,bungalow,1,estimated,227,25.5,8.9,green,map,6.866114,7.409558
+B0546,,small shop or shed,1,estimated,44,8.3,5.3,brown,map,6.866322,7.409669
+B0547,,bungalow,1,estimated,79,9.1,8.7,brown,map,6.866278,7.409871
+B0548,,small shop or shed,1,estimated,38,7.1,5.3,pale,map,6.866639,7.409945
+B0549,,single-storey block,1,estimated,518,28.0,22.9,pale,map,6.866277,7.41013
+B0550,,bungalow,1,estimated,52,13.0,4.0,brown,map,6.867124,7.410144
+B0551,,storey building,2,estimated,845,30.6,28.9,pale,map,6.866575,7.410234
+B0552,,bungalow,1,estimated,69,9.4,8.3,pale,map,6.866873,7.41038
+B0553,,small shop or shed,1,estimated,11,4.6,2.4,brown,map,6.867018,7.410455
+B0554,,bungalow,1,estimated,307,27.9,11.0,grey,map,6.866299,7.410492
+B0555,Abuja building,storey building,4,on map,3516,86.6,40.6,pale,map,6.86699,7.412054
+B0556,,bungalow,1,estimated,111,18.5,6.0,blue,map,6.866266,7.412235
+B0557,,bungalow,1,estimated,79,11.8,10.3,brown,map,6.866152,7.412408
+B0558,,bungalow,1,estimated,146,19.0,7.7,pale,map,6.866217,7.412608
+B0559,,bungalow,1,estimated,87,12.2,7.1,grey,map,6.866167,7.412768
+B0560,,bungalow,1,estimated,121,14.1,8.6,pale,map,6.866766,7.413879
+B0561,,storey building,2,estimated,849,38.6,22.0,pale,map,6.866332,7.413979
+B0562,,bungalow,1,estimated,61,13.0,4.7,pale,map,6.866765,7.414137
+B0563,,bungalow,1,estimated,83,13.0,6.4,pale,map,6.866678,7.414211
+B0564,,bungalow,1,estimated,140,15.9,8.8,brown,map,6.866784,7.414915
+B0565,,bungalow,1,estimated,48,8.4,5.7,brown,map,6.867047,7.414973
+B0566,,small shop or shed,1,estimated,18,4.3,4.1,grey,map,6.866543,7.415036
+B0567,,bungalow,1,estimated,351,41.2,13.3,pale,map,6.86689,7.415136
+B0568,,storey building,2,estimated,1513,59.0,29.7,grey,map,6.866331,7.415807
+B0569,,storey building,2,estimated,2219,75.1,40.9,pale,map,6.866932,7.415948
+B0570,,small shop or shed,1,estimated,26,6.9,3.8,brown,map,6.866597,7.415962
+B0571,,small shop or shed,1,estimated,33,5.9,5.7,brown,map,6.866332,7.416462
+B0572,,bungalow,1,estimated,151,16.4,9.2,pale,map,6.866496,7.416501
+B0573,,single-storey block,1,estimated,480,24.8,19.4,pale,satellite photo,6.866195,7.418906
+B0574,,small shop or shed,1,estimated,42,7.7,5.4,pale,satellite photo,6.866056,7.3975
+B0575,,bungalow,1,estimated,413,29.9,16.8,brown,map,6.865295,7.400439
+B0576,,bungalow,1,estimated,405,28.5,19.2,brown,map,6.865667,7.400443
+B0577,,single-storey block,1,estimated,458,30.6,19.9,brown,map,6.865135,7.400445
+B0578,,bungalow,1,estimated,367,28.5,17.2,brown,map,6.865825,7.400449
+B0579,,bungalow,1,estimated,51,9.3,5.5,grey,map,6.865357,7.400744
+B0580,,bungalow,1,estimated,69,10.5,6.5,pale,map,6.865238,7.400757
+B0581,,bungalow,1,estimated,57,9.9,5.8,grey,map,6.86601,7.400866
+B0582,,bungalow,1,estimated,290,27.0,14.1,pale,map,6.865128,7.400886
+B0583,,bungalow,1,estimated,300,25.3,14.5,grey,map,6.865453,7.400942
+B0584,,bungalow,1,estimated,92,15.4,5.9,grey,map,6.865311,7.401024
+B0585,,bungalow,1,estimated,47,7.5,6.3,pale,map,6.86599,7.401129
+B0586,,bungalow,1,estimated,61,9.9,6.1,grey,map,6.865231,7.401318
+B0587,,bungalow,1,estimated,62,11.4,5.4,grey,map,6.865339,7.401321
+B0588,,bungalow,1,estimated,69,9.9,6.9,pale,map,6.865895,7.401332
+B0589,,bungalow,1,estimated,68,10.2,6.7,brown,map,6.865988,7.401334
+B0590,,bungalow,1,estimated,316,27.3,12.5,brown,map,6.865116,7.401492
+B0591,,bungalow,1,estimated,322,28.0,15.1,pale,map,6.865779,7.401495
+B0592,,bungalow,1,estimated,330,31.4,13.0,brown,map,6.865436,7.401505
+B0593,,small shop or shed,1,estimated,37,7.4,5.0,grey,map,6.86532,7.401708
+B0594,,bungalow,1,estimated,75,10.6,7.2,pale,map,6.86521,7.401722
+B0595,,bungalow,1,estimated,61,9.7,6.3,brown,map,6.865879,7.401736
+B0596,,bungalow,1,estimated,71,10.5,6.8,pale,map,6.865971,7.401743
+B0597,,bungalow,1,estimated,327,27.3,15.3,pale,map,6.865093,7.401854
+B0598,,bungalow,1,estimated,313,27.1,15.1,grey,map,6.865424,7.401855
+B0599,,bungalow,1,estimated,335,28.1,13.3,grey,map,6.865755,7.401878
+B0600,,bungalow,1,estimated,313,28.4,14.3,pale,map,6.86608,7.401883
+B0601,,bungalow,1,estimated,62,9.2,6.7,grey,map,6.865285,7.402282
+B0602,,bungalow,1,estimated,74,9.9,7.4,grey,map,6.865196,7.402285
+B0603,,bungalow,1,estimated,69,10.5,6.5,grey,map,6.865855,7.402303
+B0604,,bungalow,1,estimated,61,9.3,6.6,brown,map,6.865949,7.402305
+B0605,,bungalow,1,estimated,224,19.7,11.4,grey,map,6.865061,7.40244
+B0606,,bungalow,1,estimated,278,22.1,12.6,brown,map,6.865417,7.402452
+B0607,,bungalow,1,estimated,269,20.2,13.3,grey,map,6.865746,7.402458
+B0608,,bungalow,1,estimated,299,23.3,14.5,grey,map,6.866074,7.402477
+B0609,,bungalow,1,estimated,249,20.1,12.4,pale,satellite photo,6.865078,7.40326
+B0610,,bungalow,1,estimated,105,11.1,9.4,blue,map,6.86512,7.405803
+B0611,,bungalow,1,estimated,53,8.5,6.2,pale,satellite photo,6.865885,7.407117
+B0612,,storey building,2,estimated,1040,37.9,35.3,pale,map,6.86564,7.40754
+B0613,,storey building,2,estimated,724,30.5,23.7,pale,map,6.8656,7.408134
+B0614,Jimbazz building (Faculty of Biological Sciences),storey building,4,estimated,3057,74.9,74.3,pale,map,6.865881,7.40841
+B0615,,single-storey block,1,estimated,516,23.2,22.2,pale,map,6.866027,7.409236
+B0616,,storey building,2,estimated,2071,65.7,36.6,pale,map,6.865665,7.409261
+B0617,,single-storey block,1,estimated,469,34.4,13.6,grey,map,6.865101,7.409539
+B0618,,bungalow,1,estimated,90,12.2,7.4,pale,map,6.865515,7.409676
+B0619,,storey building,2,estimated,749,49.5,15.1,pale,map,6.865979,7.409685
+B0620,,single-storey block,1,estimated,521,38.2,13.6,grey,map,6.865094,7.409926
+B0621,,single-storey block,1,estimated,566,47.7,11.9,grey,map,6.865984,7.410183
+B0622,,bungalow,1,estimated,50,9.3,5.4,pale,satellite photo,6.865527,7.410294
+B0623,Chitis Resturant,storey building,2,estimated,1141,35.7,32.0,pale,map,6.865471,7.410496
+B0624,Zoology department,storey building,2,estimated,628,44.5,14.1,grey,map,6.865165,7.411853
+B0625,,small shop or shed,1,estimated,36,7.9,4.6,grey,map,6.86549,7.411868
+B0626,,small shop or shed,1,estimated,41,11.6,3.6,brown,map,6.865983,7.412283
+B0627,,bungalow,1,estimated,181,25.8,7.0,grey,map,6.865806,7.412417
+B0628,,single-storey block,1,estimated,591,45.4,13.0,grey,map,6.865314,7.41261
+B0629,Vertinary department,single-storey block,1,estimated,471,43.5,10.8,grey,map,6.865653,7.412611
+B0630,,single-storey block,1,estimated,508,43.2,11.8,grey,map,6.865489,7.412619
+B0631,,bungalow,1,estimated,119,16.1,7.4,brown,map,6.865824,7.412931
+B0632,,bungalow,1,estimated,407,36.2,11.3,grey,map,6.86515,7.413046
+B0633,,single-storey block,1,estimated,485,39.6,12.3,grey,map,6.865309,7.413055
+B0634,,single-storey block,1,estimated,518,46.4,11.2,grey,map,6.865645,7.413092
+B0635,,single-storey block,1,estimated,520,35.9,24.2,brown,map,6.865898,7.413148
+B0636,,bungalow,1,estimated,78,10.5,7.4,grey,map,6.865779,7.413169
+B0637,,storey building,2,estimated,815,29.7,27.4,brown,map,6.865288,7.413826
+B0638,,storey building,2,estimated,821,37.7,21.8,pale,map,6.865844,7.413926
+B0639,,storey building,2,estimated,819,30.7,26.7,pale,map,6.865932,7.414974
+B0640,,bungalow,1,estimated,168,30.4,5.5,pale,map,6.865544,7.415012
+B0641,,bungalow,1,estimated,99,25.1,3.9,brown,map,6.865562,7.41517
+B0642,,storey building,2,estimated,1688,69.7,38.0,pale,map,6.865985,7.415817
+B0643,,storey building,2,estimated,949,37.8,35.4,grey,map,6.865472,7.415837
+B0644,,small shop or shed,1,estimated,13,5.7,2.2,grey,map,6.865693,7.416098
+B0645,,small shop or shed,1,estimated,21,6.9,3.0,grey,map,6.865718,7.416173
+B0646,,single-storey block,1,estimated,647,39.3,16.5,brown,map,6.865888,7.416605
+B0647,,bungalow,1,estimated,130,17.1,7.6,brown,map,6.865856,7.416898
+B0648,,small shop or shed,1,estimated,16,5.2,3.2,pale,map,6.865459,7.417893
+B0649,,small shop or shed,1,estimated,14,4.9,2.9,pale,map,6.865435,7.417937
+B0650,,small shop or shed,1,estimated,20,5.5,3.6,grey,map,6.865516,7.418401
+B0651,,bungalow,1,estimated,50,7.7,6.5,pale,map,6.865475,7.418468
+B0652,,bungalow,1,estimated,410,27.9,14.7,pale,satellite photo,6.866084,7.418668
+B0653,,bungalow,1,estimated,59,8.4,7.0,blue,map,6.864126,7.39669
+B0654,,bungalow,1,estimated,413,36.8,11.2,pale,map,6.864038,7.397618
+B0655,,bungalow,1,estimated,353,31.8,11.1,pale,map,6.864192,7.397852
+B0656,,small shop or shed,1,estimated,14,7.2,1.9,brown,map,6.86417,7.397939
+B0657,,bungalow,1,estimated,138,15.0,9.3,pale,map,6.864522,7.398225
+B0658,,bungalow,1,estimated,266,21.8,13.0,brown,map,6.864341,7.398245
+B0659,,storey building,2,estimated,1143,63.3,21.6,pale,map,6.864572,7.398652
+B0660,,bungalow,1,estimated,145,18.7,7.8,grey,map,6.864709,7.400626
+B0661,,bungalow,1,estimated,194,28.5,6.8,grey,map,6.864222,7.400695
+B0662,,bungalow,1,estimated,184,28.8,6.4,grey,map,6.864331,7.400704
+B0663,,bungalow,1,estimated,311,38.4,8.3,grey,map,6.864014,7.400809
+B0664,,single-storey block,1,estimated,509,39.7,17.6,grey,map,6.864584,7.400827
+B0665,,bungalow,1,estimated,47,9.1,5.1,brown,map,6.864537,7.401301
+B0666,,bungalow,1,estimated,84,10.2,8.2,brown,map,6.864449,7.401304
+B0667,,bungalow,1,estimated,298,27.2,15.1,pale,map,6.864641,7.401465
+B0668,,bungalow,1,estimated,278,24.1,12.8,pale,map,6.864312,7.401475
+B0669,,bungalow,1,estimated,157,17.4,9.0,grey,map,6.864471,7.401701
+B0670,,bungalow,1,estimated,367,33.5,16.1,grey,map,6.864304,7.401811
+B0671,,bungalow,1,estimated,305,27.6,14.7,pale,map,6.864626,7.401834
+B0672,,bungalow,1,estimated,67,10.8,6.2,brown,map,6.864089,7.401866
+B0673,,bungalow,1,estimated,54,9.6,5.7,grey,map,6.864483,7.402264
+B0674,,bungalow,1,estimated,56,10.2,5.5,grey,map,6.864394,7.402266
+B0675,,bungalow,1,estimated,257,22.5,13.0,grey,map,6.864259,7.402422
+B0676,,bungalow,1,estimated,254,22.2,13.9,pale,map,6.864614,7.402429
+B0677,,bungalow,1,estimated,68,9.8,7.0,pale,map,6.864473,7.402673
+B0678,,bungalow,1,estimated,238,21.8,14.6,pale,map,6.8646,7.402858
+B0679,,bungalow,1,estimated,73,10.8,6.7,grey,map,6.864373,7.403392
+B0680,,bungalow,1,estimated,108,19.2,7.8,brown,map,6.864403,7.403664
+B0681,,storey building,2,estimated,883,37.8,35.6,pale,map,6.864506,7.4043
+B0682,,bungalow,1,estimated,379,29.2,15.7,pale,map,6.864445,7.404699
+B0683,,bungalow,1,estimated,96,11.4,10.2,grey,map,6.864194,7.404905
+B0684,,bungalow,1,estimated,181,17.2,10.5,brown,map,6.864305,7.405274
+B0685,,small shop or shed,1,estimated,18,5.8,3.1,green,map,6.864215,7.405337
+B0686,,bungalow,1,estimated,57,11.1,6.7,pale,map,6.864199,7.405436
+B0687,,small shop or shed,1,estimated,16,6.5,2.5,brown,map,6.864606,7.405488
+B0688,,small shop or shed,1,estimated,23,7.4,3.1,pale,map,6.864845,7.405504
+B0689,,bungalow,1,estimated,52,8.5,6.1,blue,map,6.864667,7.405568
+B0690,,single-storey block,1,estimated,589,36.8,22.0,pale,map,6.864211,7.405668
+B0691,,storey building,2,estimated,785,39.7,22.3,blue,map,6.864726,7.405737
+B0692,,bungalow,1,estimated,92,11.2,8.2,blue,map,6.86449,7.405779
+B0693,,bungalow,1,estimated,88,11.0,8.0,blue,map,6.864867,7.405886
+B0694,,bungalow,1,estimated,56,8.6,6.5,blue,map,6.864573,7.405895
+B0695,,small shop or shed,1,estimated,26,7.4,3.5,grey,map,6.864373,7.406133
+B0696,,bungalow,1,estimated,232,27.6,8.4,grey,map,6.865024,7.406143
+B0697,,bungalow,1,estimated,101,15.4,6.5,grey,map,6.864351,7.406193
+B0698,,bungalow,1,estimated,60,9.1,6.6,grey,map,6.864234,7.406217
+B0699,,bungalow,1,estimated,57,10.9,5.2,pale,map,6.864105,7.406293
+B0700,CEC Continuing Education Centre,storey building,6,on map,2852,86.4,66.7,pale,map,6.864273,7.406641
+B0701,,storey building,2,estimated,1818,60.2,44.6,pale,map,6.865007,7.406669
+B0702,,bungalow,1,estimated,386,26.7,18.8,pale,map,6.864629,7.406909
+B0703,,small shop or shed,1,estimated,19,4.6,4.3,grey,map,6.86479,7.407343
+B0704,,small shop or shed,1,estimated,18,4.8,3.8,brown,map,6.864851,7.407348
+B0705,,bungalow,1,estimated,46,8.1,5.8,pale,map,6.864574,7.40741
+B0706,"First Bank - University of Nigeria, Nsukka Branch",bungalow,1,estimated,195,14.7,13.3,blue,map,6.864976,7.407431
+B0707,,small shop or shed,1,estimated,29,5.5,5.3,pale,map,6.864744,7.407474
+B0708,,small shop or shed,1,estimated,27,6.2,4.3,grey,map,6.864795,7.407489
+B0709,,small shop or shed,1,estimated,23,5.6,4.1,grey,map,6.864851,7.407508
+B0710,,storey building,2,estimated,1591,55.6,52.1,grey,map,6.864184,7.407629
+B0711,,storey building,2,estimated,974,38.7,25.2,pale,map,6.864901,7.407661
+B0712,,storey building,2,estimated,1704,58.7,58.7,pale,map,6.864816,7.40836
+B0713,Nnamdi Azikiwe Library,storey building,3,ground photo,5517,107.3,58.1,pale,map,6.864125,7.408435
+B0714,,bungalow,1,estimated,66,10.1,6.5,grey,map,6.864616,7.408868
+B0715,,bungalow,1,estimated,62,9.5,6.5,brown,map,6.865027,7.408883
+B0716,,single-storey block,1,estimated,486,41.6,17.5,brown,map,6.864062,7.409198
+B0717,,storey building,2,estimated,950,33.5,29.7,brown,map,6.864866,7.409217
+B0718,,single-storey block,1,estimated,503,31.3,26.7,grey,map,6.864265,7.409335
+B0719,,single-storey block,1,estimated,454,32.6,13.9,brown,map,6.864447,7.409649
+B0720,,bungalow,1,estimated,420,31.4,13.3,grey,map,6.864284,7.409649
+B0721,,single-storey block,1,estimated,473,33.8,14.0,grey,map,6.864614,7.409652
+B0722,,single-storey block,1,estimated,494,31.4,15.7,grey,map,6.864776,7.409657
+B0723,,single-storey block,1,estimated,490,43.6,11.2,grey,map,6.864931,7.409904
+B0724,,single-storey block,1,estimated,539,35.9,23.6,grey,map,6.864361,7.409949
+B0725,,bungalow,1,estimated,304,29.9,10.2,grey,map,6.864668,7.409979
+B0726,Faculty of Pharmaceutical Sciences,storey building,4,ground photo,2382,108.1,27.4,blue,map,6.864081,7.410098
+B0727,,bungalow,1,estimated,377,39.7,9.5,grey,map,6.864916,7.410428
+B0728,,single-storey block,1,estimated,422,34.7,12.1,grey,map,6.864684,7.410431
+B0729,,bungalow,1,estimated,337,30.9,10.9,grey,map,6.86442,7.410478
+B0730,,bungalow,1,estimated,90,15.2,5.9,brown,map,6.864305,7.410553
+B0731,,single-storey block,1,estimated,587,42.7,13.8,grey,map,6.864336,7.410927
+B0732,,storey building,2,estimated,1399,87.5,27.9,green,map,6.864036,7.411082
+B0733,,storey building,2,estimated,2509,51.0,49.2,pale,map,6.864831,7.41111
+B0734,,single-storey block,1,estimated,622,37.4,27.2,pale,map,6.864257,7.411361
+B0735,,bungalow,1,estimated,78,10.1,7.7,pale,satellite photo,6.864522,7.411601
+B0736,,bungalow,1,estimated,383,20.9,18.3,pale,map,6.864032,7.411665
+B0737,,storey building,2,estimated,1126,59.1,23.9,pale,map,6.864905,7.411848
+B0738,,storey building,2,estimated,768,56.1,13.7,grey,map,6.864221,7.411874
+B0739,,single-storey block,1,estimated,623,54.0,11.6,brown,map,6.864409,7.411882
+B0740,,single-storey block,1,estimated,685,53.4,12.8,blue,map,6.864604,7.411894
+B0741,,bungalow,1,estimated,221,20.7,10.7,grey,map,6.864024,7.412035
+B0742,,bungalow,1,estimated,60,13.5,4.5,grey,map,6.864224,7.412287
+B0743,,bungalow,1,estimated,120,11.0,11.0,grey,map,6.864334,7.412291
+B0744,,single-storey block,1,estimated,514,49.5,10.4,brown,map,6.864664,7.412468
+B0745,,single-storey block,1,estimated,603,47.5,12.7,grey,map,6.864819,7.412608
+B0746,,storey building,2,estimated,1131,95.2,16.8,pale,map,6.864453,7.412652
+B0747,,storey building,2,estimated,1401,94.3,14.9,brown,map,6.865006,7.412818
+B0748,,bungalow,1,estimated,402,37.7,10.7,grey,map,6.864657,7.412938
+B0749,,single-storey block,1,estimated,526,44.2,11.9,grey,map,6.864811,7.413095
+B0750,,bungalow,1,estimated,285,26.3,10.8,brown,satellite photo,6.864696,7.419011
+B0751,,bungalow,1,estimated,55,11.1,5.0,grey,map,6.863664,7.396483
+B0752,,bungalow,1,estimated,47,9.1,6.1,grey,map,6.863937,7.3966
+B0753,,round hall,1,estimated,794,31.9,31.8,blue,map,6.863622,7.398271
+B0754,,storey building,2,estimated,809,65.1,12.4,pale,map,6.862964,7.398333
+B0755,,bungalow,1,estimated,137,19.2,7.2,pale,map,6.863794,7.398482
+B0756,,storey building,2,estimated,768,56.9,13.5,brown,map,6.863135,7.398728
+B0757,,single-storey block,1,estimated,495,50.5,9.8,pale,map,6.862964,7.399275
+B0758,,bungalow,1,estimated,65,8.9,7.3,brown,map,6.86352,7.39929
+B0759,,bungalow,1,estimated,144,18.7,7.7,grey,map,6.863631,7.400581
+B0760,,bungalow,1,estimated,145,19.6,7.4,grey,map,6.863858,7.400584
+B0761,,bungalow,1,estimated,250,27.3,9.2,brown,map,6.863229,7.400667
+B0762,,bungalow,1,estimated,188,25.3,7.4,grey,map,6.863111,7.400671
+B0763,,single-storey block,1,estimated,438,37.2,14.1,grey,map,6.863457,7.400792
+B0764,,bungalow,1,estimated,61,9.8,6.2,grey,map,6.863877,7.401243
+B0765,,bungalow,1,estimated,63,9.8,6.4,grey,map,6.863772,7.401287
+B0766,,bungalow,1,estimated,141,19.9,7.1,brown,map,6.862993,7.401313
+B0767,,bungalow,1,estimated,341,31.8,15.5,pale,map,6.863979,7.401438
+B0768,,bungalow,1,estimated,386,38.4,11.6,grey,map,6.863198,7.401479
+B0769,,bungalow,1,estimated,343,25.8,13.3,grey,map,6.863669,7.40149
+B0770,,bungalow,1,estimated,183,28.2,6.5,grey,map,6.862991,7.401535
+B0771,,bungalow,1,estimated,59,9.9,5.9,grey,map,6.863855,7.401683
+B0772,,bungalow,1,estimated,364,31.5,14.8,grey,map,6.863962,7.40179
+B0773,,bungalow,1,estimated,240,22.2,13.3,pale,map,6.863667,7.401818
+B0774,,bungalow,1,estimated,391,55.0,7.1,grey,map,6.86297,7.401982
+B0775,,single-storey block,1,estimated,489,38.1,17.0,grey,map,6.863183,7.402026
+B0776,,bungalow,1,estimated,61,10.8,5.6,grey,map,6.863777,7.402257
+B0777,,bungalow,1,estimated,79,11.0,7.2,grey,map,6.863868,7.402259
+B0778,,bungalow,1,estimated,344,21.0,17.6,grey,map,6.86396,7.402406
+B0779,,bungalow,1,estimated,227,22.5,10.1,brown,map,6.863659,7.40242
+B0780,,bungalow,1,estimated,204,26.8,11.4,grey,map,6.863198,7.402535
+B0781,,small shop or shed,1,estimated,33,5.9,5.6,grey,map,6.863691,7.402681
+B0782,Carpintery units of works Department UNN,storey building,2,estimated,742,49.1,15.1,grey,map,6.86317,7.402948
+B0783,Works building UNN,storey building,4,on map,413,28.2,14.7,grey,map,6.863463,7.403142
+B0784,Works Department UNN,bungalow,1,estimated,248,21.4,11.6,pale,map,6.863216,7.403205
+B0785,Electrical unit ofUNN works Department,storey building,2,estimated,372,24.6,15.1,pale,map,6.863046,7.403231
+B0786,,bungalow,1,estimated,143,12.2,11.7,pale,map,6.863326,7.403236
+B0787,,small shop or shed,1,estimated,11,4.8,2.3,pale,map,6.863349,7.403384
+B0788,,bungalow,1,estimated,141,14.4,11.1,pale,map,6.863552,7.403527
+B0789,,small shop or shed,1,estimated,15,6.4,2.4,pale,map,6.863314,7.403541
+B0790,,bungalow,1,estimated,250,26.7,9.4,pale,map,6.86356,7.40372
+B0791,,bungalow,1,estimated,78,14.8,5.3,pale,map,6.863552,7.403884
+B0792,,small shop or shed,1,estimated,26,6.7,4.0,grey,map,6.863159,7.404221
+B0793,,bungalow,1,estimated,132,22.2,5.9,brown,map,6.863848,7.404254
+B0794,,bungalow,1,estimated,274,25.6,10.7,pale,map,6.863229,7.404377
+B0795,,small shop or shed,1,estimated,37,7.0,5.3,green,map,6.863994,7.404416
+B0796,,bungalow,1,estimated,287,23.0,15.6,grey,map,6.863898,7.404535
+B0797,"Wing A, Faculty of Arts Complex",storey building,4,ground photo,1816,95.5,20.2,brown,map,6.862969,7.4047
+B0798,"Wing B, Faculty of Arts Complex",storey building,4,ground photo,2255,117.7,20.2,brown,map,6.863497,7.404715
+B0799,,small shop or shed,1,estimated,17,4.9,3.5,grey,map,6.863823,7.404944
+B0800,,bungalow,1,estimated,244,29.0,8.4,brown,map,6.863913,7.405173
+B0801,,storey building,2,estimated,700,30.5,23.0,brown,map,6.863222,7.405227
+B0802,,bungalow,1,estimated,222,20.9,10.6,grey,map,6.863882,7.40533
+B0803,,small shop or shed,1,estimated,21,4.7,4.6,pale,map,6.863466,7.40534
+B0804,,single-storey block,1,estimated,577,30.0,19.3,grey,map,6.863246,7.405661
+B0805,,storey building,2,estimated,799,31.7,25.2,pale,map,6.863823,7.405674
+B0806,,bungalow,1,estimated,250,31.9,7.8,blue,satellite photo,6.863196,7.405807
+B0807,,small shop or shed,1,estimated,27,5.6,4.7,pale,map,6.863924,7.406189
+B0808,,small shop or shed,1,estimated,19,4.8,4.0,pale,map,6.863906,7.407124
+B0809,Princess Alexandra Auditorium,storey building,2,estimated,2565,64.5,50.0,pale,map,6.863081,7.407344
+B0810,,bungalow,1,estimated,57,9.3,6.1,pale,map,6.863813,7.409319
+B0811,Eyoita and Bello Hostel,storey building,4,estimated,2778,173.6,48.3,pale,map,6.863072,7.409601
+B0812,Pharmacy building,storey building,4,on map,1439,38.2,37.6,pale,map,6.863071,7.41085
+B0813,,storey building,2,estimated,2381,69.7,37.1,pale,map,6.863183,7.41139
+B0814,,bungalow,1,estimated,180,19.4,9.3,pale,satellite photo,6.863781,7.411556
+B0815,,storey building,2,estimated,797,57.5,13.9,grey,map,6.863837,7.411892
+B0816,,single-storey block,1,estimated,667,27.1,24.7,pale,map,6.86324,7.411929
+B0817,Aja Nwachukwu and Awolowo Hostel,storey building,4,estimated,3330,180.0,48.0,pale,map,6.862982,7.412541
+B0818,,storey building,2,estimated,1163,57.1,30.2,green,map,6.863162,7.414257
+B0819,,bungalow,1,estimated,195,24.7,13.0,brown,map,6.863227,7.415182
+B0820,,single-storey block,1,estimated,565,28.5,19.8,pale,map,6.862986,7.415738
+B0821,,storey building,2,estimated,703,58.5,12.0,pale,map,6.862621,7.398289
+B0822,,single-storey block,1,estimated,666,63.2,10.5,pale,map,6.862045,7.398749
+B0823,,storey building,2,estimated,727,60.1,12.1,pale,map,6.862783,7.398773
+B0824,,single-storey block,1,estimated,602,47.3,12.7,brown,map,6.862601,7.399207
+B0825,,bungalow,1,estimated,155,16.3,14.1,pale,map,6.862134,7.39922
+B0826,,small shop or shed,1,estimated,27,7.8,3.4,pale,map,6.862165,7.399364
+B0827,,single-storey block,1,estimated,436,26.9,18.6,red,map,6.862037,7.400186
+B0828,,bungalow,1,estimated,114,19.7,5.8,brown,map,6.862533,7.400555
+B0829,,bungalow,1,estimated,128,19.3,6.7,grey,map,6.862734,7.400566
+B0830,,bungalow,1,estimated,199,27.4,7.3,grey,map,6.862058,7.400638
+B0831,,bungalow,1,estimated,159,25.9,6.2,grey,map,6.862172,7.400639
+B0832,,bungalow,1,estimated,377,39.1,9.9,grey,map,6.862391,7.40076
+B0833,,bungalow,1,estimated,278,36.3,7.7,grey,map,6.862914,7.400776
+B0834,,small shop or shed,1,estimated,35,6.0,5.9,grey,map,6.862901,7.401782
+B0835,,bungalow,1,estimated,114,11.7,9.8,grey,map,6.862062,7.402009
+B0836,,bungalow,1,estimated,202,15.0,13.5,grey,map,6.862157,7.402152
+B0837,,small shop or shed,1,estimated,27,8.4,3.2,pale,map,6.862242,7.402733
+B0838,,bungalow,1,estimated,109,11.7,9.3,pale,map,6.862036,7.402738
+B0839,,bungalow,1,estimated,194,18.7,17.3,grey,map,6.862527,7.402758
+B0840,,bungalow,1,estimated,69,9.2,7.5,brown,map,6.862454,7.403014
+B0841,,small shop or shed,1,estimated,29,8.8,3.3,brown,map,6.862672,7.403078
+B0842,,small shop or shed,1,estimated,29,5.4,5.3,pale,map,6.862771,7.403137
+B0843,,bungalow,1,estimated,176,15.2,11.6,grey,map,6.862414,7.403163
+B0844,,small shop or shed,1,estimated,27,6.5,4.1,pale,map,6.862661,7.403169
+B0845,"University of Nigeria, Post Graduate building",storey building,2,estimated,586,43.6,17.0,grey,map,6.862192,7.403553
+B0846,,bungalow,1,estimated,200,28.7,7.0,pale,satellite photo,6.862578,7.403782
+B0847,,bungalow,1,estimated,284,21.3,13.3,grey,map,6.862925,7.403955
+B0848,,bungalow,1,estimated,241,29.2,8.3,grey,map,6.862755,7.403976
+B0849,,storey building,2,estimated,2007,79.5,27.5,grey,map,6.862337,7.40418
+B0850,,single-storey block,1,estimated,579,26.4,25.9,pale,map,6.862341,7.404677
+B0851,School of General Studies,storey building,3,ground photo,3011,92.3,44.2,pale,map,6.86262,7.405415
+B0852,,bungalow,1,estimated,402,21.2,19.0,pale,map,6.862913,7.405467
+B0853,Department of Economics UNN,storey building,2,estimated,1698,100.3,28.5,pale,map,6.862255,7.406585
+B0854,Afrihub UNN building,storey building,2,estimated,3494,63.4,57.7,pale,map,6.862874,7.406585
+B0855,,storey building,2,estimated,716,39.6,30.2,pale,map,6.862315,7.407584
+B0856,,bungalow,1,estimated,128,33.2,3.9,green,map,6.862485,7.407795
+B0857,,bungalow,1,estimated,70,18.8,3.7,green,map,6.86248,7.407907
+B0858,,bungalow,1,estimated,69,20.5,3.4,green,map,6.862475,7.407954
+B0859,,bungalow,1,estimated,93,20.2,4.6,green,map,6.862477,7.408065
+B0860,Administration building (VC office),storey building,2,ground photo,1457,84.3,24.1,pale,map,6.862778,7.408089
+B0861,,bungalow,1,estimated,87,19.3,4.5,green,map,6.862473,7.408125
+B0862,,single-storey block,1,estimated,549,32.4,25.6,pale,map,6.862258,7.408375
+B0863,,bungalow,1,estimated,197,18.7,10.6,green,map,6.862621,7.409012
+B0864,,bungalow,1,estimated,62,10.9,5.7,pale,map,6.862609,7.409341
+B0865,Mary Slessor Hall UNN,storey building,4,estimated,1159,44.9,44.7,pale,map,6.862187,7.409781
+B0866,,small shop or shed,1,estimated,39,8.1,4.9,brown,map,6.862022,7.410869
+B0867,,storey building,2,estimated,732,28.7,25.6,pale,satellite photo,6.861993,7.411174
+B0868,,storey building,2,estimated,729,30.3,24.1,brown,map,6.862158,7.412329
+B0869,,storey building,4,estimated,2624,172.8,48.8,pale,map,6.862011,7.414223
+B0870,,bungalow,1,estimated,325,27.6,11.8,pale,map,6.862682,7.415732
+B0871,,storey building,2,estimated,1054,38.6,27.3,pale,map,6.862459,7.41575
+B0872,,bungalow,1,estimated,91,14.2,6.4,brown,map,6.862011,7.415754
+B0873,,amphitheatre,1,estimated,2543,94.7,40.0,grey,map,6.862581,7.416932
+B0874,,bungalow,1,estimated,222,25.1,8.9,grey,map,6.862304,7.416941
+B0875,,bungalow,1,estimated,91,12.2,7.5,pale,map,6.86214,7.418856
+B0876,Institute of African Studies (likely spot),storey building,3,ground photo,1868,70.2,33.9,pale,map,6.862592,7.418972
+B0877,,small shop or shed,1,estimated,35,6.5,5.3,brown,map,6.861843,7.398423
+B0878,,bungalow,1,estimated,166,19.3,8.6,brown,map,6.861048,7.399484
+B0879,,bungalow,1,estimated,81,17.3,4.7,grey,map,6.861151,7.399559
+B0880,,bungalow,1,estimated,365,33.8,10.8,brown,map,6.861119,7.399665
+B0881,,bungalow,1,estimated,99,14.5,6.8,grey,map,6.861743,7.400524
+B0882,,single-storey block,1,estimated,452,39.2,15.8,pale,map,6.861877,7.40075
+B0883,,bungalow,1,estimated,108,11.7,9.3,pale,map,6.860984,7.401988
+B0884,,bungalow,1,estimated,169,13.7,12.4,brown,map,6.861308,7.402009
+B0885,,small shop or shed,1,estimated,37,6.9,5.3,grey,map,6.861409,7.402036
+B0886,,bungalow,1,estimated,109,11.7,9.3,pale,map,6.861193,7.402139
+B0887,,bungalow,1,estimated,217,25.2,11.2,grey,map,6.861652,7.402145
+B0888,,bungalow,1,estimated,108,11.7,9.3,pale,map,6.861406,7.402283
+B0889,,bungalow,1,estimated,109,11.7,9.3,pale,map,6.861619,7.402427
+B0890,,bungalow,1,estimated,109,11.7,9.3,pale,map,6.861822,7.40259
+B0891,,small shop or shed,1,estimated,22,4.9,4.6,grey,map,6.86152,7.402871
+B0892,,single-storey block,1,estimated,462,36.0,12.9,brown,map,6.861436,7.40333
+B0893,,single-storey block,1,estimated,477,35.8,13.3,brown,map,6.861688,7.403345
+B0894,,bungalow,1,estimated,54,8.7,6.2,brown,map,6.861352,7.404054
+B0895,,bungalow,1,estimated,266,22.7,11.7,pale,map,6.861008,7.404149
+B0896,Christ Church Chapel,storey building,2,estimated,1533,47.4,32.3,grey,map,6.86157,7.404151
+B0897,,small shop or shed,1,estimated,16,5.9,2.7,pale,map,6.861199,7.404242
+B0898,,bungalow,1,estimated,74,12.1,6.1,grey,map,6.861343,7.404292
+B0899,,bungalow,1,estimated,269,22.6,11.9,green,map,6.860871,7.404345
+B0900,,bungalow,1,estimated,286,30.8,10.7,grey,map,6.860939,7.40446
+B0901,,bungalow,1,estimated,97,18.9,5.1,pale,map,6.861102,7.404615
+B0902,,bungalow,1,estimated,315,42.8,7.3,pale,map,6.860945,7.404796
+B0903,,bungalow,1,estimated,375,42.7,8.8,pale,map,6.861302,7.404848
+B0904,,bungalow,1,estimated,259,23.2,11.1,pale,map,6.861096,7.404991
+B0905,,small shop or shed,1,estimated,43,7.5,5.8,grey,map,6.861512,7.406955
+B0906,,small shop or shed,1,estimated,35,9.0,3.9,grey,map,6.861568,7.406999
+B0907,,small shop or shed,1,estimated,21,4.6,4.5,grey,map,6.861511,7.407031
+B0908,Department of Public Administration and Local Government,storey building,2,estimated,1398,81.2,29.7,pale,map,6.861115,7.407298
+B0909,,single-storey block,1,estimated,530,40.5,13.1,brown,map,6.861383,7.407306
+B0910,,bungalow,1,estimated,366,32.1,11.4,brown,map,6.861383,7.407671
+B0911,,single-storey block,1,estimated,620,29.2,21.3,pale,map,6.861611,7.407673
+B0912,Institute of African Studies (older block on map),single-storey block,1,estimated,668,62.6,10.7,brown,map,6.861369,7.408142
+B0913,,single-storey block,1,estimated,578,31.6,23.8,pale,map,6.861615,7.408308
+B0914,,single-storey block,1,estimated,635,40.0,15.9,pale,map,6.861055,7.410783
+B0915,Ekpo Convocation Arena,storey building,6,on map,3729,89.5,41.7,pale,map,6.861631,7.411104
+B0916,Faculty of Education Lecture Theatre,storey building,2,estimated,756,28.5,26.5,pale,map,6.860993,7.411278
+B0917,ADF Building,storey building,2,estimated,840,54.6,15.4,pale,map,6.861095,7.411872
+B0918,,bungalow,1,estimated,114,25.5,4.5,pale,map,6.861741,7.411946
+B0919,Presidential Hostel,storey building,4,estimated,635,25.2,25.2,pale,map,6.861328,7.412281
+B0920,Akpabio/Akintola Hostels,storey building,4,estimated,1741,103.8,33.2,pale,map,6.860907,7.412599
+B0921,,single-storey block,1,estimated,489,29.5,17.1,green,map,6.861725,7.415772
+B0922,,bungalow,1,estimated,102,10.4,9.8,pale,map,6.861313,7.417692
+B0923,,hall,1,estimated,1259,66.5,24.2,pale,map,6.861386,7.418919
+B0924,,bungalow,1,estimated,72,11.6,6.2,pale,satellite photo,6.860007,7.397552
+B0925,,bungalow,1,estimated,75,15.9,4.7,grey,map,6.85998,7.397678
+B0926,,small shop or shed,1,estimated,22,5.0,4.4,grey,map,6.859923,7.397814
+B0927,,bungalow,1,estimated,405,30.4,14.9,pale,map,6.859862,7.398079
+B0928,,small shop or shed,1,estimated,36,9.5,3.8,brown,map,6.859989,7.398171
+B0929,,storey building,2,estimated,737,37.1,25.9,brown,map,6.86029,7.399753
+B0930,,bungalow,1,estimated,62,11.6,5.4,grey,map,6.860342,7.401061
+B0931,,small shop or shed,1,estimated,32,8.4,3.7,grey,map,6.860395,7.401076
+B0932,,bungalow,1,estimated,109,11.7,9.3,pale,map,6.859954,7.401215
+B0933,,small shop or shed,1,estimated,37,6.2,6.0,brown,map,6.860179,7.401277
+B0934,,bungalow,1,estimated,200,24.9,9.9,grey,map,6.860481,7.401284
+B0935,,bungalow,1,estimated,109,11.7,9.3,pale,map,6.860151,7.401379
+B0936,,bungalow,1,estimated,178,14.3,12.5,brown,map,6.860444,7.401438
+B0937,,bungalow,1,estimated,117,13.8,8.5,brown,map,6.86053,7.401499
+B0938,,bungalow,1,estimated,108,11.7,9.3,pale,map,6.86035,7.40153
+B0939,,bungalow,1,estimated,109,11.7,9.3,blue,map,6.860569,7.401697
+B0940,,bungalow,1,estimated,108,11.7,9.3,pale,map,6.860776,7.40184
+B0941,,bungalow,1,estimated,143,15.6,9.2,brown,map,6.859861,7.402187
+B0942,,single-storey block,1,estimated,423,28.7,14.7,pale,satellite photo,6.860356,7.403623
+B0943,,bungalow,1,estimated,236,22.9,10.3,pale,map,6.860845,7.403952
+B0944,,single-storey block,1,estimated,445,29.5,15.1,pale,map,6.860641,7.404145
+B0945,,storey building,2,estimated,800,40.1,20.0,pale,map,6.860276,7.404282
+B0946,,bungalow,1,estimated,321,29.1,12.1,brown,map,6.86046,7.40429
+B0947,,bungalow,1,estimated,363,36.0,10.1,pale,map,6.860799,7.404733
+B0948,University Primary School,storey building,2,estimated,1221,45.4,40.0,pale,map,6.86053,7.405159
+B0949,,bungalow,1,estimated,385,40.5,9.5,brown,map,6.8605,7.405409
+B0950,,bungalow,1,estimated,328,30.0,10.9,pale,map,6.860755,7.40552
+B0951,,bungalow,1,estimated,165,20.6,8.0,pale,map,6.860338,7.405604
+B0952,,storey building,2,estimated,1077,78.8,35.1,pale,map,6.860528,7.405873
+B0953,,bungalow,1,estimated,231,22.3,10.4,pale,map,6.860308,7.40612
+B0954,,bungalow,1,estimated,396,37.0,10.7,brown,map,6.860044,7.406159
+B0955,,bungalow,1,estimated,306,30.0,10.2,brown,map,6.8603,7.406388
+B0956,,bungalow,1,estimated,256,36.8,7.0,brown,map,6.860547,7.406486
+B0957,,storey building,2,estimated,719,48.6,31.8,brown,map,6.860046,7.406638
+B0958,,bungalow,1,estimated,69,12.5,5.6,pale,map,6.860685,7.406639
+B0959,,bungalow,1,estimated,230,27.7,8.3,brown,map,6.860288,7.406671
+B0960,,bungalow,1,estimated,268,39.6,6.8,brown,map,6.860525,7.406777
+B0961,,single-storey block,1,estimated,528,30.2,19.8,blue,map,6.860315,7.406994
+B0962,,single-storey block,1,estimated,588,38.4,25.0,blue,map,6.860081,7.407024
+B0963,,bungalow,1,estimated,80,13.4,5.9,grey,map,6.859869,7.407143
+B0964,,storey building,2,estimated,1344,51.7,31.2,pale,map,6.860644,7.407171
+B0965,University of Nigeria Post Office,storey building,3,on map,327,23.7,13.8,pale,map,6.860335,7.407293
+B0966,,small shop or shed,1,estimated,24,5.8,4.1,pale,map,6.859852,7.407567
+B0967,Department of Political Science,storey building,2,on map,436,26.9,16.3,red,map,6.860522,7.407663
+B0968,,single-storey block,1,estimated,439,37.4,14.6,pale,map,6.860292,7.407716
+B0969,Faculty of Education UNN,storey building,4,on map,833,76.9,10.8,pale,map,6.860123,7.407874
+B0970,Faculty of Social Sciences UNN,storey building,4,on map,906,77.4,11.7,pale,map,6.860777,7.407876
+B0971,Department of Political Science,storey building,2,estimated,493,24.5,20.2,red,map,6.860513,7.407976
+B0972,Department of Library Science,storey building,2,estimated,369,28.6,18.1,brown,map,6.860299,7.408108
+B0973,,bungalow,1,estimated,108,10.7,10.1,brown,map,6.859925,7.408344
+B0974,,bungalow,1,estimated,104,20.0,5.2,pale,map,6.860271,7.409036
+B0975,Balewa,storey building,4,on map,2800,171.4,46.9,pale,map,6.860228,7.409403
+B0976,,bungalow,1,estimated,323,35.7,9.0,grey,map,6.860228,7.410582
+B0977,,bungalow,1,estimated,378,44.8,8.4,brown,map,6.860524,7.410753
+B0978,,single-storey block,1,estimated,441,23.7,23.6,pale,map,6.860273,7.410806
+B0979,,bungalow,1,estimated,174,17.0,10.2,pale,map,6.860082,7.410888
+B0980,,bungalow,1,estimated,70,18.9,3.7,pale,map,6.860232,7.410943
+B0981,,bungalow,1,estimated,162,17.7,11.4,grey,map,6.860348,7.41104
+B0982,,bungalow,1,estimated,291,25.8,11.3,pale,map,6.860076,7.411092
+B0983,,small shop or shed,1,estimated,44,14.5,3.0,pale,map,6.860356,7.411283
+B0984,Faculty of VTE,storey building,2,estimated,1005,69.2,14.5,pale,map,6.860699,7.411297
+B0985,,bungalow,1,estimated,47,13.5,3.5,brown,map,6.860315,7.411406
+B0986,,small shop or shed,1,estimated,15,4.0,3.7,pale,map,6.860406,7.411411
+B0987,,small shop or shed,1,estimated,39,14.2,2.7,pale,map,6.860323,7.411442
+B0988,,small shop or shed,1,estimated,22,7.5,2.9,pale,map,6.860337,7.411485
+B0989,,small shop or shed,1,estimated,43,14.2,3.0,brown,map,6.86039,7.411526
+B0990,,small shop or shed,1,estimated,43,13.9,3.1,pale,map,6.860392,7.411569
+B0991,,small shop or shed,1,estimated,21,6.5,3.2,brown,map,6.860311,7.411734
+B0992,,storey building,2,estimated,1246,58.0,21.5,pale,map,6.860539,7.411878
+B0993,,small shop or shed,1,estimated,40,9.7,4.2,brown,map,6.859964,7.412048
+B0994,,bungalow,1,estimated,337,26.5,12.7,brown,map,6.859839,7.412235
+B0995,,bungalow,1,estimated,202,24.3,8.3,pale,map,6.859956,7.412371
+B0996,,bungalow,1,estimated,283,24.6,11.5,pale,map,6.860047,7.412504
+B0997,,bungalow,1,estimated,219,23.2,9.5,pale,map,6.860161,7.412631
+B0998,,bungalow,1,estimated,306,26.8,11.4,pale,map,6.860249,7.412775
+B0999,,bungalow,1,estimated,163,13.0,12.5,brown,map,6.860363,7.412952
+B1000,,bungalow,1,estimated,182,25.3,7.2,brown,map,6.860307,7.413172
+B1001,Doctor's Offices,bungalow,1,estimated,326,28.8,16.2,pale,map,6.860543,7.413371
+B1002,,single-storey block,1,estimated,545,53.4,10.2,brown,map,6.860743,7.413838
+B1003,,storey building,2,estimated,959,53.7,24.0,pale,map,6.860556,7.413883
+B1004,,storey building,2,estimated,1078,52.2,24.6,pale,map,6.860847,7.414342
+B1005,,storey building,2,estimated,1489,47.2,46.9,pale,map,6.860757,7.417782
+B1006,,small shop or shed,1,estimated,25,6.8,3.7,brown,map,6.859351,7.397568
+B1007,,small shop or shed,1,estimated,22,5.4,4.1,pale,map,6.859718,7.397604
+B1008,,bungalow,1,estimated,86,11.6,7.4,pale,map,6.859364,7.397634
+B1009,,bungalow,1,estimated,302,18.0,16.8,pale,map,6.859424,7.398052
+B1010,,bungalow,1,estimated,310,23.6,14.3,green,map,6.859694,7.398142
+B1011,,bungalow,1,estimated,254,23.2,19.4,pale,map,6.859435,7.39821
+B1012,,bungalow,1,estimated,115,12.8,9.0,pale,map,6.859517,7.398268
+B1013,,single-storey block,1,estimated,426,25.4,24.8,pale,map,6.859578,7.398606
+B1014,,small shop or shed,1,estimated,28,6.8,4.1,grey,map,6.859781,7.398622
+B1015,,bungalow,1,estimated,380,21.5,17.7,pale,map,6.859696,7.399222
+B1016,,single-storey block,1,estimated,508,23.5,21.6,blue,map,6.859712,7.399495
+B1017,,single-storey block,1,estimated,506,24.8,20.4,brown,map,6.859789,7.399852
+B1018,,bungalow,1,estimated,150,15.1,13.3,pale,map,6.858811,7.400048
+B1019,,small shop or shed,1,estimated,30,5.6,5.3,brown,map,6.859114,7.400133
+B1020,,bungalow,1,estimated,150,16.0,11.0,brown,map,6.858834,7.400168
+B1021,,small shop or shed,1,estimated,44,7.8,5.6,pale,map,6.858954,7.400233
+B1022,,bungalow,1,estimated,119,22.3,5.3,grey,map,6.858784,7.400344
+B1023,,bungalow,1,estimated,129,13.5,10.9,pale,map,6.858922,7.400382
+B1024,,bungalow,1,estimated,257,22.4,11.5,grey,map,6.858883,7.401002
+B1025,,bungalow,1,estimated,109,11.7,9.3,pale,map,6.859772,7.401027
+B1026,,bungalow,1,estimated,112,11.0,10.2,brown,map,6.859172,7.402112
+B1027,,bungalow,1,estimated,144,15.0,9.7,brown,map,6.859124,7.40237
+B1028,,bungalow,1,estimated,144,15.0,9.6,brown,map,6.859822,7.402414
+B1029,,bungalow,1,estimated,200,24.9,10.2,grey,map,6.859453,7.402482
+B1030,,bungalow,1,estimated,111,11.4,9.8,pale,map,6.859223,7.402534
+B1031,,bungalow,1,estimated,121,19.4,6.2,brown,map,6.859327,7.402601
+B1032,,bungalow,1,estimated,142,14.6,9.7,pale,map,6.85908,7.402626
+B1033,,bungalow,1,estimated,164,18.1,9.6,brown,map,6.859776,7.402661
+B1034,,bungalow,1,estimated,47,8.8,5.3,grey,map,6.859296,7.402823
+B1035,,bungalow,1,estimated,192,18.8,10.2,brown,map,6.859031,7.402887
+B1036,,bungalow,1,estimated,153,15.4,10.0,pale,map,6.859733,7.402923
+B1037,,bungalow,1,estimated,167,17.6,9.5,brown,map,6.858988,7.403145
+B1038,,bungalow,1,estimated,145,15.2,9.6,pale,map,6.859688,7.403175
+B1039,,bungalow,1,estimated,162,15.4,10.6,grey,map,6.858941,7.403395
+B1040,,bungalow,1,estimated,155,15.4,10.1,pale,map,6.859647,7.403425
+B1041,,bungalow,1,estimated,121,15.7,7.7,grey,map,6.859238,7.403469
+B1042,,bungalow,1,estimated,57,8.7,6.5,grey,map,6.859506,7.40358
+B1043,,bungalow,1,estimated,154,15.0,10.3,pale,map,6.858896,7.403643
+B1044,,bungalow,1,estimated,175,16.6,10.6,brown,map,6.859606,7.403672
+B1045,,bungalow,1,estimated,216,26.4,10.7,pale,map,6.859233,7.403712
+B1046,,bungalow,1,estimated,158,16.0,9.9,brown,map,6.858865,7.403897
+B1047,,bungalow,1,estimated,152,16.3,9.3,pale,map,6.85957,7.403938
+B1048,,bungalow,1,estimated,130,13.3,9.8,pale,map,6.858842,7.404156
+B1049,,bungalow,1,estimated,198,17.2,12.7,pale,map,6.859557,7.404159
+B1050,,bungalow,1,estimated,143,14.2,10.1,brown,map,6.859183,7.404338
+B1051,,bungalow,1,estimated,168,17.2,9.8,brown,map,6.858819,7.404405
+B1052,,bungalow,1,estimated,184,17.8,10.4,brown,map,6.859526,7.404435
+B1053,,bungalow,1,estimated,52,11.0,4.7,grey,map,6.859148,7.404461
+B1054,,bungalow,1,estimated,162,16.6,9.8,pale,map,6.858793,7.40467
+B1055,,bungalow,1,estimated,150,15.3,9.8,brown,map,6.8595,7.404705
+B1056,,bungalow,1,estimated,146,13.3,11.0,brown,map,6.859477,7.404875
+B1057,,bungalow,1,estimated,264,28.5,9.3,grey,map,6.858883,7.404901
+B1058,,bungalow,1,estimated,152,18.1,8.4,brown,map,6.859178,7.404916
+B1059,,bungalow,1,estimated,89,14.8,6.0,brown,map,6.859292,7.404982
+B1060,,bungalow,1,estimated,55,8.0,6.9,grey,map,6.858784,7.404992
+B1061,,small shop or shed,1,estimated,38,6.2,6.2,pale,satellite photo,6.858904,7.405281
+B1062,,bungalow,1,estimated,105,16.0,6.5,brown,map,6.859255,7.405288
+B1063,,small shop or shed,1,estimated,43,9.5,4.5,brown,map,6.859698,7.405383
+B1064,,bungalow,1,estimated,63,10.7,5.9,grey,map,6.859141,7.405387
+B1065,,small shop or shed,1,estimated,29,7.4,3.9,grey,map,6.859061,7.405392
+B1066,,bungalow,1,estimated,155,14.1,11.0,grey,map,6.859428,7.405392
+B1067,,bungalow,1,estimated,49,7.2,6.8,grey,map,6.859222,7.405411
+B1068,,small shop or shed,1,estimated,21,5.0,4.2,brown,map,6.859715,7.405468
+B1069,,bungalow,1,estimated,66,10.7,6.1,grey,map,6.859203,7.405503
+B1070,,bungalow,1,estimated,47,7.8,6.0,grey,map,6.859345,7.405556
+B1071,,bungalow,1,estimated,92,14.8,6.2,grey,map,6.859048,7.405556
+B1072,,bungalow,1,estimated,75,16.0,4.7,grey,map,6.859133,7.405572
+B1073,,bungalow,1,estimated,253,24.9,11.3,brown,map,6.85944,7.405613
+B1074,,small shop or shed,1,estimated,30,5.9,5.1,brown,map,6.859539,7.405725
+B1075,,bungalow,1,estimated,144,15.0,9.6,grey,map,6.85914,7.405847
+B1076,,bungalow,1,estimated,68,12.9,5.3,brown,map,6.859032,7.405857
+B1077,,bungalow,1,estimated,267,22.2,13.5,brown,map,6.859408,7.405889
+B1078,,bungalow,1,estimated,48,7.6,6.4,grey,map,6.859253,7.405993
+B1079,,small shop or shed,1,estimated,39,9.2,4.3,grey,map,6.859032,7.406112
+B1080,,bungalow,1,estimated,68,12.7,5.3,grey,map,6.859106,7.406113
+B1081,,bungalow,1,estimated,212,17.5,12.1,grey,map,6.859376,7.406122
+B1082,,bungalow,1,estimated,104,16.8,6.2,grey,map,6.859012,7.40639
+B1083,,bungalow,1,estimated,130,17.9,7.3,grey,map,6.859403,7.406418
+B1084,,bungalow,1,estimated,292,18.2,16.0,grey,map,6.859038,7.406662
+B1085,,bungalow,1,estimated,197,16.6,11.9,brown,map,6.85938,7.406684
+B1086,,bungalow,1,estimated,100,14.3,7.0,grey,map,6.858811,7.406782
+B1087,,bungalow,1,estimated,288,17.3,16.6,brown,map,6.859033,7.406939
+B1088,,bungalow,1,estimated,219,20.7,10.6,brown,map,6.859362,7.406985
+B1089,,bungalow,1,estimated,338,19.7,17.1,brown,map,6.859014,7.407197
+B1090,,bungalow,1,estimated,155,19.9,7.8,brown,map,6.859352,7.407261
+B1091,,bungalow,1,estimated,127,15.9,8.0,grey,map,6.859326,7.407468
+B1092,,bungalow,1,estimated,224,15.0,15.0,brown,map,6.858996,7.407492
+B1093,,bungalow,1,estimated,185,15.6,11.9,brown,map,6.859315,7.407624
+B1094,,bungalow,1,estimated,140,23.9,5.9,brown,map,6.858902,7.407631
+B1095,,bungalow,1,estimated,152,15.8,9.7,brown,map,6.85915,7.407634
+B1096,,bungalow,1,estimated,175,18.8,9.3,grey,map,6.858886,7.407935
+B1097,,single-storey block,1,estimated,465,34.5,18.2,pale,map,6.859147,7.408153
+B1098,,bungalow,1,estimated,390,36.8,10.6,pale,map,6.859035,7.408562
+B1099,,small shop or shed,1,estimated,36,7.7,4.6,grey,satellite photo,6.859767,7.408862
+B1100,,bungalow,1,estimated,154,13.2,11.7,brown,map,6.859482,7.409018
+B1101,,small shop or shed,1,estimated,43,7.0,6.2,green,satellite photo,6.859464,7.409135
+B1102,,bungalow,1,estimated,140,13.9,10.1,pale,satellite photo,6.859221,7.409149
+B1103,,bungalow,1,estimated,63,9.7,6.5,pale,map,6.85891,7.409172
+B1104,,bungalow,1,estimated,106,13.5,7.8,pale,map,6.859003,7.40921
+B1105,,bungalow,1,estimated,94,10.1,9.3,pale,satellite photo,6.859458,7.409324
+B1106,,bungalow,1,estimated,134,12.4,10.8,pale,satellite photo,6.859047,7.409362
+B1107,,storey building,2,estimated,832,38.3,21.7,pale,map,6.859317,7.409684
+B1108,,bungalow,1,estimated,71,12.0,5.9,brown,map,6.859203,7.410342
+B1109,,single-storey block,1,estimated,493,31.2,16.8,pale,map,6.859485,7.410373
+B1110,,storey building,2,estimated,901,38.5,26.8,pale,map,6.859102,7.410467
+B1111,,bungalow,1,estimated,61,11.7,5.2,brown,map,6.859263,7.410501
+B1112,,bungalow,1,estimated,149,16.6,10.1,brown,map,6.859318,7.410739
+B1113,,bungalow,1,estimated,130,17.8,9.3,pale,map,6.858853,7.41081
+B1114,,bungalow,1,estimated,63,10.8,5.8,brown,map,6.859365,7.410812
+B1115,,single-storey block,1,estimated,676,53.9,15.0,pale,map,6.859513,7.410843
+B1116,,bungalow,1,estimated,99,11.6,8.5,pale,satellite photo,6.859384,7.411013
+B1117,,single-storey block,1,estimated,455,32.7,13.9,pale,satellite photo,6.859786,7.411921
+B1118,,bungalow,1,estimated,212,25.4,8.8,pale,map,6.858597,7.400372
+B1119,,bungalow,1,estimated,331,21.1,20.0,brown,map,6.858534,7.400943
+B1120,,bungalow,1,estimated,57,10.2,5.6,brown,map,6.858655,7.401221
+B1121,,small shop or shed,1,estimated,33,8.0,4.1,brown,map,6.858488,7.401405
+B1122,,bungalow,1,estimated,238,18.2,15.9,pale,map,6.858671,7.40149
+B1123,,small shop or shed,1,estimated,26,6.4,4.1,grey,map,6.858634,7.401702
+B1124,,bungalow,1,estimated,212,17.6,15.1,pale,map,6.857847,7.402039
+B1125,,bungalow,1,estimated,153,15.5,9.9,grey,map,6.858675,7.402065
+B1126,,bungalow,1,estimated,55,9.3,5.9,brown,map,6.858122,7.40232
+B1127,,bungalow,1,estimated,152,15.6,9.8,brown,map,6.858627,7.402323
+B1128,,bungalow,1,estimated,249,20.9,15.6,pale,map,6.857804,7.402328
+B1129,,bungalow,1,estimated,50,8.6,5.8,brown,map,6.858453,7.402528
+B1130,,bungalow,1,estimated,67,9.1,7.4,brown,map,6.857945,7.402572
+B1131,,bungalow,1,estimated,147,15.2,9.7,brown,map,6.858579,7.402576
+B1132,,bungalow,1,estimated,53,9.9,5.3,brown,map,6.85839,7.402722
+B1133,,small shop or shed,1,estimated,37,7.7,4.7,brown,map,6.858071,7.402723
+B1134,,small shop or shed,1,estimated,22,4.8,4.6,brown,map,6.858567,7.402732
+B1135,,bungalow,1,estimated,196,16.6,15.6,grey,map,6.857757,7.40274
+B1136,,bungalow,1,estimated,246,25.2,9.8,grey,map,6.858182,7.402769
+B1137,,bungalow,1,estimated,144,14.7,9.8,brown,map,6.858531,7.402831
+B1138,,bungalow,1,estimated,93,12.4,7.5,brown,map,6.857916,7.402976
+B1139,,bungalow,1,estimated,49,8.3,5.9,brown,map,6.858327,7.402981
+B1140,,bungalow,1,estimated,81,13.5,6.0,brown,map,6.858154,7.403071
+B1141,,small shop or shed,1,estimated,25,6.2,4.1,brown,map,6.857851,7.403077
+B1142,,bungalow,1,estimated,197,18.6,10.6,brown,map,6.858478,7.403097
+B1143,,small shop or shed,1,estimated,31,5.6,5.6,brown,map,6.858326,7.403104
+B1144,,small shop or shed,1,estimated,35,7.4,4.7,pale,map,6.85802,7.403127
+B1145,,bungalow,1,estimated,150,15.2,9.8,pale,map,6.858438,7.403339
+B1146,,bungalow,1,estimated,52,8.8,5.9,brown,map,6.858311,7.403375
+B1147,,small shop or shed,1,estimated,29,6.0,4.8,grey,map,6.857844,7.403392
+B1148,,bungalow,1,estimated,71,14.1,5.0,pale,map,6.857964,7.403542
+B1149,,bungalow,1,estimated,141,14.1,10.0,pale,map,6.85839,7.40359
+B1150,,bungalow,1,estimated,103,15.4,6.7,pale,map,6.857949,7.403703
+B1151,,bungalow,1,estimated,68,10.9,6.2,grey,map,6.857744,7.403807
+B1152,,bungalow,1,estimated,158,15.1,10.5,brown,map,6.858362,7.40385
+B1153,,bungalow,1,estimated,210,27.9,9.2,grey,map,6.858036,7.40393
+B1154,,small shop or shed,1,estimated,30,6.0,5.1,grey,map,6.85777,7.404065
+B1155,,bungalow,1,estimated,157,15.1,10.4,pale,map,6.858338,7.404113
+B1156,,bungalow,1,estimated,46,8.8,5.3,green,map,6.858342,7.404271
+B1157,,bungalow,1,estimated,96,9.9,9.8,grey,map,6.85831,7.40436
+B1158,,bungalow,1,estimated,175,14.8,11.9,grey,map,6.857974,7.404375
+B1159,,bungalow,1,estimated,139,14.7,9.5,brown,map,6.858284,7.404646
+B1160,,bungalow,1,estimated,66,10.2,6.5,grey,map,6.857819,7.404814
+B1161,,bungalow,1,estimated,152,15.5,9.8,brown,map,6.858267,7.404832
+B1162,,bungalow,1,estimated,132,14.1,9.4,pale,map,6.858777,7.404857
+B1163,,bungalow,1,estimated,101,10.2,9.9,brown,map,6.858439,7.405235
+B1164,,bungalow,1,estimated,57,8.0,7.2,grey,map,6.858144,7.405248
+B1165,,bungalow,1,estimated,108,17.7,6.1,grey,map,6.857844,7.405314
+B1166,,bungalow,1,estimated,191,15.5,13.8,grey,map,6.858162,7.40536
+B1167,,bungalow,1,estimated,167,14.5,11.5,grey,map,6.858739,7.405395
+B1168,,small shop or shed,1,estimated,35,7.7,4.5,grey,map,6.857754,7.405499
+B1169,,bungalow,1,estimated,123,19.6,6.3,grey,map,6.857842,7.405514
+B1170,,bungalow,1,estimated,103,12.9,8.0,grey,map,6.858144,7.405515
+B1171,,bungalow,1,estimated,206,18.3,11.3,brown,map,6.858742,7.405563
+B1172,,bungalow,1,estimated,149,20.2,7.4,brown,map,6.857827,7.405768
+B1173,,bungalow,1,estimated,120,11.2,10.7,brown,map,6.858728,7.405796
+B1174,,bungalow,1,estimated,345,22.3,19.4,grey,map,6.858123,7.405815
+B1175,,bungalow,1,estimated,89,10.5,8.4,grey,map,6.857969,7.405947
+B1176,,bungalow,1,estimated,107,11.5,9.3,grey,map,6.858139,7.406066
+B1177,,bungalow,1,estimated,114,15.7,7.3,grey,map,6.857816,7.40607
+B1178,,bungalow,1,estimated,279,20.8,13.4,pale,map,6.858699,7.406131
+B1179,,bungalow,1,estimated,148,25.1,5.9,grey,map,6.857809,7.406299
+B1180,,bungalow,1,estimated,129,13.0,9.9,grey,map,6.85812,7.406342
+B1181,,bungalow,1,estimated,293,22.8,12.8,brown,map,6.858708,7.406395
+B1182,,bungalow,1,estimated,171,17.4,11.2,grey,map,6.857767,7.406611
+B1183,,bungalow,1,estimated,285,19.5,14.6,pale,map,6.858078,7.406645
+B1184,,bungalow,1,estimated,262,21.0,12.5,grey,map,6.858674,7.406683
+B1185,,bungalow,1,estimated,65,8.8,7.4,grey,map,6.857908,7.406748
+B1186,,bungalow,1,estimated,61,14.9,4.1,grey,map,6.857783,7.406876
+B1187,,bungalow,1,estimated,132,11.8,11.2,grey,map,6.858684,7.406917
+B1188,,bungalow,1,estimated,299,22.1,13.5,pale,map,6.858077,7.406932
+B1189,,bungalow,1,estimated,113,15.9,7.1,grey,map,6.857761,7.407146
+B1190,,bungalow,1,estimated,263,24.6,10.7,brown,map,6.858092,7.407206
+B1191,,bungalow,1,estimated,220,20.9,10.5,grey,map,6.858683,7.407226
+B1192,,bungalow,1,estimated,130,18.1,7.2,grey,map,6.857747,7.407431
+B1193,,bungalow,1,estimated,159,12.8,12.4,pale,map,6.858078,7.407437
+B1194,,bungalow,1,estimated,140,13.2,10.6,grey,map,6.858674,7.40746
+B1195,,bungalow,1,estimated,66,9.8,6.8,brown,map,6.857903,7.407593
+B1196,,bungalow,1,estimated,123,13.2,9.6,brown,map,6.857852,7.407896
+B1197,,bungalow,1,estimated,294,31.8,17.7,pale,map,6.858017,7.407944
+B1198,,bungalow,1,estimated,304,26.0,11.7,pale,map,6.858605,7.407984
+B1199,,bungalow,1,estimated,163,15.2,10.7,grey,map,6.857796,7.408028
+B1200,,bungalow,1,estimated,276,19.0,14.5,pale,map,6.858232,7.408102
+B1201,,bungalow,1,estimated,114,18.6,6.1,grey,map,6.858774,7.408212
+B1202,,bungalow,1,estimated,243,18.8,13.7,pale,map,6.858178,7.408354
+B1203,,bungalow,1,estimated,259,22.5,15.0,pale,map,6.857863,7.408411
+B1204,,bungalow,1,estimated,138,22.8,6.0,grey,map,6.858681,7.408448
+B1205,,bungalow,1,estimated,293,21.1,17.9,grey,map,6.858196,7.408577
+B1206,,bungalow,1,estimated,135,18.7,7.2,pale,map,6.858691,7.408734
+B1207,,bungalow,1,estimated,269,16.5,16.3,grey,map,6.85778,7.408943
+B1208,,bungalow,1,estimated,115,15.5,7.5,pale,map,6.858587,7.408972
+B1209,,bungalow,1,estimated,78,11.6,6.8,pale,map,6.858706,7.40904
+B1210,,bungalow,1,estimated,252,17.2,14.7,grey,map,6.858109,7.409057
+B1211,,bungalow,1,estimated,311,35.6,8.8,grey,map,6.858264,7.409112
+B1212,,bungalow,1,estimated,62,8.9,6.9,brown,map,6.858116,7.409201
+B1213,,bungalow,1,estimated,147,16.6,8.9,pale,map,6.858572,7.409242
+B1214,,bungalow,1,estimated,74,11.9,6.2,grey,map,6.857855,7.409368
+B1215,,bungalow,1,estimated,316,26.8,11.8,grey,map,6.858102,7.409426
+B1216,,bungalow,1,estimated,164,16.3,10.1,pale,map,6.858552,7.409495
+B1217,,bungalow,1,estimated,56,11.6,4.8,grey,map,6.857854,7.409512
+B1218,,bungalow,1,estimated,118,20.9,5.6,brown,map,6.858659,7.409595
+B1219,,bungalow,1,estimated,239,24.9,9.6,brown,map,6.857746,7.409687
+B1220,,bungalow,1,estimated,142,16.0,8.9,pale,map,6.858542,7.409705
+B1221,,bungalow,1,estimated,205,18.2,11.2,brown,map,6.858091,7.409763
+B1222,,bungalow,1,estimated,168,19.3,8.7,brown,map,6.858068,7.410021
+B1223,,small shop or shed,1,estimated,8,4.4,1.9,grey,map,6.858203,7.410227
+B1224,Saint Peter Chaplaincy,storey building,2,estimated,768,47.2,16.3,pale,map,6.858739,7.410541
+B1225,,bungalow,1,estimated,85,15.7,5.4,brown,map,6.858674,7.410838
+B1226,,small shop or shed,1,estimated,29,5.5,5.3,grey,map,6.857513,7.401722
+B1227,,bungalow,1,estimated,207,19.4,10.7,green,map,6.857353,7.401966
+B1228,,bungalow,1,estimated,145,14.3,10.2,brown,map,6.856887,7.402134
+B1229,,bungalow,1,estimated,80,13.8,5.8,green,map,6.857143,7.402223
+B1230,,bungalow,1,estimated,88,11.3,7.8,pale,map,6.857299,7.402232
+B1231,,storey building,2,estimated,345,22.5,15.4,pale,map,6.856772,7.402249
+B1232,,small shop or shed,1,estimated,32,6.7,4.8,grey,map,6.857223,7.402416
+B1233,,bungalow,1,estimated,193,17.0,15.4,grey,map,6.857298,7.402628
+B1234,,bungalow,1,estimated,76,14.7,5.2,pale,map,6.856952,7.402665
+B1235,,small shop or shed,1,estimated,32,7.7,4.1,grey,map,6.856819,7.402809
+B1236,,bungalow,1,estimated,57,10.9,5.3,grey,map,6.857722,7.402891
+B1237,,small shop or shed,1,estimated,36,7.1,5.0,pale,map,6.85716,7.402918
+B1238,,bungalow,1,estimated,125,21.2,5.9,grey,map,6.856872,7.402937
+B1239,,bungalow,1,estimated,194,16.1,15.1,pale,map,6.857708,7.403119
+B1240,,bungalow,1,estimated,215,19.4,15.3,pale,map,6.857249,7.403166
+B1241,,small shop or shed,1,estimated,23,6.2,3.7,brown,map,6.857091,7.403429
+B1242,,bungalow,1,estimated,46,8.5,5.4,pale,satellite photo,6.856835,7.403547
+B1243,,bungalow,1,estimated,254,19.5,13.0,pale,map,6.857666,7.403552
+B1244,,small shop or shed,1,estimated,18,5.0,3.6,grey,map,6.856844,7.403633
+B1245,,bungalow,1,estimated,224,20.0,15.7,pale,map,6.857181,7.403687
+B1246,,bungalow,1,estimated,135,17.8,12.4,pale,map,6.857629,7.403784
+B1247,,small shop or shed,1,estimated,29,6.9,4.3,grey,map,6.856822,7.403834
+B1248,,bungalow,1,estimated,260,23.7,11.0,grey,map,6.857602,7.403944
+B1249,,bungalow,1,estimated,118,16.6,7.1,grey,map,6.856738,7.403997
+B1250,,small shop or shed,1,estimated,44,7.1,6.2,grey,map,6.856748,7.404107
+B1251,,bungalow,1,estimated,225,19.8,15.4,pale,map,6.857094,7.40417
+B1252,,bungalow,1,estimated,79,10.6,7.5,grey,map,6.857646,7.404205
+B1253,,bungalow,1,estimated,191,22.2,8.6,grey,map,6.857546,7.404217
+B1254,,small shop or shed,1,estimated,36,8.0,4.5,grey,map,6.856843,7.40428
+B1255,,small shop or shed,1,estimated,23,5.2,4.4,grey,map,6.856819,7.404424
+B1256,,bungalow,1,estimated,255,24.0,13.9,grey,map,6.857048,7.404496
+B1257,,bungalow,1,estimated,257,22.5,11.4,grey,map,6.857523,7.404496
+B1258,,small shop or shed,1,estimated,17,4.6,3.7,grey,map,6.856717,7.404592
+B1259,,small shop or shed,1,estimated,31,6.2,5.0,brown,map,6.856714,7.404642
+B1260,,bungalow,1,estimated,214,21.6,12.4,grey,map,6.857479,7.404765
+B1261,,small shop or shed,1,estimated,34,7.4,4.5,grey,map,6.857636,7.404937
+B1262,,bungalow,1,estimated,96,12.4,7.7,brown,map,6.857618,7.405206
+B1263,,storey building,2,estimated,432,32.8,16.2,pale,map,6.856834,7.405255
+B1264,,bungalow,1,estimated,266,22.9,11.6,grey,map,6.857406,7.405265
+B1265,,bungalow,1,estimated,119,12.0,9.9,brown,map,6.857539,7.405452
+B1266,,bungalow,1,estimated,280,38.4,7.3,brown,map,6.857054,7.405499
+B1267,,bungalow,1,estimated,160,20.8,7.7,grey,map,6.857404,7.405507
+B1268,,bungalow,1,estimated,59,10.0,5.9,brown,map,6.857526,7.405568
+B1269,,bungalow,1,estimated,66,10.5,6.3,grey,map,6.857589,7.405722
+B1270,,storey building,2,estimated,375,33.2,14.8,pale,map,6.856827,7.405784
+B1271,,bungalow,1,estimated,70,9.0,7.7,grey,map,6.857732,7.405878
+B1272,,bungalow,1,estimated,151,13.3,11.4,grey,map,6.857406,7.405879
+B1273,,small shop or shed,1,estimated,32,7.3,4.4,grey,map,6.8576,7.406007
+B1274,,bungalow,1,estimated,331,21.6,15.3,brown,map,6.85745,7.406162
+B1275,,bungalow,1,estimated,228,29.1,7.8,grey,map,6.857721,7.406277
+B1276,,bungalow,1,estimated,96,10.9,8.8,grey,map,6.857605,7.406321
+B1277,,storey building,2,estimated,411,34.3,12.0,pale,map,6.85685,7.406351
+B1278,,small shop or shed,1,estimated,31,7.5,4.1,pale,map,6.857483,7.406462
+B1279,,single-storey block,1,estimated,476,44.6,10.7,brown,map,6.857101,7.406526
+B1280,,bungalow,1,estimated,160,16.8,9.5,grey,map,6.857464,7.406539
+B1281,,bungalow,1,estimated,47,9.6,4.9,brown,map,6.857619,7.406662
+B1282,,storey building,2,estimated,419,35.6,15.1,pale,map,6.85691,7.406828
+B1283,,bungalow,1,estimated,176,20.1,11.4,pale,map,6.857539,7.406889
+B1284,,bungalow,1,estimated,276,21.7,12.7,grey,map,6.857549,7.407255
+B1285,,storey building,2,estimated,584,36.5,18.8,pale,map,6.856976,7.40738
+B1286,,storey building,2,estimated,1024,52.5,19.5,brown,map,6.857243,7.407427
+B1287,,bungalow,1,estimated,117,14.6,8.0,grey,map,6.857635,7.407437
+B1288,,bungalow,1,estimated,352,26.7,17.0,grey,map,6.857582,7.407874
+B1289,,single-storey block,1,estimated,550,37.6,21.9,grey,map,6.857043,7.407951
+B1290,,bungalow,1,estimated,250,19.7,19.6,pale,map,6.857652,7.408304
+B1291,,single-storey block,1,estimated,591,42.1,20.7,grey,map,6.857098,7.408481
+B1292,,bungalow,1,estimated,234,17.4,13.5,grey,map,6.85766,7.408564
+B1293,,bungalow,1,estimated,303,19.6,15.5,pale,map,6.857552,7.409091
+B1294,,bungalow,1,estimated,125,25.3,4.9,grey,map,6.857533,7.409408
+B1295,,bungalow,1,estimated,97,16.7,5.8,brown,map,6.857716,7.409476
+B1296,,bungalow,1,estimated,46,7.7,5.9,brown,map,6.856521,7.402324
+B1297,,bungalow,1,estimated,103,14.7,7.0,grey,map,6.856618,7.402627
+B1298,,storey building,2,estimated,516,31.8,16.3,pale,map,6.856382,7.402664
+B1299,,storey building,2,estimated,418,25.2,16.6,pale,map,6.856421,7.403059
+B1300,,storey building,2,estimated,352,40.3,9.9,grey,map,6.856671,7.403309
+B1301,,storey building,2,estimated,341,36.7,9.3,pale,map,6.856413,7.403525
+B1302,,storey building,2,estimated,490,29.8,17.2,pale,map,6.856494,7.403898
+B1303,,storey building,2,estimated,458,28.1,16.3,pale,map,6.856533,7.404331
+B1304,,bungalow,1,estimated,130,13.3,9.8,grey,map,6.856314,7.404871
+B1305,,bungalow,1,estimated,113,12.3,9.2,grey,map,6.856435,7.404999
+B1306,,small shop or shed,1,estimated,38,6.5,5.9,grey,map,6.856509,7.405031
+B1307,,bungalow,1,estimated,86,10.1,8.6,grey,map,6.856582,7.405139
