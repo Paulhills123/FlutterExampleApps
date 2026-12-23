@@ -20,5 +20,5 @@ void vertex() {
 void fragment() {
 	vec4 t = texture(leaves, UV); if (t.a < cut) discard;
 	if (!FRONT_FACING) NORMAL = -NORMAL; // both sides of a leaf card take the light of the whole crown
-	vec3 c = lin(t.rgb) * tone; ALBEDO = scr(c); EMISSION = scr(c * (around(up) * (.85 + .25 * up) + LAMP * lit)); BACKLIGHT = c * vec3(.35, .4, .12);
+	vec3 c = lin(t.rgb) * tone; c = mix(vec3(dot(c, vec3(.3, .6, .1))), c, .74) * .92; ALBEDO = scr(c); EMISSION = scr(c * (around(up) * (.85 + .25 * up) + LAMP * lit)); BACKLIGHT = c * vec3(.28, .3, .12);
 }

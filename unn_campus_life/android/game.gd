@@ -54,7 +54,7 @@ func _ready():
 func setup():
 	env = Environment.new(); var s := Sky.new(); sky = ShaderMaterial.new(); sky.shader = load("res://shaders/sky.gdshader"); sky.set_shader_parameter("clouds", load("res://art/clouds.png")); s.sky_material = sky; s.radiance_size = Sky.RADIANCE_SIZE_128; s.process_mode = Sky.PROCESS_MODE_QUALITY
 	env.sky = s; env.background_mode = Environment.BG_SKY; env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
-	env.tonemap_mode = Environment.TONE_MAPPER_ACES; env.tonemap_exposure = 1.; env.tonemap_white = 4.; env.fog_enabled = true; env.fog_mode = Environment.FOG_MODE_DEPTH; env.fog_sky_affect = 0.; env.fog_depth_curve = 1.3
+	env.tonemap_mode = Environment.TONE_MAPPER_AGX; env.tonemap_exposure = 1.15; env.tonemap_white = 4.; env.fog_enabled = true; env.fog_mode = Environment.FOG_MODE_DEPTH; env.fog_sky_affect = 0.; env.fog_depth_curve = 1.3
 	var w := WorldEnvironment.new(); w.environment = env; add_child(w)
 	sun = DirectionalLight3D.new(); sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL; sun.shadow_bias = .05; sun.shadow_normal_bias = 1.4; sun.shadow_opacity = .92; add_child(sun)
 	cam = Camera3D.new(); cam.near = .2; cam.far = 1500.; add_child(cam)

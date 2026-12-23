@@ -18,5 +18,6 @@ void fragment() {
 	vec3 c = tone * d * mix(1., broad, kind > 4.5 ? .25 : .6);
 	if (kind > 4.5 && kind < 5.5) c = tone * mix(1., broad * d.g, .45);
 	if (l == 1.) c = mix(vec3(dot(c, vec3(.3, .6, .1))), c, .8);
+	if (l == 2.) c = mix(vec3(dot(c, vec3(.3, .6, .1))), c, .62) * vec3(.72, .68, .72);
 	ALBEDO = scr(c); EMISSION = scr(c * (around(1.) + LAMP * lit));
 }

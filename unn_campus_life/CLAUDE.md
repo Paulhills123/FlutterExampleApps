@@ -19,6 +19,7 @@ Goal: an open-world game about student life at the University of Nigeria, Nsukka
 ## Android app
 - `android/` is the same campus as a Godot 4.6 app. Read `android/README.md` first: it has the rebuild steps, checks and how to make the APK. The campus itself is still changed in `game/` and `campus.json`, then brought over with `tools/export_android.js` and `android/build_world.gd`.
 - It has only been run on a computer so far, in the phone's graphics mode. Ask Paul how it runs, on which phone, and what the menu shows under Graphics.
+- Walls: `facade()` in `main.js` paints one 3.6 m bay per style. In the app the glass sits 16 cm inside the wall; if a window moves in the picture, change `WIN` in `tools/export_android.js` and `hole` in `android/shaders/world.gdshader` too. A building on a steep slope gets lower floors with windows on its open side (a guess).
 - Keep it light: about 100 draws at "Smoothest", under 300 at level 5 of 6. No single step of the game's own code should take over 1 millisecond here.
 
 ## `game/campus.json`
@@ -41,7 +42,8 @@ Coordinates in flat arrays are in tenths of a metre: [x1, y1, x2, y2, ...]. `gat
 - Do not present a guess as fact. Ask Paul or use his photos.
 
 ## Landmarks already matched to photos (viewed on Wikimedia Commons, as reference only)
-- Main Gate: long white sign with dark lettering on green posts; about 40 m behind it a red-roofed gatehouse on green and white pillars with twin pale pylons; oil palms on the south side.
+- Main Gate: rebuilt and opened in 2026. White curved ribs over two lanes, a brick middle pillar under a white shell with a shield, brick wings with slanting white screens, black gates, a round brick pedestal in front, and a white wall with green pillars. Shaped by eye from YouTube video thumbnails (looked at, not copied). Sizes, its place 58 m inside the mapped gate point, and how far the green and white wall runs are ESTIMATES. The real pedestal carries two lion statues and the shield carries the university crest; the game leaves both out until UNN agrees. The old gate (2021) is in Git history before version 0.8.0.
+- Civil Engineering (B0544): 3 floors, cream, ribbed sheets sloping out between the floors, tall ribbed band at the roof, red dwarf wall and a red-earth yard on the south side. From one 2020 photo on vicilook.com (copyright, looked at only). The Mechanical Engineering lecture room (B0489) has the same look only as a GUESS. The rest of the engineering area is still unseen.
 - Nnamdi Azikiwe Library (B0713): 3 visible floors, cream walls behind a blue sun-shade grid, two courtyards, white and green fence, tall narrow trees in front.
 - Faculty of Arts (B0797, B0798): 4 floors, red-brown concrete, deep vertical fins, wide sloping canopy at the roof.
 - Pharmaceutical Sciences (B0726): 4 floors, brown columns, khaki walls, honeycomb grilles, blue roof edge. A second photo shows the same blue roof beside the main dual carriageway, which fits this footprint.
@@ -51,7 +53,7 @@ Coordinates in flat arrays are in tenths of a metre: [x1, y1, x2, y2, ...]. `gat
 - Fountain garden in front of the administration building: a round pool with a stone pedestal. A lion statue stands on the real one. It is an artwork, so the game has a plain pedestal. Ask UNN before copying the statue or the university logo.
 - Stadium: weathered dark concrete terraces with rails on top, worn red track, bare red earth, hills behind. Students exercise and play football there in the morning.
 - Kerbs are raised and painted black and white. Main roads have white edge lines, a dashed centre line, red-earth footpaths and zebra crossings (their exact spots are a guess). `ground()` in `scenery.js` draws them. The photos also show double-arm lamps on the median, hedges, and a low brown stone wall on the uphill side: not modelled yet.
-- Balewa hostel (B0975): 3 floors, cream, square pilasters, bands of dark louvre windows, red dust at the base. Mary Slessor (B0865): 2 floors, cream. Akintola (B0920): yellow with open balconies, floor count still an estimate. From captioned photos on studentship.com.ng (copyright, looked at only). See `PHOTO` in `main.js`. The same page shows Okeke (grey-white, 3 floors, green roof), which is not named on our map.
+- Balewa hostel (B0975): 3 floors, cream, square pilasters, wide dark four-pane windows, brown pitched roof, red dust at the base. Mary Slessor (B0865): 2 floors, cream. Akintola (B0920): yellow with open balconies, floor count still an estimate. From captioned photos on studentship.com.ng (copyright, looked at only). See `PHOTO` in `main.js`. The same page shows Okeke (grey-white, 3 floors, green roof), which is not named on our map.
 - White two-storey blocks with rounded concrete fins stand on a main road in open photos, but we do not know which buildings they are. The `fins` look on 2-floor named buildings is a GUESS. Ask Paul.
 
 ## Rules

@@ -13,6 +13,6 @@ void fragment() {
 	vec3 a = texture(close, vec3(wp.xz * .23, 1.)).rgb, b = texture(close, vec3(wp.xz * .31, 2.)).rgb; float broad = texture(close, vec3(wp.zx * .021, 1.)).g * 2.;
 	float w = clamp(green + (a.g - .5) * 1.6, 0., 1.);
 	c = lin(c); c = mix(c, c * vec3(.88, 1.02, .82), w * .8) * mix(vec3(1.), mix(a, b, w) * 2., 1. - .8 * smoothstep(12., 70., length(VERTEX))) * mix(1., broad, .55);
-	c = mix(vec3(dot(c, vec3(.3, .6, .1))), c, .8) * .92;
+	c = mix(vec3(dot(c, vec3(.3, .6, .1))), c, .66) * .92;
 	ALBEDO = scr(c); EMISSION = scr(c * (around(up) + LAMP * lit));
 }
