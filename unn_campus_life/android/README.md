@@ -2,8 +2,10 @@
 
 The same campus, student and vehicles as the browser game in `../game`, as an app for Android 7 or newer.
 
-- `game.gd` runs the game (moving, driving, camera, time of day, picture quality), `campus.gd` holds heights, walls and names, `student.gd` the body and movement, `hud.gd` the buttons, map and menu. Colours and light are in `shaders/`.
+- `game.gd` runs the game (moving, driving, camera, time of day, picture quality), `campus.gd` holds heights, walls and names, `student.gd` the body and movement, `hud.gd` the buttons, map, menu, keyboard and gamepad. `moves.gd` is what the player can do besides walking (crouch, roll, climb over hedges and low walls, sit, wave, phone, talk, dance, getting tired). `crowd.gd` is the other students, `traffic.gd` the moving vehicles (they follow the road network `net` in `data.bin`, keep right and stop for people), `life.gd` birds, leaves, dust and the flag. Colours and light are in `shaders/`.
 - `world.scn`, `data.bin`, `art/` and `models/*.res` are made from the browser game. Do not edit them by hand.
+
+- `models/crowd_*` and `crowd.dat` are the other students. `../tools/build_student.py` makes them, then `godot --headless --path . -s build_crowd.gd -- <its crowd folder>`. How many people and vehicles show depends on the quality level: `folk` and `cars` in `LEVELS` (`game.gd`).
 
 ## After changing the campus in `../game`
 1. `python3 -m http.server 8123` inside `../game`
@@ -12,6 +14,7 @@ The same campus, student and vehicles as the browser game in `../game`, as an ap
 
 ## Checks
 - `godot --headless --path . -s res://tests/play.gd -- walk` (or `drive`): two dead ends are expected when walking, none when driving
+- `-s res://tests/life.gd -- moves` (or `mash`, `crowd`, `traffic`): climbing, benches, random button pressing, people and vehicles
 - `-s res://tests/cost.gd`: time taken by each part of the game's own code
 - `-s res://tests/touch.gd` plays with simulated fingers; `-s res://tests/look.gd -- <folder> library,sedan,drive` takes pictures. Both need a screen (`xvfb-run`). Add `--rendering-driver opengl3_es` to use the phone's graphics mode.
 
@@ -20,7 +23,11 @@ Needs the Godot export templates, Java, and an "Android SDK" folder holding `pla
 
 `signing.keystore` is not in Git. It is in the backup ZIP. An update installs over the old app only if it is signed with the same file; otherwise the old app must be removed first. Make a new, private key before putting the game on the Play Store.
 
+## Browser build
+`godot --headless --path . --export-release Web <folder>/index.html` makes the full game for iPhones and computers (about 134 MB, 54 MB when the web host compresses it). Tried with touch in Chromium on a computer only. It needs a real web host: Claude's artifact pages do not accept packed game files, so that link has the lighter `../game` version, which has no other people or traffic.
+
 ## Good to know
+- In GDScript, do not follow a `;` on one line with `for`, `if` or `while` that has a block below it.
 - In this renderer, colours given to `ALBEDO` and `EMISSION`, and colours read from pictures, are ordinary screen colours. Use `lin()` and `scr()` from `light.gdshaderinc` around any lighting sums.
 - A computer without a screen cannot store tree positions in a scene, so the game sets the near trees out itself while loading.
 - Anything new must be loaded and shown once in `warm_up()`, or it causes a pause the first time it is seen.

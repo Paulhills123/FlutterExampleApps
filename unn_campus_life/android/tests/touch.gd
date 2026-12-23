@@ -14,6 +14,13 @@ func run():
 	for i in 10: drag(1, Vector2(700 + i * 10, 300), Vector2(10, 0)); await wait(1)
 	check("two thumbs: walk %.1f m and turn %.2f" % [g.pos.distance_to(p), g.yaw - y], g.pos.distance_to(p) > .5 and absf(g.yaw - y) > .3)
 	await tap(h.pads.run[0]); check("run while walking", h.run); finger(3, h.pads.jump[0], true); await wait(3); check("jump", g.air or g.vz > 0); finger(3, h.pads.jump[0], false); finger(0, h.stick_at, false); finger(1, Vector2(800, 300), false); await wait(45); check("stops (speed %.2f, stick %s, air %s)" % [g.vel.length(), h.stick, g.air], g.vel.length() < .5 and h.stick == Vector2.ZERO)
+	await tap(h.pads.crouch[0]); check("crouch", g.moves.duck); await tap(h.pads.crouch[0]); check("and up again", not g.moves.duck); await tap(h.pads.moves[0]); await wait(2); var names: Array = h.pads.keys(); var area := root.get_visible_rect().size; var clash := []
+	for a in names: for q in names: if a < q and h.pads[a][0].distance_to(h.pads[q][0]) < h.pads[a][1] + h.pads[q][1]: clash.append(a + "/" + q)
+	for a in names: if h.pads[a][0].x > h.size.x - h.pads[a][1] or h.pads[a][0].y > h.size.y - h.pads[a][1] or h.pads[a][0].y < h.pads[a][1] or h.pads[a][0].x < h.pads[a][1]: clash.append(a + " off screen")
+	check("list of moves opens, %d buttons, none on top of another %s" % [names.size(), clash], h.picking and clash.is_empty()); await tap(h.pads["m:dance"][0]); await wait(4); check("dances", g.moves.rest == "dance" and not h.picking); await tap(h.pads.use[0]); await wait(4); check("stops dancing", g.moves.rest == "")
+	for k in [[KEY_W, "walks with the keyboard"]]: # keys as on a computer
+		var e := InputEventKey.new(); e.physical_keycode = k[0]; e.pressed = true; Input.parse_input_event(e); var from: Vector2 = g.pos; await wait(25); check(k[1], g.pos.distance_to(from) > .8); e = InputEventKey.new(); e.physical_keycode = k[0]; Input.parse_input_event(e); await wait(20); check("and stops", g.vel.length() < .5)
+	var ck := InputEventKey.new(); ck.physical_keycode = KEY_C; ck.pressed = true; Input.parse_input_event(ck); await wait(3); check("C crouches", g.moves.duck); g.moves.crouch()
 	await tap(h.pads.menu[0]); check("menu opens", h.menu.visible); await wait(3); var pl: Control = h.menu.get_meta("places"); await tap(pl.get_child(5).get_global_rect().get_center()); check("place button: " + h.place_name, not h.menu.visible and g.pos.distance_to(p) > 100.)
 	h.back(); check("phone back button opens menu", h.menu.visible); h.back(); check("and closes it", not h.menu.visible)
 	for o in g.parked: if o.type == "sedan": g.go(o.p.x - sin(o.a) * 1.6, o.p.y + cos(o.a) * 1.6, o.a); await wait(3); if g.reach() == o: break

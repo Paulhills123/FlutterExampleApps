@@ -7,14 +7,19 @@ const TIMES := [
 	{n = "Night", sun = Vector3(-.4, .8, -.5), c = 0x9db6ff, e = .2, high = 0x0b1630, low = 0x1d2c48, up = Color(.075, .095, .155), down = Color(.045, .05, .07)}]
 # picture quality, lowest first: lines drawn, shadow size and reach, how far the campus and full trees are drawn, grass reach
 const LEVELS := [
-	{h = 432, sh = 0, sr = 0., far = 330., tree = 40., near = 90., grass = 0.},
-	{h = 480, sh = 1024, sr = 26., far = 420., tree = 50., near = 110., grass = 0.},
-	{h = 540, sh = 1024, sr = 34., far = 560., tree = 65., near = 140., grass = 16.},
-	{h = 630, sh = 2048, sr = 46., far = 760., tree = 85., near = 180., grass = 22.},
-	{h = 720, sh = 2048, sr = 58., far = 1000., tree = 105., near = 220., grass = 28.},
-	{h = 1080, sh = 2048, sr = 70., far = 1100., tree = 130., near = 240., grass = 32.}]
+	{h = 432, sh = 0, sr = 0., far = 330., tree = 40., near = 90., grass = 0., folk = 9, cars = 3},
+	{h = 480, sh = 1024, sr = 26., far = 420., tree = 50., near = 110., grass = 0., folk = 14, cars = 4},
+	{h = 540, sh = 1024, sr = 34., far = 560., tree = 65., near = 140., grass = 16., folk = 20, cars = 6},
+	{h = 630, sh = 2048, sr = 46., far = 760., tree = 85., near = 180., grass = 22., folk = 28, cars = 8},
+	{h = 720, sh = 2048, sr = 58., far = 1000., tree = 105., near = 220., grass = 28., folk = 38, cars = 10},
+	{h = 1080, sh = 2048, sr = 70., far = 1100., tree = 130., near = 240., grass = 32., folk = 46, cars = 12}]
 var campus: Campus
 var man: Student
+var moves: Moves
+var people: Crowd
+var traffic: Traffic
+var life: Life
+var clock := 0.; var squeeze := 1. # squeeze: below 1 on phones that struggle even at the lowest level
 var world: Node3D
 var hud: Hud
 var sun: DirectionalLight3D
@@ -28,7 +33,7 @@ var around: Array = []; var around_at := Vector2(1e9, 0)
 var paints := {}
 var playing := false
 var pos := Vector2.ZERO; var z := 0.; var vz := 0.; var yaw := 0.; var pitch := .16; var face := 0.; var mode := 0; var high := 90.
-var vel := Vector2.ZERO; var air := false; var turning := 0.; var looked := 9.; var drive = null; var time := 0; var tour := 0.; var cam_d := 4.3
+var vel := Vector2.ZERO; var air := false; var turning := 0.; var looked := 9.; var drive = null; var time := 0; var tour := 0.; var cam_d := 4.3; var low := 0.
 var tar_layer := {}; var tufts := {}; var tuft_mesh: Mesh; var tuft_mat: Material
 var level := 3; var auto := true; var frames := 0; var spent := 0.; var good := 0; var hold := 0.; var lamp_at := Vector2(1e9, 0)
 var cfg := ConfigFile.new(); var sound := {}
@@ -66,7 +71,7 @@ func setup():
 		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_colors = true; mm.mesh = shapes[q[0]]; mm.instance_count = q[2].size() / 16; mm.buffer = q[2]
 		var o := MultiMeshInstance3D.new(); o.multimesh = mm; o.position = q[1]; o.material_override = leaf; world.get_node("near").add_child(o)
 	campus.d.erase("trees")
-	man = Student.new(); add_child(man)
+	man = Student.new(); add_child(man); moves = Moves.new(self)
 	for r in campus.d.rides: r.open = r.get("open") == true; rides[r.type] = r; for part in ["near", "far", "body", "wheel"]: r[part + "_mesh"] = load("res://models/%s_%s.res" % [r.type, part])
 	for q in campus.d.parked:
 		var r: Dictionary = rides[q[0]]; var o := {type = q[0], p = Vector2(q[1], q[2]), z = q[3], a = q[4], pitch = 0., c = int(q[5]), hl = r.long / 2., hw = r.wide / 2., high = r.high, gone = false}
@@ -79,19 +84,23 @@ func setup():
 		var c := Vector3(cos(a), 0, sin(a)) * .5
 		for v in [[-1, 0], [1, 0], [1, 1], [-1, 0], [1, 1], [-1, 1]]: st.set_normal(Vector3.UP); st.set_color(Color.WHITE); st.set_uv(Vector2(.012 + (v[0] * .5 + .5) * .476, .995 - v[1] * .24)); st.add_vertex(c * v[0] + Vector3(0, v[1] * .5 - .03, 0))
 	tuft_mesh = st.commit(); tuft_mat = load("res://art/leaf_near.tres").duplicate(); tuft_mat.set_shader_parameter("sway", .12)
-	for n in ["engine", "birds", "night", "step1", "step2", "bump"]: var a := AudioStreamPlayer.new(); a.stream = load("res://sound/%s.wav" % n); add_child(a); sound[n] = a
+	for n in ["engine", "birds", "night", "step1", "step2", "bump", "cloth", "voices"]: var a := AudioStreamPlayer.new(); a.stream = load("res://sound/%s.wav" % n); add_child(a); sound[n] = a
 	man.step_down.connect(func(): var a: AudioStreamPlayer = sound["step1" if randf() < .5 else "step2"]; a.volume_db = -20. + man.v * 1.4; a.pitch_scale = randf_range(.88, 1.1); a.play())
+	people = Crowd.new(self); traffic = Traffic.new(self, people); life = Life.new(self); for n in [people, traffic, life]: add_child(n)
 	var g: Array = campus.d.places[0]; pos = Vector2(g[1], g[2]); yaw = g[3]; face = yaw; z = campus.floor_at(pos.x, pos.y)
-	auto = cfg.get_value("s", "auto", true); set_level(cfg.get_value("s", "level", 3))
+	auto = cfg.get_value("s", "auto", true); set_level(cfg.get_value("s", "level", first_level()))
+
+func first_level() -> int: # a phone with little memory starts lower
+	var m: int = OS.get_memory_info().get("physical", -1); return 3 if m <= 0 or m > 5e9 else 2 if m > 3.2e9 else 1
 
 # draw one of everything behind the loading screen, so nothing stutters the first time it is seen
 func warm_up():
 	for q in [[0, 0], [2, 0], [5, 0], [11, 0]]:
-		var p: Array = campus.d.places[mini(q[0], campus.d.places.size() - 1)]; pos = Vector2(p[1], p[2]); yaw = p[3]; z = campus.floor_at(pos.x, pos.y); aim(0., false); grass_now(); await get_tree().process_frame; hud.loading(.88 + q[0] * .01)
+		var p: Array = campus.d.places[mini(q[0], campus.d.places.size() - 1)]; pos = Vector2(p[1], p[2]); yaw = p[3]; z = campus.floor_at(pos.x, pos.y); aim(0., false); grass_now(); people.reset(); traffic.reset(); traffic.step(.01); people.step(.01); life.step(.2); life.puff(pos + Vector2(cos(yaw), sin(yaw)) * 5., z, .3); await get_tree().process_frame; hud.loading(.88 + q[0] * .01)
 	var l := level
 	for i in [0, 1, 4, l]: set_level(i); await get_tree().process_frame; await get_tree().process_frame
 	for k in rides: var c := car(k, 0xffffff); add_child(c.g); c.g.position = Vector3(pos.x, z, -pos.y) + Vector3(cos(yaw), 0, -sin(yaw)) * 8.; await get_tree().process_frame; await get_tree().process_frame; c.g.queue_free()
-	var g: Array = campus.d.places[0]; pos = Vector2(g[1], g[2]); yaw = g[3]; face = yaw; z = campus.floor_at(pos.x, pos.y)
+	people.reset(); traffic.reset(); people.show_all(); var g: Array = campus.d.places[0]; pos = Vector2(g[1], g[2]); yaw = g[3]; face = yaw; z = campus.floor_at(pos.x, pos.y)
 	var last = cfg.get_value("s", "place", 0)
 	if last is Array and not campus.inside(last[0], last[1]): pos = Vector2(last[0], last[1]); yaw = last[2]; face = yaw; z = campus.floor_at(pos.x, pos.y)
 
@@ -120,13 +129,14 @@ func set_time(i: int):
 	var h: ShaderMaterial = hills.material_override; h.set_shader_parameter("low", low); h.set_shader_parameter("high", low.lerp(Color(.05, .07, .12) if night else Color(.30, .42, .33), .62)); lamp_at = Vector2(1e9, 0)
 	if playing: ambience()
 	cfg.set_value("s", "time", i)
-func ambience(): sound.birds.stop(); sound.night.stop(); var a: AudioStreamPlayer = sound.night if time == 3 else sound.birds; a.volume_db = -17.; a.play()
+func ambience(): sound.birds.stop(); sound.night.stop(); var a: AudioStreamPlayer = sound.night if time == 3 else sound.birds; a.volume_db = -17.; a.play(); sound.voices.volume_db = -60.; sound.voices.play()
 
 # ---------- picture quality
 func set_level(i: int):
 	level = clampi(i, 0, LEVELS.size() - 1); var l: Dictionary = LEVELS[level]; var v := get_viewport()
-	v.scaling_3d_scale = clampf(l.h / maxf(1., minf(DisplayServer.window_get_size().x, DisplayServer.window_get_size().y)), .4, 1.); v.msaa_3d = Viewport.MSAA_2X if level >= 4 else Viewport.MSAA_DISABLED
+	v.scaling_3d_scale = clampf(l.h * squeeze / maxf(1., minf(DisplayServer.window_get_size().x, DisplayServer.window_get_size().y)), .4, 1.); v.msaa_3d = Viewport.MSAA_2X if level >= 4 else Viewport.MSAA_DISABLED
 	sun.shadow_enabled = l.sh > 0; if l.sh: RenderingServer.directional_shadow_atlas_set_size(l.sh, true); sun.directional_shadow_max_distance = l.sr
+	if people: people.want = roundi(l.folk * squeeze); traffic.want = roundi(l.cars * squeeze)
 	apply_reach(); for k in tufts: tufts[k].queue_free()
 	tufts.clear(); if tuft_mat: tuft_mat.set_shader_parameter("fade", maxf(l.grass, 1.))
 func apply_reach(): # how far away each group is still drawn. From the air everything reaches further.
@@ -138,6 +148,7 @@ func apply_reach(): # how far away each group is still drawn. From the air every
 func watch(dt: float): # auto quality: steps down quickly when the phone struggles, steps up slowly when it has room to spare
 	frames += 1; spent += dt; hold -= dt; if spent < 1.5: return
 	var fps := frames / spent; frames = 0; spent = 0.; hud.fps = fps; if not auto or not playing or hold > 0.: return
+	if fps < 25. and level == 0 and squeeze > .7: squeeze -= .15; set_level(0); hold = 2.
 	if fps < 27. and level > 0: set_level(level - (2 if fps < 18. and level > 1 else 1)); hold = 2.; good = -20
 	elif fps < 42. and level > 1: set_level(level - 1); hold = 2.; good = -20
 	elif fps > 57. and level < 4: good += 1; if good > 7: good = 0; hold = 3.; set_level(level + 1)
@@ -149,18 +160,23 @@ func _process(dt: float):
 		if hud.stage == 1: orbit(dt); return
 		return
 	if hud.menu.visible: return
-	dt = minf(dt, .06); watch(dt); var mv := step(dt); aim(dt, true); show_man(dt, mv); grass(); lamps(); hud.tick(dt)
+	dt = minf(dt, .06); watch(dt); clock += dt; RenderingServer.global_shader_parameter_set("clock", clock); var mv := step(dt); traffic.step(dt); people.step(dt); life.step(dt); murmur(dt); aim(dt, true); show_man(dt, mv); grass(); lamps(); hud.tick(dt)
 	if drive:
 		var a: AudioStreamPlayer = sound.engine; if not a.playing: a.play()
 		a.pitch_scale = .7 + absf(drive.v) / rides[drive.o.type].top * 1.25 + (.12 if hud.gas else 0.); a.volume_db = -19. + (3. if hud.gas else 0.)
 	elif sound.engine.playing: sound.engine.stop()
+func murmur(dt: float): # talking, louder where more people stand close
+	var n := 0.; for s in people.folk: if s.job in [1, 3] and s.far < 22.: n += (1. - s.far / 22.) * .4
+	var a: AudioStreamPlayer = sound.voices; a.volume_db += (linear_to_db(clampf(n, .001, 1.)) - 21. - a.volume_db) * minf(1., dt * 2.)
 func orbit(dt: float):
 	tour += dt * .05; var c := Vector2(campus.d.sc[0], campus.d.sc[1]); var q := c + Vector2.from_angle(tour - 1.9) * 210.; var h := campus.height(c.x, c.y)
 	cam.fov = 58.; cam.position = Vector3(q.x, h + 62., -q.y); cam.look_at(Vector3(c.x, h - 12., -c.y)); man.visible = false; hills.position = Vector3(cam.position.x, 0, cam.position.z)
 
 func near_rides() -> Array:
 	if around_at.distance_squared_to(pos) > 9.: around_at = pos; around = parked.filter(func(o): return o.p.distance_squared_to(pos) < 196.)
-	return around
+	if not traffic: return around
+	var l := around.duplicate(); for r in traffic.rides: if r.dist < 16.: l.append(r)
+	return l
 func keep_in(): pos.x = clampf(pos.x, campus.gx0 + 30., campus.gx0 + 2824.); pos.y = clampf(pos.y, campus.gy0 - 2180., campus.gy0 - 30.)
 
 func step(dt: float) -> float:
@@ -169,18 +185,24 @@ func step(dt: float) -> float:
 	var c := cos(yaw); var n := sin(yaw); var dir := Vector2(c * f + n * s, n * f - c * s)
 	if mode == 2:
 		pos += dir * (110. if hud.run else 42.) * dt; high = clampf(high + (float(hud.jump) - float(hud.sink)) * 40. * dt, 6., 400.); keep_in(); return 0.
-	var p := minf(1., dir.length()); var v := 0. if p < .08 else 6.2 if hud.run else 1.45 if p < .6 else 1.45 + (p - .6) / .4 * 1.95
+	var p := minf(1., dir.length())
+	if p > .3 and moves.rest != "" and moves.act.is_empty(): moves.get_up()
+	if moves.step(dt): moves.breathe(dt, false, 0.); turning = 0.; return 0.
+	if moves.rest != "": moves.breathe(dt, false, 0.); return 0.
+	var running: bool = hud.run and not moves.tired and not moves.duck
+	var v := 0. if p < .08 else 6.2 if running else (.9 if p < .6 else 1.5) if moves.duck else 1.45 if p < .6 else 1.45 + (p - .6) / .4 * 1.95
+	if v > 0.: v *= clampf(1. - (campus.height(pos.x + dir.x, pos.y + dir.y) - campus.height(pos.x, pos.y)) * .8, .6, 1.08) # slower uphill
 	vel = vel.lerp(Vector2.ZERO if p < .08 else dir / p * v, minf(1., dt * (1.5 if air else 7. if v > 0. else 10.))); var sp := vel.length(); if sp < .04 and v == 0.: sp = 0.; vel = Vector2.ZERO
-	var from := pos; var box := near_rides()
-	if sp > 0.:
-		var k := ceili(sp * dt / .2)
+	moves.breathe(dt, running, sp); var from := pos; var box := near_rides()
+	if sp > 0. or box.size() > around.size():
+		var k := maxi(1, ceili(sp * dt / .2))
 		for i in k:
 			var old := pos; pos += vel * dt / k; if campus.floor_at(pos.x, pos.y) > z + .95: pos = old
 			pos = campus.push(pos, .42, box)
-	keep_in(); var g := campus.floor_at(pos.x, pos.y)
-	if hud.jump and not air: vz = 4.8; air = true
+	pos = people.shove(pos); keep_in(); var g := campus.floor_at(pos.x, pos.y)
+	if hud.jump and not air: hud.jump = false; moves.jump()
 	if air:
-		z += vz * dt; vz -= 12. * dt; if z <= g: z = g; air = false; vz = 0.; man.step_down.emit()
+		z += vz * dt; vz -= 12. * dt; if z <= g: z = g; air = false; man.step_down.emit(); life.puff(pos, z - .1, .7, .3); moves.landed(-vz); vz = 0.
 	elif z - g > 1.: air = true
 	else: z += (g - z) * minf(1., dt * 14.)
 	turning = 0.
@@ -189,21 +211,23 @@ func step(dt: float) -> float:
 
 # ---------- driving
 func reach():
-	if drive or mode == 2: return null
+	near_rides(); if drive or mode == 2: return null
 	var best = null; var bd := 1.7
-	for o in near_rides():
+	for o in around:
 		var e: Vector2 = (pos - o.p).rotated(-o.a).abs() - Vector2(o.hl, o.hw); var d := e.max(Vector2.ZERO).length(); if d < bd: bd = d; best = o
 	return best
 func board(o: Dictionary):
-	o.gone = true; settle(o); var c := car(o.type, o.c); add_child(c.g); drive = {o = o, car = c, v = 0., a = o.a, st = 0., z = o.z, pit = 0., rol = 0., hit = 0.}; pos = o.p; yaw = o.a; pitch = .2; looked = 9.; vel = Vector2.ZERO; air = false; cam_d = 5.; place_car(0., 0.)
+	moves.clear(); o.gone = true; settle(o); var c := car(o.type, o.c); add_child(c.g); drive = {o = o, car = c, v = 0., a = o.a, st = 0., z = o.z, pit = 0., rol = 0., hit = 0.}; pos = o.p; yaw = o.a; pitch = .2; looked = 9.; vel = Vector2.ZERO; air = false; cam_d = 5.; place_car(0., 0.)
 func leave():
 	var o: Dictionary = drive.o; o.p = pos; o.z = drive.z; o.a = drive.a; o.pitch = drive.pit; o.gone = false; settle(o); drive.car.g.queue_free(); drive = null; around_at = Vector2(1e9, 0); var box := near_rides()
 	for q in [Vector2(.2, o.hw + .6), Vector2(.2, -o.hw - .6), Vector2(-o.hl - .8, 0), Vector2(o.hl + .8, 0)]:
 		var p: Vector2 = o.p + q.rotated(o.a); if not campus.inside(p.x, p.y) and campus.push(p, .42, box).distance_to(p) < .25: pos = p; break
 	z = campus.floor_at(pos.x, pos.y); face = o.a + PI / 2; pitch = .12
 func use():
-	if drive: leave()
-	else: var o = reach(); if o: board(o)
+	if drive: leave(); return
+	var o = reach(); if o: board(o); return
+	var b := moves.near_bench(); if b >= 0 and moves.idle() and not air: moves.sit_bench(b)
+	elif moves.rest != "": moves.get_up()
 
 func steer(dt: float):
 	var d: Dictionary = drive; var k: Dictionary = rides[d.o.type]; var f := float(hud.gas) - float(hud.brake); var v: float = d.v; var top: float = k.top * (1. if campus.kind(pos.x, pos.y) == 1 else .5); var a := 0.
@@ -242,11 +266,11 @@ func aim(dt: float, ease: bool):
 	var c := Vector2.from_angle(yaw); var q := cos(pitch); var s := sin(pitch); var at: Vector3; var to: Vector3; man.visible = mode == 0 and (not drive or rides[drive.o.type].open); cam.fov = 58.
 	if mode == 2: var h := campus.height(pos.x, pos.y) + high; at = Vector3(pos.x, h, -pos.y); to = at + Vector3(c.x * cos(pitch + .35), -sin(pitch + .35), -c.y * cos(pitch + .35))
 	elif mode == 1:
-		at = Vector3(pos.x, z + 1.64 + (0. if air else (man.hips() - .93) * .7), -pos.y)
+		at = Vector3(pos.x, z + 1.64 + (0. if air else (man.hips() - .93) * (.7 if man.duck < .1 and moves.idle() else 1.)), -pos.y)
 		if drive: var e: Array = rides[drive.o.type].eye; var p := pos + Vector2(e[0], e[1]).rotated(drive.a); at = Vector3(p.x, drive.z + e[2] + sin(drive.pit) * e[0], -p.y)
 		to = at + Vector3(c.x * q, -s, -c.y * q)
 	else:
-		var top: float = z + 1.55; var d := 4.3; var side := Vector2(c.y, -c.x) * .45; var ahead := 3.
+		low += ((.45 if moves.duck else .5 if moves.rest in ["bench", "ground"] else 0.) - low) * minf(1., dt * 5.); var top: float = z + 1.55 - low; var d := 4.3 if moves.rest != "dance" else 5.; var side := Vector2(c.y, -c.x) * .45; var ahead := 3.
 		if drive: var k: Dictionary = rides[drive.o.type]; top = drive.z + k.high + .1; d = k.long + 3.4; side = Vector2.ZERO; ahead = 4.; cam.fov = 58. + minf(9., absf(drive.v) * .45)
 		var t := .6 if not drive else 2.; var full := d
 		while t <= full:
@@ -261,7 +285,7 @@ func show_man(dt: float, mv: float):
 		if mode == 0 and rides[drive.o.type].open: var e: Array = rides[drive.o.type].seat; var p := pos + Vector2(e[0], e[1]).rotated(drive.a); man.sit(); man.basis = Basis(Vector3.UP, drive.a); man.position = Vector3(p.x, drive.z + e[2] - man.hips() + .07, -p.y)
 		return
 	if mode == 2: return
-	man.position = Vector3(pos.x, z, -pos.y); man.rotation = Vector3(0, face, 0); man.animate(dt, mv, air, turning)
+	man.position = Vector3(pos.x, z, -pos.y); man.rotation = Vector3(0, face, 0); man.look = clampf(wrapf(yaw - face, -PI, PI), -1.1, 1.1) * float(mv < 4.); man.animate(dt, mv, air, turning, moves.duck)
 func set_mode(m: int):
 	if drive and mode == 2: pos = Vector2(drive.car.g.position.x, -drive.car.g.position.z)
 	mode = m; if m == 2: high = 70.; pitch = .2
@@ -276,7 +300,7 @@ func free_spot(): # never land inside a building
 func go(x: float, y: float, turn = null):
 	if drive: if mode == 2: set_mode(0)
 	if drive: leave()
-	vel = Vector2.ZERO; pos = Vector2(x, y); if turn != null: yaw = turn; face = yaw
+	moves.clear(); people.reset(); traffic.reset(); vel = Vector2.ZERO; pos = Vector2(x, y); if turn != null: yaw = turn; face = yaw
 	free_spot(); cam_d = 4.3; around_at = Vector2(1e9, 0)
 
 # ---------- grass near the player, built one small square at a time so it never causes a pause

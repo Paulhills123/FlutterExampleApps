@@ -12,7 +12,8 @@ varying float up;
 varying float cut;
 void vertex() {
 	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.)).xyz; tone = lin(COLOR.rgb);
-	if (fade > 0.) { vec3 o = MODEL_MATRIX[3].xyz; VERTEX *= 1. - smoothstep(fade * .7, fade, distance(o.xz, walker.xz)); }
+	if (fade > 0.) { vec3 o = MODEL_MATRIX[3].xyz; VERTEX *= 1. - smoothstep(fade * .7, fade, distance(o.xz, walker.xz));
+		vec2 e = w.xz - walker.xz; float l = length(e); if (l < .9) VERTEX.xz += e / max(l, .05) * (.9 - l) * max(0., VERTEX.y) * .9; } // grass bends away from feet
 	if (sway > 0.) { float s = sin(TIME * 1.7 + w.x * .35 + w.z * .27) + .5 * sin(TIME * 3.9 + w.z * .9); VERTEX.xz += s * sway * max(0., VERTEX.y) * .5; }
 	lit = lamps(w); up = normalize(mat3(MODEL_MATRIX) * NORMAL).y;
 	cut = mix(.45, .2, clamp(distance(w, CAMERA_POSITION_WORLD) / 90., 0., 1.));

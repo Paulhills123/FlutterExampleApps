@@ -3,9 +3,11 @@ extends SceneTree
 var g; var dir := ""
 func _init(): run()
 func snap(n: String):
-	await process_frame; await process_frame; await RenderingServer.frame_post_draw
+	RenderingServer.render_loop_enabled = true; await process_frame; await process_frame; await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png(dir + "/" + n + ".png"); print(n, " draws ", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), " triangles ", Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
-func wait(n: int): for i in n: await process_frame
+func wait(n: int): # drawing is switched off meanwhile, which is much quicker
+	RenderingServer.render_loop_enabled = false; for i in n: await process_frame
+	RenderingServer.render_loop_enabled = true
 func ride(type: String):
 	for o in g.parked: if o.type == type and not g.campus.inside(o.p.x, o.p.y):
 		var p: Vector2 = o.p + Vector2(0, o.hw + .8).rotated(o.a); if g.campus.inside(p.x, p.y): continue
@@ -19,8 +21,19 @@ func run():
 		if v[0] == "start": await wait(5); await snap("start"); continue
 		if g.hud.stage == 1: g.hud.play()
 		g.hud.tip = 9. if v[0] != "gate" else 0.; g.set_level(int(OS.get_environment("LEVEL")) if OS.has_environment("LEVEL") else 4)
-		if v[0].begins_with("l:"): var p := v[0].substr(2).split(":"); if g.mode == 2: g.set_mode(0)
+		if v[0].begins_with("cast"): # everybody in a row, each doing something else. cast0 near shapes, cast1 far shapes
+			g.set_process(false); g.people.folk.clear(); g.people.riders.clear(); g.hud.visible = false; var c := Vector2.from_angle(g.yaw); var s := Vector2(c.y, -c.x)
+			for i in 55: var o: Crowd.Someone = g.people.somebody(); o.who = i / 11; o.clip = i % 11; o.t = 1.1; o.p = g.pos + c * (3. + (4 - i / 11) * 1.6) + s * (i % 11 - 5) * .95; o.z = g.campus.floor_at(o.p.x, o.p.y); o.a = g.yaw + PI + .4; g.people.folk.append(o)
+			g.cam.position = Vector3(g.pos.x - c.x * 3., g.z + 3.4, -g.pos.y + c.y * 3.); g.cam.look_at(Vector3(g.pos.x + c.x * 5., g.z + .7, -g.pos.y - c.y * 5.)); g.man.visible = false; g.level = 5 if v[0] == "cast0" else -1; g.people.show_all()
+			await snap(v[0]); g.level = 4; g.set_process(true); g.hud.visible = true; continue
+		if v[0].begins_with("do:"): # a move from the menu, for as many pictures as given: do:dance:30
+			var p := v[0].split(":"); g.hud.let_go(); g.moves.do(p[1]) if p[1] not in ["jump", "crouch"] else g.moves.call(p[1]); await wait(int(p[2])); await snap(q.replace(":", "_")); continue
 		match v[0]:
+			"list": g.hud.let_go(); g.hud.press("moves", true); await wait(3); await snap("list"); g.hud.press("moves", true); continue
+			"traffic": # beside the nearest moving vehicle
+				await wait(60); var b = null; for r in g.traffic.rides: if b == null or r.p.distance_to(g.pos) < b.p.distance_to(g.pos): b = r
+				var f := Vector2.from_angle(b.a); g.set_mode(0); g.pos = b.p + f * 11. + Vector2(-f.y, f.x) * -5.5; g.z = g.campus.floor_at(g.pos.x, g.pos.y); g.yaw = b.a + 2.6; g.looked = -9.; await wait(12)
+			"sit": var b: Array = g.campus.d.benches[8]; g.go(b[0], b[1]); g.yaw = b[3] + PI / 2 + .5; g.use(); g.looked = -9.; await wait(70)
 			"menu": g.hud.open_menu(); await snap("menu"); g.hud.close_menu(); continue
 			"walk", "jog", "sprint": g.hud.stick = Vector2(0, .5 if v[0] == "walk" else 1.); g.hud.stick_id = 5; g.hud.run = v[0] == "sprint"; await wait(26)
 			"side": g.hud.stick = Vector2(1, 0); g.hud.stick_id = 5; await wait(12)

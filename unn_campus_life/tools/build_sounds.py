@@ -24,3 +24,13 @@ save('birds', b)
 c = wind * .7
 for f, p, a in ((4300, 2.5, .25), (3900, 3.125, .18), (4700, 1.875, .14)): c += a * np.sin(2 * np.pi * f * t) * np.clip(np.sin(2 * np.pi * 26 * t), 0, 1) * (np.sin(2 * np.pi * t * p / 2) > .2)
 save('night', c)
+
+m = int(R * .55); u = np.arange(m) / R; save('horn', sum(np.sign(np.sin(2 * np.pi * f * u)) * .3 + np.sin(2 * np.pi * f * u) for f in (415, 523)) * np.minimum(1, np.minimum(u * 60, (m / R - u) * 40)))
+m = int(R * .5); u = np.arange(m) / R; save('cloth', unit(band(m, 250, 2600)) * np.sin(np.pi * u / .5) ** 2 * (.6 + .4 * np.sin(2 * np.pi * 9 * u)))
+# people talking some way off: pitched buzz through moving vowel bands, many voices at once, no words
+n = R * 8; t = np.arange(n) / R; v = np.zeros(n)
+for _ in range(9):
+    f0 = r.choice([110, 125, 140, 200, 225]) * r.uniform(.95, 1.05); say = np.convolve((r.random(64) > .38).repeat(n // 64 + 1)[:n], np.ones(900) / 900, 'same'); tune = f0 * (1 + .08 * np.sin(2 * np.pi * r.integers(2, 6) * t / 8 + r.uniform(0, 6)))
+    ph = 2 * np.pi * np.cumsum(tune) / R; F1 = 480 + 220 * np.sin(2 * np.pi * r.integers(18, 34) * t / 8 + r.uniform(0, 6)); F2 = 1400 + 500 * np.sin(2 * np.pi * r.integers(14, 30) * t / 8 + r.uniform(0, 6))
+    x = sum(np.sin(k * ph) * (np.exp(-((k * tune - F1) / 130) ** 2) + .45 * np.exp(-((k * tune - F2) / 200) ** 2) + .03) for k in range(1, 18)); v += x * say * r.uniform(.4, 1)
+fade = np.minimum(1, np.minimum(t * 4, (8 - t) * 4)); save('voices', v * fade)

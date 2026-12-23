@@ -42,7 +42,7 @@ func _init():
 	var p := PackedScene.new(); p.pack(root); print("world ", ResourceSaver.save(p, "res://world.scn", ResourceSaver.FLAG_COMPRESS), " trees sets ", n)
 	for k in rides: ResourceSaver.save(rides[k], "res://models/%s.res" % k, ResourceSaver.FLAG_COMPRESS)
 	var d := {trees = sets}
-	for k in ["rides", "parked", "gw", "gh", "GS", "rw", "rh", "RS", "hx", "hy", "hs", "gx0", "gy0", "extra", "places", "sc"]: d[k] = doc[k]
+	for k in ["rides", "parked", "gw", "gh", "GS", "rw", "rh", "RS", "hx", "hy", "hs", "gx0", "gy0", "extra", "places", "sc", "benches", "stalls", "flags"]: d[k] = doc[k]
 	d.z = PackedFloat32Array(doc.z); d.segs = PackedFloat32Array(doc.segs); d.start = PackedInt32Array(doc.start); d.items = PackedInt32Array(doc.items)
 	var l := PackedVector3Array(); for q in doc.lamps: l.append(Vector3(q[0], q[2], -q[1]))
 	d.lamps = l; d.solid = FileAccess.get_file_as_bytes("res://build_src/solid.bin")
@@ -51,9 +51,42 @@ func _init():
 	for b in doc.buildings: b.r = PackedFloat32Array(b.r)
 	d.buildings = doc.buildings
 	for r in doc.roads: r.p = PackedFloat32Array(r.p)
-	d.roads = doc.roads
+	d.net = network(doc.roads); d.tops = PackedFloat32Array(doc.tops)
+	d.roads = doc.roads.filter(func(r): return r.n != "").map(func(r): return {n = r.n, p = r.p})
 	var f := FileAccess.open_compressed("res://data.bin", FileAccess.WRITE, FileAccess.COMPRESSION_ZSTD); f.store_var(d); f.close()
 	print("triangles ", doc.tris); quit()
+
+# every road joined at its crossings, for people on foot and traffic: points, and per stretch [from, to, width, surface, one way, on the main network]
+func network(roads: Array) -> Dictionary:
+	var pts := PackedVector2Array(); var at := {}; var e := []
+	for r in roads:
+		var last := -1
+		for i in range(0, r.p.size(), 2):
+			var p := Vector2(r.p[i], r.p[i + 1]); var k := Vector2i(roundi(p.x * 10.), roundi(p.y * 10.))
+			if not at.has(k): at[k] = pts.size(); pts.append(p)
+			if last >= 0 and last != at[k]: e.append([last, at[k], r.w, r.s, r.one])
+			last = at[k]
+	var uses := {}
+	for q in e: for j in 2: uses[q[j]] = uses.get(q[j], 0) + 1
+	for n in uses: # a road that stops just short of another one is joined to it
+		if uses[n] > 1: continue
+		var best := 9.; var hit := []
+		for q in e:
+			if n == q[0] or n == q[1]: continue
+			var c := Geometry2D.get_closest_point_to_segment(pts[n], pts[q[0]], pts[q[1]]); var l := c.distance_to(pts[n]); if l < best: best = l; hit = [q, c]
+		if hit.is_empty(): continue
+		var q: Array = hit[0]; var m := pts.size(); pts.append(hit[1]); e.append([m, q[1], q[2], q[3], q[4]]); q[1] = m; e.append([n, m, 4.5, q[3], false])
+	var root := range(pts.size()); var find := func(x):
+		while root[x] != x: x = root[x]
+		return x
+	for q in e: if q[2] >= 4.4 and q[3] < 2: root[find.call(q[0])] = find.call(q[1])
+	var size := {}
+	for q in e: if q[2] >= 4.4 and q[3] < 2: var k = find.call(q[0]); size[k] = size.get(k, 0.) + pts[q[0]].distance_to(pts[q[1]])
+	var main = null
+	for k in size: if main == null or size[k] > size[main]: main = k
+	var out := PackedFloat32Array()
+	for q in e: out.append_array([q[0], q[1], q[2], q[3], float(q[4]), float(q[2] >= 4.4 and q[3] < 2 and find.call(q[0]) == main)])
+	print("network ", pts.size(), " points ", e.size(), " stretches, main part ", roundi(size[main]), " m"); return {p = pts, e = out}
 
 func material(k: String) -> Material:
 	if mats.has(k): return mats[k]

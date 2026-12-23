@@ -3,6 +3,7 @@ class_name Campus
 var d: Dictionary
 var z: PackedFloat32Array
 var segs: PackedFloat32Array
+var tops: PackedFloat32Array # how high each wall stands, 0 where it is too high to cross
 var start: PackedInt32Array
 var items: PackedInt32Array
 var solid: PackedByteArray
@@ -13,7 +14,7 @@ var gw: int; var gh: int; var gs: float; var rw: int; var rh: int; var rs: float
 
 func _init(path := "res://data.bin"):
 	var f := FileAccess.open_compressed(path, FileAccess.READ, FileAccess.COMPRESSION_ZSTD); d = f.get_var()
-	z = d.z; segs = d.segs; start = d.start; items = d.items; solid = d.solid; stands = d.stands
+	z = d.z; segs = d.segs; tops = d.tops; start = d.start; items = d.items; solid = d.solid; stands = d.stands
 	hx = d.hx; hy = d.hy; hs = d.hs; gx0 = d.gx0; gy0 = d.gy0; gw = d.gw; gh = d.gh; gs = d.GS; rw = d.rw; rh = d.rh; rs = d.RS
 	for b in d.buildings: # sorted into 150 m squares, so that finding the nearest one is quick
 		var k := Vector2i(floori(b.x / 150.), floori(b.y / 150.)); if not near.has(k): near[k] = []
@@ -81,3 +82,18 @@ func push(p: Vector2, r: float, boxes: Array) -> Vector2:
 				var sx: float = o.hl + r - absf(e.x); var sy: float = o.hw + r - absf(e.y)
 				p += (Vector2(signf(e.x) * sx, 0) if sx < sy else Vector2(0, (signf(e.y) if e.y != 0. else 1.) * sy)).rotated(o.a)
 	return p
+
+# the first wall in front, if it is low enough to cross: {d distance, h height}
+func hurdle(p: Vector2, dir: Vector2, reach: float) -> Dictionary:
+	var best := {}; var q := p + dir * reach
+	for k in walls_at(p):
+		if segs[k * 5 + 4] > 0.: continue
+		var x = Geometry2D.segment_intersects_segment(p, q, Vector2(segs[k * 5], segs[k * 5 + 1]), Vector2(segs[k * 5 + 2], segs[k * 5 + 3])); if x == null: continue
+		var l: float = p.distance_to(x); if best.is_empty() or l < best.d: best = {d = l, h = tops[k] if tops[k] > 0. else 99.}
+	return best
+func only_low(p: Vector2, q: Vector2) -> bool: # nothing high between two points
+	for k in walls_at(p): if tops[k] == 0. and segs[k * 5 + 4] == 0. and Geometry2D.segment_intersects_segment(p, q, Vector2(segs[k * 5], segs[k * 5 + 1]), Vector2(segs[k * 5 + 2], segs[k * 5 + 3])) != null: return false
+	return true
+func walls_at(p: Vector2) -> PackedInt32Array:
+	var i := int((p.x - gx0) / gs); var j := int((gy0 - p.y) / gs); if i < 0 or j < 0 or i >= gw or j >= gh: return PackedInt32Array()
+	return items.slice(start[j * gw + i], start[j * gw + i + 1])

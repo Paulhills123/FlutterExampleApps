@@ -19,7 +19,7 @@ func run():
 			for i in range(2, l.size(), 2):
 				var q := Vector2(l[i], l[i + 1]) / 10.; if out(q): break
 				var left: float = g.pos.distance_to(q) / 6. * 1.6 + 2.; g.hud.stick = Vector2(0, 1); g.hud.run = true
-				while g.pos.distance_to(q) > 1.5 and left > 0.: g.yaw = (q - g.pos).angle(); g.step(dt); left -= dt; steps += 1
+				while g.pos.distance_to(q) > 1.5 and left > 0.: g.moves.wind = 1.; g.yaw = (q - g.pos).angle(); g.step(dt); left -= dt; steps += 1
 				if g.pos.distance_to(q) > 2.5: bad.append([g.pos.round(), q.round()]); g.pos = q; g.z = g.campus.floor_at(q.x, q.y)
 		print("walked ", n, " roads, ", steps, " steps, ", (Time.get_ticks_msec() - t0) * 1000 / steps, " microseconds each. stuck: ", bad.size(), " ", bad)
 	else:

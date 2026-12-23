@@ -38,7 +38,7 @@ function inPage() {
     const I = g.index, n = I ? I.count : P.count; for (let i = 0; i < n; i += 3) o.t(...[0, 1, 2].map(k => id[I ? I.getX(i + k) : i + k]));
   };
   // ---- buildings, walls, kerbs. Small parts (rails, posts, kerbs) go to a second shape that is only drawn nearby.
-  const LAYER = ['flat', 'wall', 'wall2', 'rail', 'lib', 'arts', 'pharm', 'pharm0', 'admin', 'ias', 'gs', 'louvre', 'fins', 'roof', 'grille', 'lamp', 'eng', 'hostel', 'brick', 'lattice'];
+  const LAYER = ['flat', 'wall', 'wall2', 'rail', 'lib', 'arts', 'pharm', 'pharm0', 'admin', 'ias', 'gs', 'louvre', 'fins', 'roof', 'grille', 'lamp', 'eng', 'hostel', 'brick', 'lattice', 'chapel', 'stone', 'hedge'];
   for (const b of cells) {
     const l = Math.max(0, LAYER.indexOf(b.m));
     for (let i = 0; i < b.p.length / 9; i++) {
@@ -98,14 +98,14 @@ function inPage() {
   for (const [t, r] of Object.entries(actors.rides)) { const car = r.make(0xffffff), w = car.g.children.find(q => q.isGroup).children[0].children[0]; for (const [n, geo] of [['near', r.near], ['far', r.far], ['body', car.body.geometry], ['wheel', w.geometry]]) { const o = new Out; geoInto(o, geo, null, one, 255); o.save(`ride_${t}_${n}`); }
     inst.push({ type: t, wheels: car.g.children.filter(q => q.isGroup).map(q => [q.position.x, q.position.y, q.position.z]), ...Object.fromEntries(['long', 'wide', 'top', 'pull', 'base', 'high', 'eye', 'open', 'seat'].map(k => [k, r[k]])) }); }
 
-  // ---- pictures of walls: 4 x 5 grid. alpha 128 marks glass, for reflections by day and light at night
-  const [fc, fg] = cv(2048, 2560); fg.fillStyle = '#fff'; fg.fillRect(0, 0, 2048, 2560);
-  const WIN = { wall: [[128, 146, 256, 212]], wall2: [[128, 146, 256, 212]], rail: [[52, 150, 210, 170]], hostel: [[70, 116, 372, 214]], eng: [[36, 110, 282, 206]], lib: [[60, 130, 162, 230], [290, 130, 162, 230]], admin: [[112, 132, 288, 188]], arts: [[52, 110, 172, 258], [288, 110, 172, 258]], ias: [[60, 160, 162, 150], [280, 160, 162, 150]], gs: [[56, 106, 400, 150]], louvre: [[58, 92, 184, 236], [274, 92, 184, 236]], fins: [[92, 92, 328, 250]], pharm0: [[90, 70, 112, 90], [300, 70, 112, 90], [90, 190, 112, 90], [300, 190, 112, 90], [90, 310, 112, 90], [300, 310, 112, 90]] };
+  // ---- pictures of walls: 4 x 6 grid. alpha 128 marks glass, for reflections by day and light at night
+  const [fc, fg] = cv(2048, 3072); fg.fillStyle = '#fff'; fg.fillRect(0, 0, 2048, 3072);
+  const WIN = { chapel: [[40, 110, 190, 250], [282, 110, 190, 250]], wall: [[128, 146, 256, 212]], wall2: [[128, 146, 256, 212]], rail: [[52, 150, 210, 170]], hostel: [[70, 116, 372, 214]], eng: [[36, 110, 282, 206]], lib: [[60, 130, 162, 230], [290, 130, 162, 230]], admin: [[112, 132, 288, 188]], arts: [[52, 110, 172, 258], [288, 110, 172, 258]], ias: [[60, 160, 162, 150], [280, 160, 162, 150]], gs: [[56, 106, 400, 150]], louvre: [[58, 92, 184, 236], [274, 92, 184, 236]], fins: [[92, 92, 328, 250]], pharm0: [[90, 70, 112, 90], [300, 70, 112, 90], [90, 190, 112, 90], [300, 190, 112, 90], [90, 310, 112, 90], [300, 310, 112, 90]] };
   LAYER.forEach((k, i) => { const src = M[k]?.map?.image; if (!src) return; const x = i % 4 * 512, y = (i >> 2) * 512, [c, q] = cv(512); if (k == 'roof') { for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) q.drawImage(src, a * 128, b * 128); } else q.drawImage(src, 0, 0, 512, 512);
     const d = q.getImageData(0, 0, 512, 512), e = d.data;
     for (const [wx, wy, ww, wh] of WIN[k] || []) for (let v = wy; v < wy + wh; v++) for (let u = wx; u < wx + ww; u++) { const j = (v * 512 + u) * 4; if (e[j] * .3 + e[j + 1] * .59 + e[j + 2] * .11 < 125) e[j + 3] = 128; }
     // soft shadow under sills and slabs, streaks where rain runs down
-    if (!/roof|grille|brick|lattice/.test(k)) for (let u = 0; u < 512; u++) { const s = Math.max(0, Math.sin(u * .11) * Math.sin(u * .037 + 1) * Math.sin(u * .47)); for (let v = 0; v < 512; v++) { const j = (v * 512 + u) * 4; if (e[j + 3] < 255) continue; const m = 1 - s * .06 * (1 - v / 512) - .1 * Math.exp(-v / 26); e[j] *= m; e[j + 1] *= m; e[j + 2] *= m * (1 - s * .02); } }
+    if (!/roof|grille|brick|lattice|stone|hedge/.test(k)) for (let u = 0; u < 512; u++) { const s = Math.max(0, Math.sin(u * .11) * Math.sin(u * .037 + 1) * Math.sin(u * .47)); for (let v = 0; v < 512; v++) { const j = (v * 512 + u) * 4; if (e[j + 3] < 255) continue; const m = 1 - s * .06 * (1 - v / 512) - .1 * Math.exp(-v / 26); e[j] *= m; e[j + 1] *= m; e[j + 2] *= m * (1 - s * .02); } }
     fg.clearRect(x, y, 512, 512); fg.putImageData(d, x, y); });
   png('walls.png', fc);
   // ---- repeating close-up pictures: tar, earth, grass, plaster. Middle grey means "no change".
@@ -124,15 +124,15 @@ function inPage() {
 
   // ---- walls to bump into, listed for every 8 m square, so the phone looks at one short list per step
   const skip = new Set(placed.rides.flatMap(o => o.segs)), uniq = new Set; for (const a of grid.values()) for (const s of a) if (!skip.has(s)) uniq.add(s);
-  const GS = 8, gw = Math.ceil(2884.7 / GS), gh = Math.ceil(2240.4 / GS), segs = [], lists = Array.from({ length: gw * gh }, () => []);
-  for (const s of uniq) { const id = segs.length / 5; segs.push(s[0], s[1], s[2], s[3], s[4] || 0); const pad = 2.6 + (s[4] || 0), L = Math.hypot(s[2] - s[0], s[3] - s[1]), n = Math.ceil(L / 3) + 1, seen = new Set; for (let i = 0; i <= n; i++) { const x = s[0] + (s[2] - s[0]) * i / n - D.gx0, y = D.gy0 - (s[1] + (s[3] - s[1]) * i / n); for (let a = Math.floor((x - pad) / GS); a <= Math.floor((x + pad) / GS); a++) for (let b = Math.floor((y - pad) / GS); b <= Math.floor((y + pad) / GS); b++) if (a >= 0 && b >= 0 && a < gw && b < gh) seen.add(b * gw + a); } for (const c of seen) lists[c].push(id); }
+  const GS = 8, gw = Math.ceil(2884.7 / GS), gh = Math.ceil(2240.4 / GS), segs = [], tops = [], lists = Array.from({ length: gw * gh }, () => []);
+  for (const s of uniq) { const id = segs.length / 5; segs.push(s[0], s[1], s[2], s[3], s[4] || 0); tops.push(+(s.h || 0).toFixed(2)); const pad = 2.6 + (s[4] || 0), L = Math.hypot(s[2] - s[0], s[3] - s[1]), n = Math.ceil(L / 3) + 1, seen = new Set; for (let i = 0; i <= n; i++) { const x = s[0] + (s[2] - s[0]) * i / n - D.gx0, y = D.gy0 - (s[1] + (s[3] - s[1]) * i / n); for (let a = Math.floor((x - pad) / GS); a <= Math.floor((x + pad) / GS); a++) for (let b = Math.floor((y - pad) / GS); b <= Math.floor((y + pad) / GS); b++) if (a >= 0 && b >= 0 && a < gw && b < gh) seen.add(b * gw + a); } for (const c of seen) lists[c].push(id); }
   const start = [0], items = []; for (const l of lists) { items.push(...l); start.push(items.length); }
   // solid[] : 0 free, 1 road or paved, 2 inside a building. One value per 1.25 m
   const RS = 1.25, rw = Math.floor(2884.7 / RS), rh = Math.floor(2240.4 / RS), solid = new Uint8Array(rw * rh); const gi = X.green;
   for (let j = 0; j < rh; j++) for (let i = 0; i < rw; i++) { const x = D.gx0 + (i + .5) * RS, y = D.gy0 - (j + .5) * RS; solid[j * rw + i] = at(x, y) ? 2 : busy(x, y) ? 1 : gi(x, y) ? 3 : 0; }
   const B = list.map(o => ({ id: o.id, n: o.name || '', k: D.cats[o.cat], lv: o.lv, known: o.known, x: o.x, y: o.y, a: o.area, r: o.r.flat(), dep: o.dep || [] }));
   const places = []; { const P = game.P; for (const [n, f] of game.PL) { f(); places.push([n, P.x, P.y, P.yaw]); } }
-  const doc = { meshes, trees, rides: inst, parked: placed.rides.map(o => [o.type, o.x, o.y, o.z, o.a, o.c]), lamps: placed.posts.map(o => [o.lx, o.ly, o.z + 7.2]), segs, gw, gh, GS, start, items, rw, rh, RS, hx: D.nx, hy: D.ny, hs: D.gs, gx0: D.gx0, gy0: D.gy0, z: D.z, stands: stands.map(s => ({ a: s.a.flat(), b: s.b.flat(), k: s.k, z: s.z, h0: s.h0, dh: s.dh })), buildings: B, roads: roads.filter(r => r.n).map(r => ({ n: r.n, p: r.p.flat() })), extra: X.extra.map(e => [e.name, e.x, e.y]), places, sc: D.sc, tris: meshes.reduce((a, m) => a + m.i / 3, 0) };
+  const doc = { meshes, trees, rides: inst, parked: placed.rides.map(o => [o.type, o.x, o.y, o.z, o.a, o.c]), lamps: placed.posts.map(o => [o.lx, o.ly, o.z + 7.2]), segs, gw, gh, GS, start, items, rw, rh, RS, hx: D.nx, hy: D.ny, hs: D.gs, gx0: D.gx0, gy0: D.gy0, z: D.z, stands: stands.map(s => ({ a: s.a.flat(), b: s.b.flat(), k: s.k, z: s.z, h0: s.h0, dh: s.dh })), buildings: B, roads: roads.map(r => ({ n: r.n || '', p: r.p.flat(), w: r.w, s: r.s, one: r.one })), tops, flags: X.flags, benches: placed.benches.map(o => [o.x, o.y, o.z, o.a]), stalls: placed.stalls.map(o => [o.x, o.y, o.z, o.a]), extra: X.extra.map(e => [e.name, e.x, e.y]), places, sc: D.sc, tris: meshes.reduce((a, m) => a + m.i / 3, 0) };
   return Promise.all([...saves, send('solid.bin', solid), send('world.json', JSON.stringify(doc)), send('world.bin', new Blob(bins))]).then(() => ({ tris: doc.tris, meshes: meshes.length, MB: off / 1e6, treeSets: Object.keys(trees).length, segs: segs.length / 5, items: items.length, signs: sn }));
 }
 
@@ -140,7 +140,7 @@ function inPage() {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage();
   p.on('pageerror', e => console.log('ERR', e.stack)); p.on('console', m => m.type() == 'error' && console.log(m.text()));
   const swap = (file, pairs) => p.route('**/' + file, async r => { const x = await r.fetch(); let t = await x.text(); for (const [a, c] of pairs) { if (!t.includes(a)) throw Error('main code changed, not found: ' + a); t = t.replace(a, () => c); } r.fulfill({ response: x, body: t }); });
-  await swap('main.js', [['for(const b of cells.values()){const g=new', 'const savedCells=[...cells.values()].map(b=>({...b}));for(const b of cells.values()){const g=new'], ['window.game={P,', 'window.__X={D,cells:savedCells,LG,lay,S,tcell,treeGeo,near,far,hz,busy,at,list,roads,stands,grid,placed,actors,M,CG,mapC,green,extra};window.game={P,']]);
+  await swap('main.js', [['for(const b of cells.values()){const g=new', 'const savedCells=[...cells.values()].map(b=>({...b}));for(const b of cells.values()){const g=new'], ['window.game={P,', 'window.__X={D,cells:savedCells,LG,lay,S,tcell,treeGeo,near,far,hz,busy,at,list,roads,stands,grid,placed,actors,M,CG,mapC,green,extra,flags};window.game={P,']]);
   await swap('scenery.js', [['const pools = [];', 'const pools = window.__pools = [];']]);
   await p.route('**/save/*', r => { const n = decodeURIComponent(r.request().url().split('/save/')[1]), f = path.join(OUT, /\.(bin|json)$/.test(n) ? 'build_src' : 'art', n); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, r.request().postDataBuffer()); r.fulfill({ body: 'ok' }); });
   await p.goto(process.argv[2] || 'http://localhost:8123/'); await p.waitForFunction(() => window.game, null, { timeout: 60000 });

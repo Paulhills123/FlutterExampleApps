@@ -26,6 +26,7 @@ void vertex() {
 	else if (l == 11) { hole = vec4(58., 92., 242., 328.) / 512.; twin = 216. / 512.; }
 	else if (l == 12) hole = vec4(92., 92., 420., 342.) / 512.;
 	else if (l == 16) hole = vec4(36., 110., 318., 316.) / 512.;
+	else if (l == 20) { hole = vec4(40., 110., 230., 360.) / 512.; twin = 242. / 512.; }
 	else if (l == 17) hole = vec4(70., 116., 442., 330.) / 512.;
 }
 void fragment() {

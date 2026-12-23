@@ -1,21 +1,29 @@
 class_name Student extends Node3D
 # The player's body. Walk, jog and run are recorded human movement, blended so that the feet keep time with the ground.
-const CLIPS := ["idle", "walk", "jog", "run"]
+# Everything else (crouch, jump, vault, climb, roll, sit, dance, wave ...) is a recording laid over that, faded in and out.
+const CLIPS := ["idle", "walk", "jog", "run", "low", "sneak", "jump", "leap", "vault", "climb", "roll", "land", "sitdown", "seated", "standup", "ground", "wave", "dance", "dance2", "phone", "talk"]
 const SPEED := [0., 1.4, 3.36, 5.58] # ground speed at which each recording keeps its feet still
+const SNEAK := .89
+const UPPER := ["spine", "chest", "neck", "head", "clavL", "armL", "foreL", "handL", "clavR", "armR", "foreR", "handR"]
+var names := {} # clip name -> number
+var top_half := {} # bones above the hips, for waving and phoning while walking
 var skel: Skeleton3D
 var tracks := [] # per bone: [bone, track in each clip]
 var hip_tracks := []
 var hip_bone := -1
 var anims := []
-var phase := 0.; var still := 0.; var v := 0.; var air := 0.; var lean := 0.
+var phase := 0.; var still := 0.; var v := 0.; var air := 0.; var lean := 0.; var duck := 0.
+var full := {}; var half := {}; var fading := [] # what is laid over the walk: {c clip, t time, rate, loop, w strength, on, off}
+var look := 0.; var gaze := 0. # where the head turns
 signal step_down
 
 func _init():
 	var body: Node3D = load("res://models/student.glb").instantiate(); body.rotation.y = PI / 2; add_child(body)
 	skel = body.find_children("*", "Skeleton3D", true, false)[0]; var ap: AnimationPlayer = body.find_children("*", "AnimationPlayer", true, false)[0]
-	for n in CLIPS: anims.append(ap.get_animation(n))
+	for n in CLIPS: names[n] = anims.size(); anims.append(ap.get_animation(n))
 	ap.active = false; hip_bone = skel.find_bone("hips")
 	for b in skel.get_bone_count():
+		if skel.get_bone_name(b) in UPPER: top_half[b] = true
 		var l := []
 		for a in anims:
 			var t := -1; for i in a.get_track_count(): if a.track_get_type(i) == Animation.TYPE_ROTATION_3D and String(a.track_get_path(i)).get_slice(":", 1) == skel.get_bone_name(b): t = i
@@ -33,34 +41,66 @@ func _init():
 
 func hips() -> float: return skel.get_bone_global_pose(hip_bone).origin.y
 
-func pose(a: int, b: int, k: float, ta: float, tb: float, fly: float):
-	var A: Animation = anims[a]; var B: Animation = anims[b]; var R: Animation = anims[3]; var tr := phase * R.length
-	for t in tracks:
-		var l: Array = t[1]; if l[a] < 0 or l[b] < 0: continue
-		var q := A.rotation_track_interpolate(l[a], ta)
-		if k > .001: q = q.slerp(B.rotation_track_interpolate(l[b], tb), k)
-		if fly > .001 and l[3] >= 0: q = q.slerp(R.rotation_track_interpolate(l[3], tr), fly)
-		skel.set_bone_pose_rotation(t[0], q)
-	if hip_tracks[a] >= 0 and hip_tracks[b] >= 0: skel.set_bone_pose_position(hip_bone, A.position_track_interpolate(hip_tracks[a], ta).lerp(B.position_track_interpolate(hip_tracks[b], tb), k))
+# start a recording. secs: how long it should take. loop: goes on until stop(). upper: only from the waist up
+func play(n: String, secs := 0., loop := false, upper := false, from := 0.):
+	var c: int = names[n]; var L: float = anims[c].length; var o := {c = c, t = from * L, rate = L * (1. - from) / secs if secs > 0. else 1., loop = loop, w = 0., on = true, off = Vector3.ZERO, upper = upper}
+	stop(upper); if upper: half = o
+	else: full = o
+func stop(upper := false, shift := Vector3.ZERO): # shift: how far the recording has carried the body, when the game has now moved it there
+	var o := half if upper else full
+	if o.is_empty(): return
+	o.on = false; o.off = shift; fading.append(o); if upper: half = {}
+	else: full = {}
 
-func animate(dt: float, speed: float, airborne: bool, turning: float):
+func animate(dt: float, speed: float, airborne: bool, turning: float, crouch := false):
 	v += (speed - v) * minf(1., dt * 10.); if v < .03: v = 0.
-	air += (float(airborne) - air) * minf(1., dt * 9.)
+	air += (float(airborne) - air) * minf(1., dt * 9.); duck = move_toward(duck, float(crouch), dt * 3.6)
 	var i := 0
 	while i < 2 and v > SPEED[i + 1]: i += 1
 	var a: Animation = anims[i]; var b: Animation = anims[i + 1]; var k := minf(1., (v - SPEED[i]) / (SPEED[i + 1] - SPEED[i]))
-	var beat := maxf(.55, k) / b.length if i == 0 else (1. - k) / a.length + k / b.length
+	var beat := maxf(.55, k) / b.length if i == 0 else (1. - k) / a.length + k / b.length; var low: Animation = anims[names.sneak]; if duck > .5: beat = maxf(.5, v / SNEAK) / low.length
 	if v > 0.:
 		var old := phase; phase = fmod(phase + dt * beat * maxf(1., v / SPEED[3]) * (1. - air * .8), 1.)
-		if air < .3 and (phase < old or (old < .5 and phase >= .5)): step_down.emit()
+		if air < .3 and full.is_empty() and (phase < old or (old < .5 and phase >= .5)): step_down.emit()
 	else: phase *= 1. - minf(1., dt * 3.)
 	still += dt
-	pose(i, i + 1, k, fmod(still, a.length) if i == 0 else phase * a.length, phase * b.length, air)
+	# what the body is doing now, each with its strength: [clip, time, strength, shift]
+	var l := []; var up := duck * duck * (3. - 2. * duck)
+	if up < 1.:
+		if k < .999: l.append([i, fmod(still, a.length) if i == 0 else phase * a.length, (1. - k) * (1. - up), Vector3.ZERO])
+		if k > .001: l.append([i + 1, phase * b.length, k * (1. - up), Vector3.ZERO])
+	if up > 0.:
+		var q := clampf(v / .5, 0., 1.); if q < 1.: l.append([names.low, fmod(still, anims[names.low].length), up * (1. - q), Vector3.ZERO])
+		if q > 0.: l.append([names.sneak, phase * low.length, up * q, Vector3.ZERO])
+	if air > .01 and full.is_empty(): l.append([3, phase * anims[3].length, air / maxf(.02, 1. - air), Vector3.ZERO])
+	var h := []; var all := fading.duplicate(); if not full.is_empty(): all.append(full)
+	if not half.is_empty(): all.append(half)
+	for o in all:
+		var L: float = anims[o.c].length; o.t += dt * o.rate; if o.loop: o.t = fmod(o.t, L)
+		elif o.t >= L: o.t = L; if o.on and o.upper: stop(true)
+		o.w = move_toward(o.w, float(o.on), dt * (7. if o.on else 5.)); var w: float = o.w * o.w * (3. - 2. * o.w); if w < .002: continue
+		(h if o.upper else l).append([o.c, o.t, w, o.off])
+	fading = fading.filter(func(o): return o.w > 0.)
+	# a full-body recording pushes the others aside by its own strength
+	for j in l.size(): for m in range(j + 1, l.size()): if l[m][0] > 5: l[j][2] *= 1. - l[m][2]
+	var sum := 0.; for q in l: sum += q[2]
+	for t in tracks:
+		var r := Quaternion.IDENTITY; var s := 0.
+		for q in l: if t[1][q[0]] >= 0 and q[2] > 0.: s += q[2]; var z: Quaternion = anims[q[0]].rotation_track_interpolate(t[1][q[0]], q[1]); r = z if s == q[2] else r.slerp(z, q[2] / s)
+		if top_half.has(t[0]): for q in h: if t[1][q[0]] >= 0: r = r.slerp(anims[q[0]].rotation_track_interpolate(t[1][q[0]], q[1]), q[2])
+		skel.set_bone_pose_rotation(t[0], r)
+	var at := Vector3.ZERO; for q in l: at += (anims[q[0]].position_track_interpolate(hip_tracks[q[0]], q[1]) - q[3]) * (q[2] / sum)
+	skel.set_bone_pose_position(hip_bone, at)
+	# the head follows the camera a little
+	gaze += ((look if full.is_empty() or full.c == names.seated or full.c == names.ground else 0.) - gaze) * minf(1., dt * 4.)
+	if absf(gaze) > .02: for q in [["neck", .4], ["head", .6]]: var n := skel.find_bone(q[0]); var g := skel.get_bone_global_pose(skel.get_bone_parent(n)).basis.get_rotation_quaternion(); skel.set_bone_pose_rotation(n, g.inverse() * Quaternion(Vector3.UP, gaze * q[1]) * g * skel.get_bone_pose_rotation(n))
 	lean += (clampf(turning * v * .012, -.16, .16) - lean) * minf(1., dt * 6.); basis = Basis(Vector3.UP, rotation.y) * Basis(Vector3.RIGHT, -lean)
 
 # hands on the handlebar and knees bent, for the open keke
 func sit():
-	pose(0, 0, 0., 0., 0., 0.)
+	full = {}; half = {}; fading.clear(); var a: Animation = anims[0]
+	for t in tracks: if t[1][0] >= 0: skel.set_bone_pose_rotation(t[0], a.rotation_track_interpolate(t[1][0], 0.))
+	skel.set_bone_pose_position(hip_bone, a.position_track_interpolate(hip_tracks[0], 0.))
 	for s in ["L", "R"]:
 		var o := .12 if s == "L" else -.12
 		for q in [["thigh", -1.42, o], ["shin", 1.35, 0.], ["foot", .05, 0.]]: skel.set_bone_pose_rotation(skel.find_bone(q[0] + s), Quaternion(Vector3.RIGHT, q[1]) * Quaternion(Vector3.BACK, q[2]))
