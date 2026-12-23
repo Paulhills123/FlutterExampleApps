@@ -11,12 +11,6 @@ const T = THREE, PI = Math.PI;
 const part = (geo, colour, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => ({ geo, colour, m: new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz)), new T.Vector3(1, 1, 1)) });
 const box = (w, h, d, c, x, y, z, rx, ry, rz) => part(new T.BoxGeometry(w, h, d), c, x, y, z, rx, ry, rz);
 const cyl = (r1, r2, h, n, c, x, y, z, rx, ry, rz) => part(new T.CylinderGeometry(r1, r2, h, n), c, x, y, z, rx, ry, rz);
-// a side view outline pushed out sideways to a given width, used for vehicles
-function slab(outline, width, c) {
-  const s = new T.Shape(outline.map(p => new T.Vector2(...p)));
-  const g = new T.ExtrudeGeometry(s, { depth: width, bevelEnabled: false });
-  return part(g, c, 0, 0, -width / 2);
-}
 function merge(parts) {
   const P = [], N = [], C = [];
   for (const { geo, colour, m } of parts) {
@@ -32,8 +26,7 @@ function merge(parts) {
 }
 
 // ---------- models
-const WHEEL = 0x1c1c1e, GLASS = 0x26333b, STEEL = 0x8b9296;
-const wheels = (xs, z, r) => xs.flatMap(x => [-z, z].flatMap(s => [cyl(r, r, .2, 12, WHEEL, x, r, s, PI / 2), cyl(r * .55, r * .55, .22, 8, 0xb9bdc0, x, r, s, PI / 2)]));
+const STEEL = 0x8b9296;
 const MODELS = {
   lampPost: () => merge([cyl(.06, .1, 7.4, 6, STEEL, 0, 3.7, 0), box(1.7, .07, .07, STEEL, .8, 7.3, 0, 0, 0, .12), box(.8, .05, 1.1, 0x1d2c4a, -.1, 7.75, 0, 0, 0, .3), cyl(.22, .26, .5, 6, 0xa9a294, 0, .2, 0)]),
   lampHead: () => merge([box(.62, .09, .24, 0xffffff, 1.55, 7.36, 0, 0, 0, .12)]),
@@ -44,33 +37,30 @@ const MODELS = {
   bin: () => merge([cyl(.27, .22, .8, 10, 0x2c6b46, 0, .42, 0), cyl(.29, .29, .06, 10, 0x1d4a30, 0, .84, 0)]),
   stall: () => merge([box(1.5, .06, .8, 0x8a6238, 0, .78, 0), ...[[-.65, -.3], [.65, -.3], [.65, .3], [-.65, .3]].map(([x, z]) => box(.06, .8, .06, 0x6b4a2a, x, .38, z)), box(.5, .26, .36, 0xc7432f, -.4, .94, 0), box(.4, .2, .4, 0xe6b83c, .15, .91, .05), cyl(.09, .09, .26, 8, 0x3f8f58, .55, .94, -.1), cyl(.03, .03, 2.4, 6, 0xdadada, 0, 1.2, -.55), box(.36, .42, .36, 0x2f66a8, 1.15, .22, .25), box(.36, .42, .36, 0xb93a32, -1.2, .22, .3)]),
   shade: () => merge([cyl(.05, 1.35, .5, 8, 0xffffff, 0, 2.45, -.55)]),
-  // vehicles: "paint" takes a different colour for each one, "trim" does not
-  carPaint: () => merge([slab([[-2.15, .32], [2.15, .32], [2.2, .72], [1.25, .92], [.55, 1.4], [-1.05, 1.42], [-1.6, .98], [-2.18, .92]], 1.7, 0xffffff)]),
-  carTrim: () => merge([slab([[1.08, .94], [.5, 1.34], [-.98, 1.36], [-1.42, .98]], 1.73, GLASS), box(.05, .4, 1.4, GLASS, .92, 1.15, 0, 0, 0, .96), box(.05, .4, 1.4, GLASS, -1.36, 1.2, 0, 0, 0, -.9), box(4.4, .12, 1.6, 0x2a2a2c, 0, .3, 0), ...wheels([-1.35, 1.35], .78, .31), ...[-.6, .6].flatMap(z => [box(.06, .14, .32, 0xf6f3e2, 2.17, .66, z), box(.06, .14, .3, 0xa32020, -2.16, .78, z)])]),
-  busPaint: () => merge([slab([[-2.6, .35], [2.55, .35], [2.6, .95], [2.2, 1.25], [1.7, 2.1], [-2.55, 2.15]], 1.85, 0xffffff)]),
-  busTrim: () => merge([slab([[1.95, 1.25], [1.55, 1.92], [-2.4, 1.95], [-2.4, 1.25]], 1.88, GLASS), box(.05, .86, 1.55, GLASS, 1.95, 1.66, 0, 0, 0, .52), box(5.18, .16, 1.88, 0x17613f, 0, .85, 0), box(.05, .5, 1.5, GLASS, -2.58, 1.6, 0), ...wheels([-1.65, 1.6], .86, .35), ...[-.65, .65].flatMap(z => [box(.06, .2, .3, 0xf6f3e2, 2.58, .78, z), box(.06, .3, .2, 0xa32020, -2.6, 1, z)])]),
-  keke: () => merge([slab([[-1.3, .35], [.9, .35], [1.25, .75], [1.02, 1.05], [.95, .55], [-.2, .5], [-.25, .95], [-1.3, 1]], 1.15, 0xe8b320), slab([[.75, 1.7], [-1.3, 1.72], [-1.3, 1.82], [.7, 1.82]], 1.25, 0x23262a), box(.04, .8, 1.1, 0x23262a, -1.28, 1.35, 0), ...[-.53, .53].flatMap(z => [box(.05, .9, .05, 0x23262a, .87, 1.35, z, 0, 0, .25), box(.05, .8, .05, 0x23262a, -.3, 1.35, z)]), box(.5, .12, 1, 0x3a2f2a, -.75, .75, 0), cyl(.24, .24, .12, 10, WHEEL, 1.05, .24, 0, PI / 2), ...[-.52, .52].map(z => cyl(.24, .24, .12, 10, WHEEL, -.85, .24, z, PI / 2)), cyl(.1, .1, .08, 8, 0xf6f3e2, 1.27, .82, 0, 0, 0, PI / 2)]),
 };
 
 // ---------- a pool draws only the copies near the player, so thousands of objects stay cheap on a phone
 const pools = [];
 const dummy = new T.Object3D(), tint = new T.Color();
-function pool(S, geo, mat, items, reach, shadow = true) {
+// from: nearer than this the item is left to another, finer pool. An item with `gone` set is not drawn (someone is driving it).
+const matrix = o => { dummy.position.set(o.x, o.z, -o.y); dummy.rotation.set(0, o.a || 0, o.pitch || 0); dummy.scale.setScalar(o.k || 1); dummy.updateMatrix(); return dummy.matrix.clone(); };
+function pool(S, geo, mat, items, reach, shadow = true, from = 0) {
   if (!items.length) return;
   const mesh = new T.InstancedMesh(geo, mat, items.length);
   mesh.count = 0; mesh.frustumCulled = false; mesh.castShadow = shadow; mesh.receiveShadow = true;
-  const mats = items.map(o => { dummy.position.set(o.x, o.z, -o.y); dummy.rotation.set(0, o.a || 0, 0); dummy.scale.setScalar(o.k || 1); dummy.updateMatrix(); return dummy.matrix.clone(); });
+  const mats = items.map(matrix);
   if (items[0].c != null) mesh.setColorAt(0, tint.set(0xffffff));
-  S.add(mesh); pools.push({ mesh, items, mats, reach });
+  S.add(mesh); pools.push({ mesh, items, mats, reach, from });
 }
+function moved(o) { for (const p of pools) { const i = p.items.indexOf(o); if (i >= 0) p.mats[i] = matrix(o); } lastX = 1e9; }
 let lastX = 1e9, lastY = 1e9, lastHigh = null, lamps = [];
 function update(x, y, high, lampU) {
-  if (high === lastHigh && Math.hypot(x - lastX, y - lastY) < 10) return;
+  if (high === lastHigh && Math.hypot(x - lastX, y - lastY) < 5) return;
   lastX = x; lastY = y; lastHigh = high;
   for (const p of pools) {
     const r = p.reach * (high ? 2.2 : 1); let n = 0;
     p.items.forEach((o, i) => {
-      if ((o.x - x) ** 2 + (o.y - y) ** 2 > r * r) return;
+      const d = (o.x - x) ** 2 + (o.y - y) ** 2; if (o.gone || d > r * r || d < p.from * p.from) return;
       p.mesh.setMatrixAt(n, p.mats[i]);
       if (o.c != null) p.mesh.setColorAt(n, tint.set(o.c));
       n++;
@@ -96,13 +86,36 @@ function along(p, step, start = step / 2) {
 }
 const segDist = (x, y, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(x - a[0] - dx * t, y - a[1] - dy * t); };
 
-// ---------- paint on the ground: lane dashes and parking bays
-function ground({ D, roads, pts, ribbon }) {
-  const tar = roads.filter(r => r.s == 0);
-  for (const r of tar) if (r.w >= 7) for (const [x, y, h] of along(r.p, 9)) {
-    if (tar.some(q => q != r && q.p.some((c, i) => i && segDist(x, y, q.p[i - 1], c) < q.w / 2 + 3))) continue; // keep junctions clear
-    const c = Math.cos(h) * 1.5, s = Math.sin(h) * 1.5;
-    ribbon([[x - c, y - s], [x + c, y + s]], .14, .22, 'mark', false);
+// ---------- roads up close: raised black and white kerbs, white edge lines, centre dashes, crossings, red earth footpaths, parking bays
+// The look follows open photos of the main UNN roads (Wikimedia Commons). Where each crossing sits is a guess.
+function ground({ D, roads, pts, ribbon, strip, kerb, at }) {
+  const tar = roads.filter(r => r.s == 0), G = 20, near = new Map();
+  const key = (x, y) => Math.floor(x / G) * 10007 + Math.floor(y / G);
+  for (const r of roads) r.p.forEach((c, i) => {
+    if (!i) return; const a = r.p[i - 1], n = Math.ceil(Math.hypot(c[0] - a[0], c[1] - a[1]) / 8), seen = new Set();
+    for (let k = 0; k <= n; k++) for (let u = -1; u < 2; u++) for (let v = -1; v < 2; v++) { const q = key(a[0] + (c[0] - a[0]) * k / n + u * G, a[1] + (c[1] - a[1]) * k / n + v * G); if (!seen.has(q)) { seen.add(q); near.has(q) ? near.get(q).push([r, a, c]) : near.set(q, [[r, a, c]]); } }
+  });
+  const crossed = (x, y, own, gap) => (near.get(key(x, y)) || []).some(([r, a, c]) => r != own && segDist(x, y, a, c) < r.w / 2 + gap);
+  const park = D.park.map(pts), inPark = (x, y) => park.some(p => { const cx = (p[0][0] + p[2][0]) / 2, cy = (p[0][1] + p[2][1]) / 2; return Math.hypot(x - cx, y - cy) < Math.hypot(p[0][0] - cx, p[0][1] - cy) + 1; });
+  for (const r of tar) {
+    const main = r.w >= 7;
+    if (main) {
+      // kerb blocks 1.6 m long, painted in turn, missing wherever another road or a car park joins
+      along(r.p, 1.6).forEach(([x, y, h], i) => {
+        const c = Math.cos(h), s = Math.sin(h);
+        for (const e of [-1, 1]) { const o = e * (r.w / 2 + .1), px = x - s * o, py = y + c * o; if (crossed(px, py, r, .5) || inPark(px, py) || at(px, py) || D.gates.some(g => Math.hypot(g.p[0] - px, g.p[1] - py) < 9)) continue; kerb(px, py, h, 1.6, i % 2); }
+      });
+      along(r.p, 3).forEach(([x, y, h]) => { const c = Math.cos(h), s = Math.sin(h); for (const e of [-1, 1]) { const o = e * (r.w / 2 - .42), px = x - s * o, py = y + c * o; if (!crossed(px, py, r, .6)) strip([px - c * 1.5, py - s * 1.5], [px + c * 1.5, py + s * 1.5], .1, .22, 'mark'); } });
+      // zebra crossings well away from junctions
+      let last = -200, run = 0; along(r.p, 6).forEach(([x, y, h]) => {
+        run += 6; if (run - last < 170 || crossed(x, y, r, 12)) return; last = run; const c = Math.cos(h), s = Math.sin(h);
+        for (let o = -r.w / 2 + .8; o < r.w / 2 - .4; o += 1.05) { const px = x - s * o, py = y + c * o; strip([px - c * 1.1, py - s * 1.1], [px + c * 1.1, py + s * 1.1], .55, .225, 'mark'); }
+      });
+    }
+    if (main) for (const [x, y, h] of along(r.p, 6)) {
+      if (crossed(x, y, r, 3)) continue; // keep junctions clear
+      const c = Math.cos(h), s = Math.sin(h); strip([x - c, y - s], [x + c, y + s], .14, .22, 'mark');
+    }
   }
   for (const b of bays(D, pts)) for (const e of [-1.35, 1.35]) {
     const c = Math.cos(b.a), s = Math.sin(b.a), x = b.x - s * e, y = b.y + c * e;
@@ -229,7 +242,7 @@ function place(C) {
   }
 
   // water tanks on steel stands beside hostels, blocks and some houses
-  const tanks = [], cars = [], buses = [], kekes = [], benches = [], bins = [], stalls = [];
+  const tanks = [], benches = [], bins = [], stalls = [];
   for (const o of list) if (o.front && !/unfinished|under|shed|hall/.test(kind(o))) {
     const storey = o.lv > 1, L = o.front[2]; if (rnd() > (storey ? .85 : .38) || o.area < 100) continue;
     for (const [s, d] of [[-2.2, 1], [L + 2.2, 1], [-2.2, -5], [L + 2.2, -5]]) {
@@ -239,18 +252,16 @@ function place(C) {
   }
   pool(S, MODELS.tankStand(), vc, plain(tanks), 260); pool(S, MODELS.tank(), vc, tanks, 420);
 
-  // vehicles, always parked
-  const PAINT = [0xb9bdc1, 0xd9d9d6, 0x23262b, 0x7c8288, 0x8c1f22, 0x2b4a72, 0xb7a889, 0x3f5b46];
-  const park = (arr, x, y, a, len, wide, c) => {
-    const z = hz(x, y) + .12, cs = Math.cos(a), s = Math.sin(a), q = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => [x + u * len / 2 * cs - v * wide / 2 * s, y + u * len / 2 * s + v * wide / 2 * cs]);
-    q.forEach((p, i) => seg(p, q[(i + 1) % 4])); arr.push({ x, y, z, a, c }); claim(x, y, 2.4);
-  };
-  for (const b of bays(D, pts)) if (rnd() < .5) { if (at(b.x, b.y)) continue; const a = b.a + (rnd() < .5 ? PI : 0); rnd() < .12 ? park(buses, b.x, b.y, a, 5.2, 1.9, 0xf2f1ec) : park(cars, b.x, b.y, a, 4.4, 1.8, PAINT[rnd() * 8 | 0]); }
+  // vehicles, parked until the player takes one. PAINT: common colours.
+  const PAINT = [0x9fa4a9, 0xc9cac8, 0x0b0c0e, 0x4d5358, 0x5c0a0e, 0x10233f, 0x8a7a5c, 0x1f3a2c], rides = [];
+  const solid = o => { const c = Math.cos(o.a), s = Math.sin(o.a), l = C.rides[o.type].long / 2, w = C.rides[o.type].wide / 2, q = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => [o.x + u * l * c - v * w * s, o.y + u * l * s + v * w * c]); o.segs = []; q.forEach((p, i) => seg(p, q[(i + 1) % 4], o.segs)); };
+  const park = (type, x, y, a, c) => { if (type == 'car') type = rnd() < .68 ? 'sedan' : 'suv'; const o = { x, y, z: hz(x, y) + (busy(x, y) ? .13 : .02), a, c, type }; solid(o); rides.push(o); claim(x, y, 2.4); };
+  for (const b of bays(D, pts)) if (rnd() < .5) { if (at(b.x, b.y)) continue; const a = b.a + (rnd() < .5 ? PI : 0); rnd() < .12 ? park('bus', b.x, b.y, a, 0xf2f1ec) : park('car', b.x, b.y, a, PAINT[rnd() * 8 | 0]); }
   for (const o of list) if (o.front) {
     const L = o.front[2], k = kind(o);
-    if (k == 'bungalow' && rnd() < .16) { const [x, y] = front(o, L * (.2 + rnd() * .6), 5); if (clear(x, y, 2.4)) park(cars, x, y, facing(o) + PI / 2, 4.4, 1.8, PAINT[rnd() * 8 | 0]); }
+    if (k == 'bungalow' && rnd() < .16) { const [x, y] = front(o, L * (.2 + rnd() * .6), 5); if (clear(x, y, 2.4)) park('car', x, y, facing(o) + PI / 2, PAINT[rnd() * 8 | 0]); }
     if (o.name && o.lv > 1) {
-      for (let s = 4; s < L - 3; s += 3.2) if (rnd() < .3) { const [x, y] = front(o, s, 13); if (clear(x, y, 2.4)) park(cars, x, y, facing(o) + PI, 4.4, 1.8, PAINT[rnd() * 8 | 0]); }
+      for (let s = 4; s < L - 3; s += 3.2) if (rnd() < .3) { const [x, y] = front(o, s, 13); if (clear(x, y, 2.4)) park('car', x, y, facing(o) + PI, PAINT[rnd() * 8 | 0]); }
       for (let s = 5; s < L - 3; s += 11) { const [x, y] = front(o, s, 3.4); if (clear(x, y, 1)) { benches.push({ x, y, z: hz(x, y), a: facing(o) + PI / 2 }); claim(x, y, 1.2, .75); } }
       const [x, y] = front(o, L * .35, 3); if (clear(x, y, .5)) { bins.push({ x, y, z: hz(x, y) }); claim(x, y, .5, .4); }
     }
@@ -264,13 +275,12 @@ function place(C) {
   // tricycles and campus buses waiting beside the road just inside the two known gates
   for (const g of D.gates.slice(0, 2)) for (let i = 0, n = 0; i < 30 && n < 7; i++) {
     const u = 58 + i * 4.2, r = roads.filter(r => r.s == 0).map(r => along(r.p, 2)).flat().filter(([x, y]) => Math.abs(Math.hypot(x - g.p[0], y - g.p[1]) - u) < 1.2 && inside(bnd, x, y))[0]; if (!r) continue;
-    for (const side of [-1, 1]) { const x = r[0] - Math.sin(r[2]) * 6.4 * side, y = r[1] + Math.cos(r[2]) * 6.4 * side; if (!clear(x, y, 1.6)) continue; n % 4 == 3 ? park(buses, x, y, r[2], 5.2, 1.9, 0xf2f1ec) : park(kekes, x, y, r[2], 2.6, 1.3); n++; break; }
+    for (const side of [-1, 1]) { const x = r[0] - Math.sin(r[2]) * 6.4 * side, y = r[1] + Math.cos(r[2]) * 6.4 * side; if (!clear(x, y, 1.6)) continue; n % 4 == 3 ? park('bus', x, y, r[2], 0xf2f1ec) : park('keke', x, y, r[2], 0xd99a12); n++; break; }
   }
-  pool(S, MODELS.carPaint(), vc, cars, 260); pool(S, MODELS.carTrim(), vc, plain(cars), 200, false);
-  pool(S, MODELS.busPaint(), vc, buses, 260); pool(S, MODELS.busTrim(), vc, plain(buses), 260, false);
-  pool(S, MODELS.keke(), vc, kekes, 220); pool(S, MODELS.bench(), vc, benches, 140); pool(S, MODELS.bin(), vc, bins, 120);
+  for (const [type, m] of Object.entries(C.rides)) { const all = rides.filter(o => o.type == type); pool(S, m.near, m.material, all, 20); pool(S, m.far, m.material, all, 170, true, 20); }
+  pool(S, MODELS.bench(), vc, benches, 140); pool(S, MODELS.bin(), vc, bins, 120);
   pool(S, MODELS.stall(), vc, plain(stalls), 170); pool(S, MODELS.shade(), vc, stalls, 260);
-  return { posts, poles, tanks, spots, cars, buses, kekes, benches, bins, stalls };
+  return { posts, poles, tanks, spots, rides, solid, benches, bins, stalls };
 }
 
 // ---------- the ring of green hills around Nsukka. It follows the camera, so it can never be reached.
@@ -287,5 +297,5 @@ function hills(S) {
   return { follow: p => m.position.set(p.x, 0, p.z), colour: (haze, isNight) => { U.low.value.copy(haze); U.top.value.copy(haze).lerp(tint.set(isNight ? 0x05080f : 0x4c6a55), .62); } };
 }
 
-return { ground, place, update, hills, part, merge };
+return { ground, place, update, moved, hills, part, merge };
 })();

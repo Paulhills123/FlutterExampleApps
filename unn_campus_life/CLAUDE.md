@@ -5,6 +5,10 @@ Goal: an open-world game about student life at the University of Nigeria, Nsukka
 ## Start here
 - `game/` is a working browser version (three.js r160, plain JavaScript, no build step). Run `python3 -m http.server` inside `game/` and open http://localhost:8000. It works offline: three.js and the Overpass font are in `game/lib/`.
 - `game/main.js` is the engine: ground, buildings, roads, trees, player, camera, map. `game/scenery.js` is everything that dresses the campus: lane markings, parking bays, street lights, power lines, signboards, water tanks, vehicles, benches, bins, snack stalls and the distant hills. Each kind has its own block there.
+- `game/actors.js` is the student and the vehicles: loading, walking and running, sitting, paint, and `RIDES` (size and speed of each vehicle). Driving itself is `steer()` in `main.js`; `board()` and `leave()` get in and out.
+- `game/models/` holds the finished models. Do not edit them by hand: `tools/build_student.py` (Python with numpy and Pillow) makes the student, `tools/build_cars.py` (Blender, or Python with the `bpy` package) makes the sedan, jeep, minibus and keke. Each file explains its inputs at the top. Paul works on a phone and has no Blender, so build models in the session.
+- Vehicle pictures: `<name>.jpg` is everything but the paint, `<name>_mat.jpg` is red = painted here, green = roughness, blue = metal. The vehicles copy no real maker's design or badge. Keep it so.
+- `tools/drive_check.js` drives every kind of vehicle at random and reports any that ends up inside a building. Run it after changing driving, walls or anything solid.
 - `tools/walk_check.js` walks the player along every road and lists where it gets stuck. Run it after adding anything solid.
 - `map/UNN_campus_map.png` shows the whole campus with its boundary, gates and building types.
 - `map/UNN_campus.geojson` holds everything in longitude and latitude. Filter by `properties.layer`: boundary (1), building (1307), road (375), gate (5), stadium (5), arena (1), sports (11), car_park (3), tree (17395).
@@ -41,11 +45,15 @@ Coordinates in flat arrays are in tenths of a metre: [x1, y1, x2, y2, ...]. `gat
 - Institute of African Studies (B0876): 3 floors, white with cream-yellow bands, curved front, wide entrance canopy (not modelled yet). The photo shows a curved building in open land. This footprint is the best match, but it is NOT confirmed. OpenStreetMap puts the institute at B0912.
 - Fountain garden in front of the administration building: a round pool with a stone pedestal. A lion statue stands on the real one. It is an artwork, so the game has a plain pedestal. Ask UNN before copying the statue or the university logo.
 - Stadium: weathered dark concrete terraces with rails on top, worn red track, bare red earth, hills behind. Students exercise and play football there in the morning.
-- Kerbs are painted black and white.
+- Kerbs are raised and painted black and white. Main roads have white edge lines, a dashed centre line, red-earth footpaths and zebra crossings (their exact spots are a guess). `ground()` in `scenery.js` draws them. The photos also show double-arm lamps on the median, hedges, and a low brown stone wall on the uphill side: not modelled yet.
+- Balewa hostel (B0975): 3 floors, cream, square pilasters, bands of dark louvre windows, red dust at the base. Mary Slessor (B0865): 2 floors, cream. Akintola (B0920): yellow with open balconies, floor count still an estimate. From captioned photos on studentship.com.ng (copyright, looked at only). See `PHOTO` in `main.js`. The same page shows Okeke (grey-white, 3 floors, green roof), which is not named on our map.
+- White two-storey blocks with rounded concrete fins stand on a main road in open photos, but we do not know which buildings they are. The `fins` look on 2-floor named buildings is a GUESS. Ask Paul.
 
 ## Rules
 - Keep the credit "(c) OpenStreetMap contributors" visible in the game. The data is under the ODbL licence, which has share-alike terms for adapted databases.
 - Check Esri's World Imagery terms before a commercial release, because some features were traced from it.
+- Do not build from Google Street View or Google Maps pictures: Google's terms do not allow tracing or 3D models from them. Use Paul's own photos and videos, or openly licensed photos.
+- Keep the credits for the body model (MakeHuman data, CC0) and the movement data (mocap.cs.cmu.edu, NSF EIA-0196217) on the start screen. The movement data may be used in products but not resold as data.
 - Keep building IDs stable, since Paul reports corrections by ID.
 - It must run well on a phone. Test at 430 x 860. Put repeated objects through `pool()` in `scenery.js`, which draws only the ones near the player.
 
@@ -62,4 +70,5 @@ Finish and test one stage before starting the next: (1) correct buildings from p
 ## Good next steps
 1. Replace the Main Gate, library, a hostel and a staff house with models based on Paul's photos.
 2. Add interiors for a hostel room and a lecture hall.
-3. Add other students, a day clock and simple daily goals (lectures, food, money, energy).
+3. Online play: needs a small server that every player connects to. Nothing for it exists yet.
+4. Add other students, a day clock and simple daily goals (lectures, food, money, energy).

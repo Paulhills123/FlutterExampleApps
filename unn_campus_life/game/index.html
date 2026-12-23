@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>UNN Campus Life</title>
-<meta name="claude:search" content="A 3D open-world walk through the University of Nigeria, Nsukka campus, like a third-person game. You steer a student with a thumb stick or keyboard, run, jump, climb the stadium stands, fly a drone view and tap a map to jump to gates, hostels, the library or the arena. Sunlit red-earth campus with trees, houses and roads.">
+<meta name="claude:search" content="A 3D open-world walk through the University of Nigeria, Nsukka campus, like a third-person game. You steer a realistic student with a thumb stick or keyboard, walk, run, jump, drive any parked car, minibus or keke, climb the stadium stands, fly a drone view and tap a map to jump to gates, hostels, the library or the arena. Sunlit red-earth campus with trees, houses and roads.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <style>
 @font-face{font-family:Overpass;font-weight:500;font-display:swap;src:url(lib/overpass-latin-500-normal.woff2) format('woff2')}
@@ -23,7 +23,7 @@ button:focus-visible{outline:3px solid var(--sun)}
 #where b{display:block;font-weight:900;font-size:18px;line-height:1.15}#where span{font-size:14px}
 #mini{right:12px;top:12px;width:124px;height:124px;border-radius:50%;border:4px solid var(--cream);background:#b9a878;padding:0;overflow:hidden}
 #mini canvas{width:116px;height:116px}
-#acts{right:12px;bottom:22px;display:grid;grid-template-columns:repeat(2,84px);gap:8px}#acts button{padding:0 6px}#run[aria-pressed=true]{background:var(--sun);color:#2b1a08}
+#acts{right:12px;bottom:22px;display:grid;grid-template-columns:repeat(2,84px);gap:8px}#acts button{padding:0 6px}#use{grid-column:1/3;background:var(--earth)!important}#run[aria-pressed=true]{background:var(--sun);color:#2b1a08}
 #stick{width:124px;height:124px;border-radius:50%;background:rgba(251,241,218,.2);border:3px solid rgba(251,241,218,.6);left:22px;bottom:26px}
 #nub{position:absolute;left:35px;top:35px;width:48px;height:48px;border-radius:50%;background:var(--cream)}
 </style>
@@ -31,7 +31,7 @@ button:focus-visible{outline:3px solid var(--sun)}
 <div id="where" aria-live="off"><b id="wn"></b><span id="wd"></span></div>
 <button id="mini" aria-label="Open the campus map"><canvas width="232" height="232"></canvas></button>
 <div id="stick"><div id="nub"></div></div>
-<div id="acts"><button id="mode">Drone view</button><button id="time">Evening</button><button id="run" aria-pressed="false">Run</button><button id="jump">Jump</button></div>
+<div id="acts"><button id="use" hidden>Drive</button><button id="mode">Drone view</button><button id="time">Evening</button><button id="run" aria-pressed="false">Run</button><button id="jump">Jump</button></div>
 </div>
 <style>
 #map{position:fixed;inset:0;background:#17382b;display:flex;flex-direction:column;padding:12px;gap:10px;touch-action:auto}
@@ -50,10 +50,12 @@ button:focus-visible{outline:3px solid var(--sun)}
 #start small{font-size:13px;margin-top:14px;max-width:70ch;opacity:.9}
 </style>
 <section id="start"><h1>UNN Campus Life</h1>
-<p>Left thumb walks, right thumb looks around. On a computer, use W A S D, drag to look, Shift to run and Space to jump.</p>
+<p>Left thumb moves, right thumb looks around. Push lightly to walk, fully to jog. Stand beside any car, bus or keke and tap Drive. On a computer: W A S D, drag to look, Shift to run, Space to jump or brake, F to drive.</p>
 <div id="bar"><i></i></div><button id="go" disabled>Loading the campus</button>
-<small>Buildings and roads © OpenStreetMap contributors (ODbL). Extra buildings, trees and boundary traced from Esri World Imagery. Main Gate, library, Arts, Pharmacy, General Studies, administration and African Studies follow public photos (Wikimedia Commons). Most other walls, heights and three gates are estimates, and so are the street lights, poles, water tanks, signboards, stalls and vehicles. A student project, not an official University of Nigeria product.</small></section>
+<small>Buildings and roads © OpenStreetMap contributors (ODbL). Extra buildings, trees and boundary traced from Esri World Imagery. Main Gate, library, Arts, Pharmacy, General Studies, administration and African Studies follow public photos (Wikimedia Commons), and Balewa, Mary Slessor and Akintola hostels follow photos on studentship.com.ng. Most other walls, heights and three gates are estimates, and so are the street lights, poles, water tanks, signboards, stalls and vehicles. Body model from MakeHuman data (CC0). Movement data from mocap.cs.cmu.edu; the database was created with funding from NSF EIA-0196217. A student project, not an official University of Nigeria product.</small></section>
 <script src="lib/three.min.js"></script>
+<script src="lib/GLTFLoader.js"></script>
 <script src="scenery.js"></script>
+<script src="actors.js"></script>
 <script src="main.js"></script>
 </body></html>
