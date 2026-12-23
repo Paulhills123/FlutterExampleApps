@@ -1,0 +1,5 @@
+.godot/
+*.apk
+build_src/world.*
+build_src/solid.bin
+signing.keystore

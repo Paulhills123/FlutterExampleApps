@@ -16,6 +16,11 @@ Goal: an open-world game about student life at the University of Nigeria, Nsukka
 - `map/UNN_departments.json` lists 64 departments in the 10 faculties of the Nsukka campus. `status` says how sure the location is: 7 have a building named on the map, 14 have no known location, and the rest point to their faculty building only. Department names come from unn.edu.ng/academics/faculties. That page may be out of date and its Agriculture list looks short. Political Science was added from the map, and Computer Education, Home Economics and Vocational Teacher Education were moved to the Faculty of VTE by us. Ask Paul to check.
 - `photos/` is where Paul puts his own photos and videos, named after building IDs. `FILMING_CHECKLIST.csv` shows what is still needed. Read it at the start of each session. For videos, pull still frames with ffmpeg and study those.
 
+## Android app
+- `android/` is the same campus as a Godot 4.6 app. Read `android/README.md` first: it has the rebuild steps, checks and how to make the APK. The campus itself is still changed in `game/` and `campus.json`, then brought over with `tools/export_android.js` and `android/build_world.gd`.
+- It has only been run on a computer so far, in the phone's graphics mode. Ask Paul how it runs, on which phone, and what the menu shows under Graphics.
+- Keep it light: about 100 draws at "Smoothest", under 300 at level 5 of 6. No single step of the game's own code should take over 1 millisecond here.
+
 ## `game/campus.json`
 Local metres: x is east, y is north. Origin is longitude 7.4073165, latitude 6.864522. In three.js a point is (x, height, -y).
 Coordinates in flat arrays are in tenths of a metre: [x1, y1, x2, y2, ...]. `gates[].p`, `gs`, `gx0`, `gy0`, `gw` and `gh` are in whole metres.

@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/land.gdshader" id="1_7ejiy"]
+[ext_resource type="CompressedTexture2DArray" path="res://art/close.png" id="2_to05n"]
+[ext_resource type="Texture2D" path="res://art/ground.jpg" id="3_d58n6"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_7ejiy")
+shader_parameter/photo = ExtResource("3_d58n6")
+shader_parameter/close = ExtResource("2_to05n")

@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/leaf.gdshader" id="1_e4633"]
+[ext_resource type="Texture2D" path="res://art/leaves.png" id="2_pif87"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_e4633")
+shader_parameter/leaves = ExtResource("2_pif87")
+shader_parameter/sway = 0.035
+shader_parameter/fade = null
