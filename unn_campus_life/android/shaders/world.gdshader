@@ -29,6 +29,11 @@ void vertex() {
 	else if (l == 16) hole = vec4(36., 110., 318., 316.) / 512.;
 	else if (l == 20) { hole = vec4(40., 110., 230., 360.) / 512.; twin = 242. / 512.; }
 	else if (l == 17) hole = vec4(70., 116., 442., 330.) / 512.;
+	else if (l == 23) hole = vec4(128., 158., 390., 354.) / 512.;
+	else if (l == 25) { hole = vec4(58., 114., 222., 308.) / 512.; twin = 232. / 512.; }
+	else if (l == 26) hole = vec4(142., 126., 368., 312.) / 512.;
+	else if (l == 28) hole = vec4(120., 92., 392., 328.) / 512.;
+	else if (l == 27) hole = vec4(108., 124., 404., 308.) / 512.;
 }
 void fragment() {
 	vec3 n = (INV_VIEW_MATRIX * vec4(NORMAL, 0.)).xyz;

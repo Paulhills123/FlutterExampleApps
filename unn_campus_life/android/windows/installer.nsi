@@ -24,7 +24,7 @@ Section
   CreateShortcut "$DESKTOP\UNN Campus Life.lnk" "$INSTDIR\UNN Campus Life.exe"
   CreateShortcut "$SMPROGRAMS\UNN Campus Life.lnk" "$INSTDIR\UNN Campus Life.exe"
   WriteRegStr HKCU "${KEY}" "DisplayName" "UNN Campus Life"
-  WriteRegStr HKCU "${KEY}" "DisplayVersion" "0.9.5"
+  WriteRegStr HKCU "${KEY}" "DisplayVersion" "0.9.6"
   WriteRegStr HKCU "${KEY}" "DisplayIcon" "$INSTDIR\UNN Campus Life.exe"
   WriteRegStr HKCU "${KEY}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
 SectionEnd

@@ -197,7 +197,7 @@ function place(C) {
 
   // signboards: every named building at ground level, and street names at the ends of named roads
   const spots = [], tidy = n => n.replace(/\s*\((likely|older|VC).*?\)/, '').replace(/ UNN$/, '');
-  for (const o of list) if (o.name && o.front && !/likely spot/.test(o.name)) {
+  for (const o of list) if (o.name && o.front && !/likely|guess/.test(o.name) && !Landmarks.noSign.test(o.id)) {
     const L = o.front[2], q = [];
     for (const d of [5, 7, 3.6, 9.5]) for (const s of [L / 2 + 5, L / 2 - 5, L * .2, L * .8, L / 2]) q.push([s, d]);
     for (const [s, d] of q) { const [x, y] = front(o, s, d); if (clear(x, y, 1.7)) { spots.push({ t: tidy(o.name), x, y, a: facing(o), w: 3.4, up: 1.15 }); claim(x, y, 2, 0); break; } }
@@ -246,7 +246,7 @@ function place(C) {
   for (const o of list) if (o.front && !/unfinished|under|shed|hall/.test(kind(o))) {
     const storey = o.lv > 1, L = o.front[2]; if (rnd() > (storey ? .85 : .38) || o.area < 100) continue;
     for (const [s, d] of [[-2.2, 1], [L + 2.2, 1], [-2.2, -5], [L + 2.2, -5]]) {
-      const [x, y] = front(o, s, d); if (!clear(x, y, 1.3)) continue;
+      const [x, y] = front(o, s, d); if (Landmarks.noTank[o.id] || !clear(x, y, 1.3)) continue;
       tanks.push({ x, y, z: hz(x, y) - .1, a: facing(o), c: rnd() < .72 ? 0x24262a : 0x2b62a0 }); claim(x, y, 1.6, 1.25); break;
     }
   }
