@@ -31,6 +31,7 @@ Needs the Godot export templates, Java, and an "Android SDK" folder holding `pla
 - Linux: `--export-release Linux <file>`, one file. Mac: `--export-release macOS <file>.zip`, needs `macos.zip` from the export templates.
 - None is signed with a paid certificate, so Windows and Mac show a warning the first time. Linux was played here. The Windows installer and game were run in Wine 9 only, which crashes on every Godot 4.6 game (`VirtualProtect` with a null last argument) unless a test copy is patched at file offset 0x432b from `45 31 c9` to `49 89 e1`; never ship that copy. The Mac app has never been opened.
 - Builds with the feature `installed` start in full screen. F11 changes it. Everything runs without internet.
+- To test with a real mouse on a computer without a screen, start a window manager (`openbox`) inside `xvfb-run`. Without one, clicks on buttons are lost.
 
 ## Good to know
 - In GDScript, do not follow a `;` on one line with `for`, `if` or `while` that has a block below it.

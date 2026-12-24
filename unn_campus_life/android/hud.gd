@@ -141,6 +141,13 @@ func _input(e: InputEvent):
 		if stage == 2 and k != "" and (not menu.visible or k == "menu"): press(k, e.pressed)
 		return
 	if stage != 2 or menu.visible: return
+	if e is InputEventMouse: # a real mouse works like one finger. Clicks the engine makes up from touches are left out.
+		if e.device == InputEvent.DEVICE_ID_EMULATION: return
+		if e is InputEventMouseButton and e.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
+			if e.button_index == MOUSE_BUTTON_RIGHT: look_id = 91 if e.pressed else -1; return
+			var f := InputEventScreenTouch.new(); f.index = 90; f.position = e.position; f.pressed = e.pressed; e = f
+		elif e is InputEventMouseMotion and e.button_mask & (MOUSE_BUTTON_MASK_LEFT | MOUSE_BUTTON_MASK_RIGHT):
+			var f := InputEventScreenDrag.new(); f.index = 91 if look_id == 91 else 90; f.position = e.position; f.relative = e.relative; e = f
 	if e is InputEventScreenTouch:
 		if e.pressed:
 			for k in pads:
