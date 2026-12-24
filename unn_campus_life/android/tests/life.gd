@@ -1,5 +1,5 @@
 # Checks the player's moves, the people and the traffic without drawing anything.
-# godot --headless --path android -s res://tests/life.gd -- moves|mash|crowd|traffic
+# godot --headless --path android -s res://tests/life.gd -- moves|mash|crowd|traffic|animals
 extends SceneTree
 var g; var bad := []; const DT := 1. / 30.
 func _init(): run()
@@ -67,6 +67,16 @@ func run():
 							if s.job == 0: total += 1; slow += int(was.has(s) and was[s].distance_to(s.p) < .7); road += int(c.kind(s.p.x, s.p.y) == 1); was[s] = s.p
 				print("     ", p[0], ": ", g.people.folk.size(), " people, ", g.traffic.rides.size(), " vehicles")
 			print("     each step ", sum / steps, " microseconds, worst ", worst); check("walkers keep moving", slow < total * .06, "%d of %d stood still" % [slow, total]); check("nobody inside a building", deep < 4, deep); print("     on a road or paving ", 100 * road / total, " %")
+		"animals": # they live on open ground, keep out of buildings and get away from people
+			var where := {}; var deep := 0; var steps := 0; var sum := 0; var worst := 0; var most := 0; var caught := 0; g.set_level(5)
+			for place in c.d.places:
+				g.go(place[1], place[2], place[3])
+				for i in 500:
+					g.clock += DT; if i > 200: g.pos += Vector2.from_angle(place[3]) * 3.5 * DT; g.vel = Vector2(3.5, 0)
+					var t := Time.get_ticks_usec(); g.beasts.step(DT); t = Time.get_ticks_usec() - t; if i > 1: sum += t; steps += 1; worst = maxi(worst, t)
+					for b in g.beasts.all: where[g.beasts.KINDS[b.kind]] = true; if b.rise == 0. and c.kind(b.p.x, b.p.y) == 2: deep += 1
+				most = maxi(most, g.beasts.all.size()); print("     ", place[0], ": ", g.beasts.all.size())
+			print("     each step ", sum / steps, " microseconds, worst ", worst); check("every kind is seen", where.size() == 6, where.keys()); check("none inside a building", deep == 0, deep); check("not too many", most <= 38, most)
 		"traffic":
 			var off := 0; var seen := 0; var dist := 0.; var hit := 0; var stop := 0; var sum := 0; var steps := 0; var worst := 0; var gone := 0; g.set_level(5)
 			for place in [0, 3, 6, 9, 13, 17]:

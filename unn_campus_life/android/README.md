@@ -2,7 +2,7 @@
 
 The same campus, student and vehicles as the browser game in `../game`, as an app for Android 7 or newer.
 
-- `game.gd` runs the game (moving, driving, camera, time of day, picture quality), `campus.gd` holds heights, walls and names, `student.gd` the body and movement, `hud.gd` the buttons, map, menu, keyboard and gamepad. `moves.gd` is what the player can do besides walking (crouch, roll, climb over hedges and low walls, sit, wave, phone, talk, dance, getting tired). `crowd.gd` is the other students, `traffic.gd` the moving vehicles (they follow the road network `net` in `data.bin`, keep right and stop for people), `life.gd` birds, leaves, dust and the flag. Colours and light are in `shaders/`.
+- `game.gd` runs the game (moving, driving, camera, time of day, picture quality), `campus.gd` holds heights, walls and names, `student.gd` the body and movement, `hud.gd` the buttons, map, menu, keyboard and gamepad. `moves.gd` is what the player can do besides walking (crouch, roll, climb over hedges and low walls, sit, wave, phone, talk, dance, getting tired). `crowd.gd` is the other students, `traffic.gd` the moving vehicles (they follow the road network `net` in `data.bin`, keep right and stop for people), `life.gd` birds in the air, bats at dusk, butterflies, leaves, dust and the flag, `animals.gd` goats, hens, lizards, egrets and doves on the ground. Colours and light are in `shaders/`.
 - `world.scn`, `data.bin`, `art/` and `models/*.res` are made from the browser game. Do not edit them by hand.
 
 - `models/crowd_*` and `crowd.dat` are the other students. `../tools/build_student.py` makes them, then `godot --headless --path . -s build_crowd.gd -- <its crowd folder>`. How many people and vehicles show depends on the quality level: `folk` and `cars` in `LEVELS` (`game.gd`).
@@ -14,7 +14,7 @@ The same campus, student and vehicles as the browser game in `../game`, as an ap
 
 ## Checks
 - `godot --headless --path . -s res://tests/play.gd -- walk` (or `drive`): two dead ends are expected when walking, none when driving
-- `-s res://tests/life.gd -- moves` (or `mash`, `crowd`, `traffic`): climbing, benches, random button pressing, people and vehicles
+- `-s res://tests/life.gd -- moves` (or `mash`, `crowd`, `traffic`, `animals`): climbing, benches, random button pressing, people and vehicles
 - `-s res://tests/cost.gd`: time taken by each part of the game's own code
 - `-s res://tests/touch.gd` plays with simulated fingers; `-s res://tests/look.gd -- <folder> library,sedan,drive` takes pictures. Both need a screen (`xvfb-run`). Add `--rendering-driver opengl3_es` to use the phone's graphics mode.
 

@@ -1,42 +1,69 @@
-// UNN Campus Life: real buildings shaped one by one from photos, starting with the Faculty of Engineering.
+// UNN Campus Life: real buildings shaped one by one, starting with Mechanical and Civil Engineering and the Abuja building.
 // Loaded before main.js, which calls: prepare() before anything is built, paint/dress/own while building walls, yards() for
-// hedges, signs and loose objects, plants for trees, places for the "Go to" menu.
+// hedges, walls, signs and loose objects, plants for trees, cars for parked cars, places for the "Go to" menu.
 //
-// All photos were looked at only, nothing was copied from them. They are in a 2020 thread of campus photos on nairaland.com
-// (topic 5901874) and on unnengineeringalumni.org.
-//   B0489 Mechanical Engineering      photo captioned "Department of Mechanical Engineering". The hall that stands forward at the
-//                                     right-hand end matches this outline seen from the south. Sizes are estimates.
-//   B0544 Faculty of Engineering      photo captioned "Faculty of engineering building". Same sloping sheets as the Civil Engineering
-//                                     photo, so it is taken to be the same block. Which end the tall tower stands at is a GUESS.
-//   B0492 Biomedical Engineering      two clear photos of the building. Its place is a GUESS: this outline has the right length.
-//   B0555 Abuja building              photo captioned "Abuja building": four floors round an open lawn. The map only has a plain
-//                                     rectangle, so how far the court reaches is an ESTIMATE.
-//   B0490, B0491                      not seen. They get the look of the old workshops as a GUESS.
+// Where things stand: measured on Esri World Imagery (zoom 18, 0.6 m a dot, so about 1 m exact) on 24 December 2026. Only the
+// positions were read off, no picture was copied. How they look: ground photos that were looked at only, in a 2020 thread of campus
+// photos on nairaland.com (topic 5901874). What is sure and what is not:
+//   B0544 Mechanical Engineering      photo captioned "Department of Mechanical Engineering": long verandah wing, then a gabled hall with
+//                                     a green lattice, red yard and hedge. This outline is the only one here with that shape seen from
+//                                     the south, but OpenStreetMap calls it "civil engineering building", so ask the players.
+//   B0543 Civil Engineering, Faculty  photo captioned "Faculty of engineering building": 3 floors, sloping sheets, tall orange tower.
+//                                     The raised block on the south-east corner of the roof fits a photo taken from the north-east.
+//   B0489, B0490 workshops, B0491     roofs and sizes from the picture, walls are a GUESS. OpenStreetMap: B0489 "Mechanical Engineering lecture room".
+//   B0496, B0497, B0555 Abuja         photo captioned "Abuja building": two wings of four floors in an L round a lawn, and a big lower
+//                                     hall behind on the right. All three roofs are in the picture. 3 floors for the hall is an ESTIMATE.
 window.Landmarks = (() => {
 const PI = Math.PI;
 
 // ---------- better outlines, in metres, anticlockwise. front: which side is the front
+const R4 = (x0, x1, y0, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
 const SHAPE = {
-  B0489: [[287.5, 321.6], [204.5, 321.6], [204.5, 328.6], [200.3, 328.6], [200.3, 321.6], [192, 321.6], [192, 299.8], [272.6, 299.8], [272.6, 295.2], [287.5, 295.2]],
-  B0555: [[543.8, 318], [503.2, 318], [503.2, 231.5], [543.8, 231.5], [543.8, 246], [520.5, 246], [520.5, 296], [543.8, 296]],
-  B0544: null, B0492: null };
-const front = { B0489: 6, B0555: 5, B0492: 0 };
+  B0489: R4(194.3, 287, 297.8, 320.7), B0490: R4(195, 288, 360.5, 384.5),
+  B0491: [[238.9, 327.9], [249.6, 327.9], [249.6, 334.6], [263.8, 334.6], [263.8, 327.9], [275.1, 327.9], [275.1, 355.2], [263.8, 355.2], [263.8, 343], [249.6, 343], [249.6, 355.2], [238.9, 355.2]],
+  B0492: R4(295.6, 307.4, 323.6, 361.4), B0493: R4(299.6, 333.8, 365.4, 391.8), B0494: R4(320, 340.4, 327.6, 339.4), B0495: [[348, 378], [364, 378], [364, 384], [359.5, 384], [359.5, 390], [348, 390]],
+  B0543: [[202, 208.6], [252, 208.6], [252, 218.3], [250.4, 218.3], [250.4, 223.9], [202, 223.9]],
+  B0544: [[200.7, 262.6], [245.9, 262.6], [245.9, 260.9], [256.1, 260.9], [256.1, 255], [264.9, 255], [264.9, 264.6], [281.9, 264.6], [281.9, 259.9], [286.4, 259.9], [286.4, 280.9], [281.9, 280.9], [281.9, 277.9], [265.9, 277.9], [265.9, 291.5], [256.1, 291.5], [256.1, 276.6], [245.9, 276.6], [245.9, 273.3], [200.7, 273.3]],
+  B0548: Array.from({ length: 12 }, (_, i) => [286.7 + 3.2 * Math.cos(i * PI / 6), 232.2 + 3.2 * Math.sin(i * PI / 6)]),
+  B0550: R4(308.1, 310.4, 278, 292.4), B0551: [[316.3, 211.3], [332.6, 217.6], [334.7, 231.2], [322.3, 248.5], [308.7, 239], [306.5, 229.3]],
+  B0552: R4(330.4, 338.8, 255.8, 266), B0554: R4(338, 360, 188.8, 200.6),
+  B0496: R4(433.6, 489.6, 317.1, 337.1), B0497: R4(478.6, 489.6, 271.3, 316.9),
+  B0555: [[501, 235], [513.2, 235], [513.2, 230.7], [527, 230.7], [527, 235], [539, 235], [539, 311.5], [527, 311.5], [527, 316], [508.5, 316], [508.5, 311.5], [501, 311.5]] };
+const MOVE = { B0502: [1.5, -2], B0503: [1.8, 0], B0504: [2.5, 0], B0545: [0, -2] };
+const front = { B0489: 0, B0490: 0, B0491: 4, B0543: 4, B0544: 0, B0496: 0, B0497: 3, B0555: 11 };
+const also = { B0543: 3 }; // the sloping sheets go round this corner
 // [floors, floors seen in a photo, wall picture, roof colour, wall colour], as PHOTO in main.js
-const photo = { B0489: [1, 1, 'mech', 2, 0xe9e6da], B0490: [1, 0, 'mech', 2, 0xe9e6da], B0491: [1, 0, 'mech', 2, 0xe9e6da], B0492: [3, 3, 'bio', 1, 0xdfcd9d], B0555: [4, 4, 'abuja', 1, 0xa39b8c] };
-const names = { B0489: 'Mechanical Engineering', B0544: 'Faculty of Engineering, Civil Engineering', B0492: 'Biomedical Engineering (likely spot)', B0490: 'Engineering workshops (likely spot)' };
+const photo = { B0489: [1, 0, 'shop', 1, 0xe2dbc8], B0490: [1, 0, 'shop', 1, 0xe2dbc8], B0491: [1, 0, 'mech', 0, 0xe9e6da], B0543: [3, 3, 'eng', 0, 0], B0544: [1, 1, 'mech', 2, 0xe9e6da], B0496: [4, 4, 'abuja', 1, 0xa39b8c], B0497: [4, 4, 'abuja', 1, 0xa39b8c], B0555: [3, 0, 'abuja', 1, 0xa39b8c] };
+const names = { B0489: 'Mechanical Engineering lecture room and workshop', B0490: 'Engineering workshop (likely spot)', B0544: 'Mechanical Engineering', B0543: 'Civil Engineering, Faculty of Engineering', B0496: 'Abuja building', B0497: 'Abuja building, east wing', B0555: 'Abuja building, large hall' };
+// buildings that no map had. The first come from tracing the picture here, the rest from Google Open Buildings (CC BY 4.0) and
+// OpenStreetMap in Overture Maps, each checked by eye against the picture: outline in metres, category as in campus.json
+const EXTRA = [
+  [[318.8, 254.2, 329.8, 254.2, 329.8, 267.8, 318.8, 267.8], 2], [[342.6, 326.5, 346.2, 326.5, 346.2, 332, 342.6, 332], 3], [[342.6, 313.5, 346, 313.5, 346, 324.5, 342.6, 324.5], 3],
+  [[347.6, 320.6, 352.4, 320.6, 352.4, 324, 347.6, 324], 3], [[352, 315.4, 356.8, 315.4, 356.8, 319.4, 352, 319.4], 3], [[347.4, 307.2, 352.6, 307.2, 352.6, 310.2, 347.4, 310.2], 3],
+  ...[[-425.1,154.3,-409.0,154.4,-409.1,166.8,-403.9,166.8,-404.0,179.1,-407.8,179.1,-407.8,172.4,-411.5,172.4,-411.5,182.2,-425.2,182.1],[1278.8,16.1,1278.6,11.0,1283.7,10.9,1283.9,16.0],[1286.3,15.9,1286.0,11.0,1290.5,10.8,1290.8,15.6],[-813.4,580.8,-832.6,586.6,-835.6,576.1,-816.5,570.4],[813.5,-392.9,807.2,-389.4,802.1,-398.6,808.5,-402.1],[-393.7,732.3,-391.6,743.9,-396.7,744.8,-398.8,733.2],[-762.2,604.7,-762.6,614.8,-768.5,614.6,-768.0,604.4],[-1047.6,258.5,-1053.5,260.8,-1056.6,252.7,-1050.6,250.5],[-903.5,733.3,-900.9,744.0,-904.0,744.8,-904.6,742.5,-906.7,743.0,-908.7,734.6],[534.4,851.4,534.7,857.0,525.3,857.6,525.0,852.0],[824.5,-373.6,819.4,-370.8,815.3,-378.1,820.4,-380.9],[266.1,909.3,267.4,917.5,262.1,918.4,260.7,910.2],[67.7,835.1,67.6,842.5,61.8,842.4,62.0,835.0],[-285.0,-632.2,-285.1,-625.9,-291.5,-626.0,-291.4,-632.3],[-389.1,747.3,-388.0,754.4,-391.8,755.0,-392.9,747.9],[-13.4,898.6,-13.2,903.2,-18.2,903.4,-18.5,898.8],[-75.4,-803.1,-75.5,-797.6,-79.5,-797.7,-79.3,-803.2]].map(p => [p, 3])];
 // level ground under a building and its yard: x0, x1, y0, y1, height, and how far the edge runs out
-const PADS = [[188, 291, 292, 325, 6.9, 14], [501, 552, 229, 322, 10.3, 24], [286, 312, 324, 358, 5.1, 12]];
+const PADS = [[192, 290, 296, 323, 6.4, 12], [198, 289, 253, 276, 8.3, 12], [193, 290, 359, 386, 4, 12], [430, 541, 256, 338, 10.2, 22]];
 
-// open ground in front of the buildings, clear in the photos: trees guessed from the satellite picture are taken away here
-const OPEN = [[184, 292, 274, 299], [194, 262, 226, 262], [279, 298, 322, 360], [519, 553, 245, 297]];
+// open ground in front of the buildings, clear in the picture: trees that the computer guessed too many are taken away here
+const OPEN = [[194, 291, 250, 323], [193, 291, 325, 387], [196, 262, 226, 252], [430, 500, 260, 340], [498, 543, 229, 318], [293, 310, 276, 296], [339, 358, 298, 334], [316, 342, 251, 270], [380, 420, 282, 318], [298, 336, 364, 394]];
+// roads moved to where the picture shows them, or added: [first point to replace, points, width, 0 tar 1 earth 2 foot]
+const ROADS = [[[302, 308], [[304.7, 265.7], [300.8, 278], [298.6, 292], [296, 306], [293, 318], [289.6, 330], [289.4, 341.3], [291, 362], [292.8, 378.7], [293.7, 401.2]], 5, 1],
+  [[256.5, 248], [[164.2, 252.3], [174, 246.5], [200, 245.4], [256.5, 245.2], [270, 247.2], [282.5, 252.3], [295, 259.5], [304.7, 265.7], [310.4, 268.7], [325.6, 280.1], [337, 291], [341, 300]], 6.5, 1],
+  [[411.7, 291.1], [[374, 75.3], [375.2, 102.3], [372.7, 127.6], [370, 189.4], [369.5, 226], [375, 243], [387, 252.5]], 5.5, 0],
+  [null, [[387, 252.5], [394.5, 260.5], [402, 271.5], [409.2, 284], [409.6, 298], [408, 312], [411.5, 326], [419.2, 341.9]], 5.5, 1], [null, [[419.2, 341.9], [423.4, 383.7], [424.4, 526.8]], 5.5, 0],
+  [null, [[325.6, 280.1], [345, 282.3], [366, 282.6], [390, 281.4], [409.2, 284]], 2, 2], [null, [[418, 283.2], [456.6, 254]], 2.4, 2], [null, [[354.6, 281.5], [354.8, 262], [343, 268], [337, 279]], 2, 2], [null, [[378, 282], [378, 262]], 1.4, 2]];
 
 function prepare(D) {
   { const t = []; for (let i = 0; i < D.trees.length; i += 3) { const x = D.trees[i] / 10, y = D.trees[i + 1] / 10; if (!OPEN.some(o => x > o[0] && x < o[1] && y > o[2] && y < o[3])) t.push(D.trees[i], D.trees[i + 1], D.trees[i + 2]); } D.trees = t; }
+  const near = (r, q) => { for (let i = 0; i < r[0].length; i += 2) if (Math.hypot(r[0][i] / 10 - q[0], r[0][i + 1] / 10 - q[1]) < 1.5) return true; };
+  for (const [old, p, w, k] of ROADS) { const f = p.flat().map(v => Math.round(v * 10)), r = old && D.roads.find(r => near(r, old)); if (old && !r) console.error('road not found', old); if (r) { r[0] = f; r[1] = w; r[2] = k; } else D.roads.push([f, w, k, '']); }
+  D.b = D.b.filter(r => r[0] != 'B0553'); // nothing stands there in the picture
   for (const row of D.b) {
-    const s = SHAPE[row[0]]; if (s) { row[6] = s.flat().map(v => Math.round(v * 10)); row[7] = []; row[8] = []; }
+    const s = SHAPE[row[0]], m = MOVE[row[0]]; if (s) { row[6] = s.flat().map(v => Math.round(v * 10)); row[7] = []; const X = s.map(p => p[0]), Y = s.map(p => p[1]), a = Math.min(...X), b = Math.max(...X), c = Math.min(...Y), d = Math.max(...Y), up = d - c > b - a; row[8] = /B0(492|493|494|495|550|552|554)/.test(row[0]) ? [[(a + b) / 2, (c + d) / 2, up ? d - c : b - a, up ? b - a : d - c, up ? PI / 2 : 0]] : []; row[9] = row[0] == 'B0548' ? 1 : 0; }
+    if (m) { row[6] = row[6].map((v, i) => v + m[i % 2] * 10); row[8] = row[8].map(w => [w[0] + m[0], w[1] + m[1], ...w.slice(2)]); }
     if (names[row[0]]) row[1] = names[row[0]];
-    if (row[0] == 'B0544') { const f = row[6]; for (let i = 0; i < f.length; i += 2) if (f[i] == 1982 && f[i + 1] == 2606) { f.splice(i + 2, 0, 2047, 2608); break; } } // the tower takes the first 6.5 m of the front
   }
+  EXTRA.forEach(([p, cat], i) => { let a = 0; for (let j = 0; j < p.length; j += 2) { const k = (j + 2) % p.length; a += (p[j] * p[k + 1] - p[k] * p[j + 1]) / 2; } D.b.push(['B' + (1308 + i), '', cat, 1, 0, i % 3 ? 1 : 0, p.map(v => Math.round(v * 10)), [], [], 0, Math.round(a), '']); });
   for (const [x0, x1, y0, y1, h, run] of PADS) for (let i = 0; i < D.ny; i++) for (let j = 0; j < D.nx; j++) {
     const x = D.gx0 + j * D.gs, y = D.gy0 - i * D.gs, d = Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(y0 - y, 0, y - y1)); if (d >= run) continue;
     const t = d / run, k = i * D.nx + j; D.z[k] = h * 10 + (D.z[k] - h * 10) * t * t * (3 - 2 * t);
@@ -48,37 +75,29 @@ const paint = {
   mech({ wall, win, door, r, lg }) { // white wall, dark green foot, dark wooden windows and doors under the verandah
     wall('#ebe8dd'); r('#2f5d4b', 0, 368, 512, 144); r('rgba(255,255,255,.18)', 0, 368, 512, 3);
     win(44, 112, 206, 206, { n: 3, m: 2, fr: '#5b4230', fw: 8, cur: .3 }); door(318, 84, 126, 428, '#4b3123', 50); r(lg(0, 400, 0, 512, 'rgba(120,60,30,0)', 'rgba(120,60,30,.35)'), 0, 400, 512, 112); },
-  bio({ wall, win }) { wall('#dfcd9d', .6); win(128, 150, 256, 232, { n: 2, m: 2, fr: '#23282b', fw: 9, cur: .12, sill: 0, glass: ['#0f1518', '#1d272c', '#2c3a41'] }); },
-  abuja({ wall, win, r, lg }) { // stained concrete beams, a yellow panel, two four-pane windows in deep concrete boxes
-    wall('#968e80'); r('#c79f4c', 34, 306, 444, 150); r(lg(0, 306, 0, 456, 'rgba(60,40,20,.42)', 'rgba(60,40,20,.05)', 'rgba(60,40,20,.28)'), 34, 306, 444, 150);
-    for (const x of [40, 270]) { r('#b9b1a2', x - 12, 74, 226, 222); r('rgba(20,16,12,.55)', x - 2, 84, 206, 24); win(x, 90, 202, 188, { n: 2, m: 2, fr: '#e6e4dc', fw: 8, cur: .4, sill: 0 }); }
-    for (let i = 0; i < 26; i++) { const x = (i * 97) % 512, h = 40 + (i * 53) % 150; r(lg(0, 456, 0, 456 + h * .37, 'rgba(38,32,26,.5)', 'rgba(38,32,26,0)'), x, 456, 7, h * .37); r(lg(0, 0, 0, h * .5, 'rgba(38,32,26,.45)', 'rgba(38,32,26,0)'), x, 0, 9, h * .5); } },
-  abuja2({ wall, r, lg }) { // the cross block: open rails over yellow panels
-    wall('#968e80'); r('#17191a', 26, 60, 460, 150); for (let y = 66; y < 206; y += 36) { r('rgba(0,0,0,.6)', 26, y + 16, 460, 6); r('#d9d5c8', 26, y, 460, 16); } for (const x of [26, 180, 334, 474]) r('#c9c4b6', x, 60, 12, 150);
-    r('#cba552', 26, 216, 460, 236); r(lg(0, 216, 0, 452, 'rgba(60,40,20,.4)', 'rgba(60,40,20,.02)', 'rgba(60,40,20,.25)'), 26, 216, 460, 236); r('#8a5f3a', 206, 262, 104, 26); } };
+  shop({ wall, win, r, lg }) { // workshop: plain cream wall, a long band of high louvre windows, dusty foot
+    wall('#e2dbc8'); win(30, 92, 452, 150, { n: 4, m: 5, fr: '#76827f', fw: 7, cur: 0, sill: 0 }); r('#8d8676', 0, 420, 512, 92); r('rgba(0,0,0,.16)', 0, 418, 512, 4); r(lg(0, 300, 0, 512, 'rgba(130,62,30,0)', 'rgba(130,62,30,.45)'), 0, 300, 512, 212);
+    for (let i = 0; i < 14; i++) { const x = (i * 131) % 512; r(lg(0, 0, 0, 90 + i * 9, 'rgba(70,60,48,.35)', 'rgba(70,60,48,0)'), x, 0, 8, 90 + i * 9); } },
+  abuja({ wall, win, r, lg }) { // stained concrete beams, a yellow panel, in each bay a wide and a narrow window in deep concrete boxes
+    wall('#968e80'); r('#bf9a50', 30, 300, 452, 156); r(lg(0, 300, 0, 456, 'rgba(60,40,20,.42)', 'rgba(60,40,20,.03)', 'rgba(60,40,20,.28)'), 30, 300, 452, 156);
+    for (const [x, w, n] of [[42, 262, 3], [344, 122, 2]]) { r('#c3bbab', x - 13, 70, w + 26, 226); r('rgba(20,16,12,.55)', x - 2, 80, w + 4, 24); win(x, 86, w, 196, { n, m: 2, fr: '#e9e7df', fw: 8, cur: .4, sill: 0 }); }
+    for (let i = 0; i < 30; i++) { const x = (i * 97) % 512, h = 40 + (i * 53) % 150; r(lg(0, 456, 0, 456 + h * .37, 'rgba(38,32,26,.5)', 'rgba(38,32,26,0)'), x, 456, 7, h * .37); r(lg(0, 0, 0, h * .5, 'rgba(38,32,26,.45)', 'rgba(38,32,26,0)'), x, 0, 9, h * .5); if (i % 3 == 0) r(lg(0, 300, 0, 300 + h, 'rgba(52,38,22,.4)', 'rgba(52,38,22,0)'), 34 + x * .85, 300, 6, Math.min(h, 150)); } },
+  abuja2({ wall, r, lg }) { // the east wing: a narrow band of white louvres high up, then a tall yellow panel with one small vent
+    wall('#968e80'); r('#17191a', 0, 60, 512, 128); for (let y = 64; y < 184; y += 40) { r('rgba(0,0,0,.6)', 0, y + 17, 512, 6); r('#dedacd', 0, y, 512, 17); } for (const x of [0, 164, 332, 500]) r('#cfcabc', x, 60, 12, 128);
+    r('#c4a05a', 0, 194, 512, 262); r('rgba(80,55,25,.35)', 0, 324, 512, 4); r(lg(0, 194, 0, 456, 'rgba(60,40,20,.42)', 'rgba(60,40,20,.02)', 'rgba(60,40,20,.25)'), 0, 194, 512, 262); r('#7d5535', 214, 236, 84, 26); for (let i = 0; i < 18; i++) { const x = (i * 83) % 512, h = 50 + (i * 61) % 170; r(lg(0, 194, 0, 194 + h, 'rgba(48,36,22,.45)', 'rgba(48,36,22,0)'), x, 194, 7, h); r(lg(0, 456, 0, 512, 'rgba(38,32,26,.5)', 'rgba(38,32,26,0)'), x, 456, 9, 56); } } };
 // where the glass is, for reflections and for light at night: [x, y, w, h]
-const glass = { mech: [[44, 112, 206, 206]], bio: [[128, 150, 256, 232]], abuja: [[40, 90, 202, 188], [270, 90, 202, 188]], abuja2: [] };
+const glass = { mech: [[44, 112, 206, 206]], shop: [[30, 92, 452, 150]], abuja: [[42, 86, 262, 196], [344, 86, 122, 196]], abuja2: [] };
 const kinds = Object.keys(paint);
-const face = (id, i, k) => id == 'B0555' && i > 5 ? 'abuja2' : k;
+const face = (id, i, k) => id == 'B0497' && i == 3 ? 'abuja2' : k;
 
 // ---------- parts that stand out from each wall
+const abuja = every => ({ bar, posts, z0, top, PL, FH, lv, zb, L, col }) => {
+  const q = col(0x81796c), e = col(0x9c9485); posts(every, .42, every > 5 ? .62 : .46, .8, top + .35, q); for (let f = 1; f <= lv; f++) bar(.3, z0 + PL + f * FH - .34, .34, .6, e);
+  if (every < 5) for (let f = 0; f < lv; f++) bar(.3, z0 + PL + f * FH + 1.3, .1, .6, e); bar(.2, top - .05, 1.15, .42, q, .4); bar(.24, top + 1.1, .14, .62, e, .6); bar(.1, zb, z0 + PL - zb, .24, q); };
 const dress = {
   mech({ bar, zb, z0, PL, col }) { bar(.08, zb, z0 + PL - zb, .16, col(0x2f5d4b)); },
-  bio({ bar, box, F, at2, an, L, zb, z0, top, PL, FH, front, col }) {
-    const w = col(0xe3d2a4), dk = col(0x3b4145); bar(.1, zb, z0 + PL - zb, .2, col(0xc9b98f)); bar(.2, top, .16, 1.3, dk, 1.2); if (!front) return;
-    const n = 9, b = L / n, put = (s, o, z, h, l, d, q) => { const p = at2(s, o); box(F, p[0], p[1], z, z + h, l, d, an, q); };
-    for (const s of [0, 9]) put(s * b + (s ? -.35 : .35), .16, zb, top - zb, .7, .34, w);
-    for (const s of [1, 2, 7, 8]) put(s * b, .13, zb, top - zb, .42, .28, w);
-    for (const s of [3.5, 5.5]) put(s * b, .16, zb, top - zb, b, .34, w); // plain walls on both sides of the door bay, so that the bay looks sunk
-    put(4.5 * b, .16, top - .75, .75, b, .34, w); put(4.5 * b, .06, zb, z0 + PL + FH - zb, b, .1, w);
-    put(4.5 * b, .12, z0 + .1, 2.75, 1.9, .12, dk); put(4.5 * b, .19, z0 + .15, 2.6, 1.7, .04, col(0x11181b)); for (const s of [-.85, 0, .85]) put(4.5 * b + s, .22, z0 + .15, 2.6, .07, .06, col(0x59636a));
-    for (const s of [-1.35, 1.35]) { put(4.5 * b + s, .13, z0 + 1.2, 1.1, .5, .06, col(0x1b2428)); }
-    put(4.5 * b, 1.1, zb, z0 + .1 - zb, 3.4, 2, col(0xb9b1a0));
-    for (const s of [0, 1, 2, 6, 7, 8]) for (const e of [-.55, .45]) { const q = (s + .5) * b + e; put(q, .55, z0 + .28, .62, .86, .34, col(0xc4c8c7)); put(q - .1, .735, z0 + .33, .52, .52, .03, col(0x3a3f42)); } },
-  abuja({ bar, posts, z0, top, PL, FH, lv, zb, L, col }) {
-    const q = col(0x81796c), e = col(0x9c9485); posts(L > 30 ? 3.62 : 4.6, .3, .42, .62, top + .2, q); for (let f = 1; f <= lv; f++) { bar(.32, z0 + PL + f * FH - .3, .3, .66, e); }
-    for (let f = 0; f < lv; f++) bar(.34, z0 + PL + f * FH + 1.36, .1, .7, e); bar(.2, top - .05, 1.15, .42, q, .4); bar(.24, top + 1.1, .14, .62, e, .6); bar(.1, zb, z0 + PL - zb, .24, q); } };
-dress.abuja2 = dress.abuja;
+  shop({ bar, posts, zb, z0, top, PL, col }) { posts(7.2, .14, .42, .28, top - .1, col(0xd6cdb8)); bar(.08, zb, z0 + PL - zb, .16, col(0x8d8676)); },
+  abuja: abuja(3.62), abuja2: abuja(11.4) };
 
 // ---------- roofs and whole parts of one building. kit: tools from main.js
 const gable = (k, x0, x1, y0, y1, along, ze, h, rc, wall) => { // ridge along x or y, iron sheets, with closed ends
@@ -86,62 +105,97 @@ const gable = (k, x0, x1, y0, y1, along, ze, h, rc, wall) => { // ridge along x 
   const [u0, u1, v0, v1] = A, m = (v0 + v1) / 2, l = u1 - u0 + 2 * o, s = Math.hypot(m - v0 + o, h) / 2, dz = h * o / (m - v0);
   for (const e of [v0 - o, v1 + o]) { quad(R, P(u0 - o, e, ze - dz), P(u1 + o, e, ze - dz), P(u1 + o, m, ze + h), P(u0 - o, m, ze + h), rc, [[0, 0], [l, 0], [l, s], [0, s]]); quad(F, P(u0 - o, e, ze - dz - .2), P(u1 + o, e, ze - dz - .2), P(u1 + o, e, ze - dz), P(u0 - o, e, ze - dz), col(0x6d4a36)); }
   for (const u of [u0, u1]) tri(F, P(u, v0, ze), P(u, v1, ze), P(u, m, ze + h), [0, 0], [0, 0], [0, 0], wall); };
+// a flat or leaning iron roof on thin posts: verandahs, covered walks. z at the two long edges
+const shelter = (k, x0, x1, y0, y1, za, zb, rc, step = 3.6, sides = 3) => { // za: height along y0, zb: along y1
+  const { quad, box, buf, col, hz, seg } = k, R = buf('roof', x0, y0), F = buf('flat', x0, y0), X = x1 - x0 > y1 - y0, l = x1 - x0, w = y1 - y0, st = col(0x4c5a55), e = col(0x34493f);
+  quad(R, [x0, y0, za], [x1, y0, za], [x1, y1, zb], [x0, y1, zb], rc, X ? [[0, 0], [l, 0], [l, w / 2], [0, w / 2]] : [[0, 0], [0, l / 2], [w, l / 2], [w, 0]]);
+  for (const [a, b, z, d] of [[[x0, y0], [x1, y0], za, za], [[x1, y0], [x1, y1], za, zb], [[x1, y1], [x0, y1], zb, zb], [[x0, y1], [x0, y0], zb, za]]) quad(F, [...a, z - .16], [...b, d - .16], [...b, d + .02], [...a, z + .02], e);
+  const [L, n] = X ? [l, Math.max(1, Math.round(l / step))] : [w, Math.max(1, Math.round(w / step))];
+  for (let i = 0; i <= n; i++) for (const s of [0, 1]) if (sides & (1 << s)) { const t = .15 + (L - .3) * i / n, x = X ? x0 + t : s ? x1 - .14 : x0 + .14, y = X ? s ? y1 - .14 : y0 + .14 : y0 + t, h = X ? s ? zb : za : za + (zb - za) * t / L; box(F, x, y, hz(x, y) - .3, h, .1, .1, 0, st); seg([x, y], [x + .01, y]); } };
+const CREAM = 0xcdb592, RUST = 0xa98463, GREY = 0x97978d;
+const shed = (k, x0, x1, y0, y1, h, lights) => { // one wide weathered roof, with clear sheets in the south slope that let light in
+  const { col, top, buf, quad, box, F, z0 } = k, m = (y0 + y1) / 2, s = h / (m - y0), R = buf('flat', (x0 + x1) / 2, m), c = col(0xddd8c0); k.cap(F, [k.r], top - .1, col(0x8a8172)); gable(k, x0, x1, y0, y1, 'x', top, h, col(GREY), col(0xd9d2bf));
+  for (const x of lights) { const a = m - 5.6, b = m - 2.4, Z = y => top + (y - y0) * s + .05; quad(R, [x - .45, a, Z(a)], [x + .45, a, Z(a)], [x + .45, b, Z(b)], [x - .45, b, Z(b)], c); }
+  for (let x = x0 + 6; x < x1; x += 11.4) box(F, x, m, top + h - .05, top + h + .35, 1, .7, 0, col(0x7d7d74)); };
+const door = (k, x, y, w, h, a, c = 0x5b6a66) => { const { F, box, col, z0 } = k; box(F, x, y, z0 - .3, z0 + h, w, .16, a, col(c)); for (let i = -2; i <= 2; i++) { const u = i * w / 5; box(F, x + Math.cos(a) * u, y + Math.sin(a) * u, z0, z0 + h - .1, .05, .22, a, col(0x47534f)); } };
 const own = {
-  B0489(k) {
-    const { z0, top, zb, F, box, quad, buf, col, cap, r, seg, hz } = k, rust = col(0x8c6a50), rust2 = col(0x7b5a45), wh = col(0xe9e6da), gn = col(0x2f5d4b), st = col(0x4c5a55);
-    cap(F, [r], top - .1, col(0x8a8172)); gable(k, 192, 273, 299.8, 321.6, 'x', top, 3.1, rust, wh);
+  B0489(k) { const { col, top } = k; shed(k, 194.3, 287, 297.8, 320.7, 3.1, [205.6, 219.7, 228, 242.7, 247.2, 250.9, 256.1, 259.8, 266.5, 271, 279, 282.8]);
+    shelter(k, 272.4, 287.3, 292.9, 297.8, top - 1, top - .35, col(0x6f6a5e)); shelter(k, 245.8, 255, 291.9, 297.8, top - 1.1, top - .35, col(0x8b8d80)); shelter(k, 202.6, 208.4, 320.7, 326.8, top - .35, top - 1, col(0x8b8d80)); for (const x of [214, 262]) door(k, x, 320.8, 4, 3, 0); door(k, 230, 297.7, 4, 3, 0); door(k, 287.1, 309, 4.4, 3.2, PI / 2); },
+  B0490(k) { const { col, top } = k; shed(k, 195, 288, 360.5, 384.5, 3.2, []); shelter(k, 211.6, 225, 350.8, 360.5, top - .9, top - .35, col(0x9da394)); for (const x of [218, 250]) door(k, x, 360.4, 4, 3, 0); for (const x of [212, 266]) door(k, x, 384.6, 4, 3, 0); door(k, 288.1, 372, 4.4, 3.2, PI / 2); },
+  B0491(k) { const { col, top, cap, F, r } = k, c = col(0xaaa68e), w = col(0xe9e6da); cap(F, [r], top - .1, col(0x8a8172)); gable(k, 238.9, 249.6, 327.9, 355.2, 'y', top, 1.7, c, w); gable(k, 263.8, 275.1, 327.9, 355.2, 'y', top, 1.8, c, w); gable(k, 246, 267, 334.6, 343, 'x', top - .02, 1.35, c, w);
+    shelter(k, 254.6, 258.6, 343, 351.7, top - .5, top - .7, col(0xb9b39c)); shelter(k, 254.6, 258.6, 321.9, 334.6, top - .7, top - .5, col(0xb9b39c)); },
+  B0544(k) {
+    const { z0, top, zb, F, box, quad, buf, col, cap, r } = k, rust = col(RUST), cream = col(CREAM), wh = col(0xe9e6da);
+    cap(F, [r], top - .1, col(0x8a8172)); gable(k, 200.7, 246.4, 262.6, 273.3, 'x', top, 1.9, rust, wh); // the long wing
     // the hall is taller, with a green lattice in the gable
-    const t = top + 1; for (const [a, c] of [[[272.6, 295.2], [287.5, 295.2]], [[287.5, 295.2], [287.5, 321.6]], [[287.5, 321.6], [272.6, 321.6]], [[272.6, 321.6], [272.6, 295.2]]]) quad(F, [...a, top - .05], [...c, top - .05], [...c, t], [...a, t], wh);
-    gable(k, 272.6, 287.5, 295.2, 321.6, 'y', t, 2.5, rust, wh);
-    { const L = buf('lattice', 280, 295), m = 280.05, q = [[-5.4, -.35], [5.4, -.35], [5.4, .5], [2.1, 1.55], [-2.1, 1.55], [-5.4, .5]].map(([u, v]) => [m + u, 295.13, t + v, u * .55, v * .55]), g = col(0x4f8a72); for (let i = 1; i < 5; i++) k.tri(L, ...[q[0], q[i], q[i + 1]].map(p => p.slice(0, 3)), ...[q[0], q[i], q[i + 1]].map(p => p.slice(3)), g);
-      for (let i = 0; i < 6; i++) { const a = q[i], c = q[(i + 1) % 6]; for (const y of [295.1]) quad(F, [a[0], y - .03, a[2] - .09], [c[0], y - .03, c[2] - .09], [c[0], y - .03, c[2] + .09], [a[0], y - .03, a[2] + .09], col(0xf4f2ea)); } }
-    // verandah: a second, lower roof on thin iron posts
-    const R = buf('roof', 232, 298), lean = (x0, x1, yw, ye) => { const h1 = top - .3, h2 = top - .98, l = x1 - x0; quad(R, [x0, ye, h2], [x1, ye, h2], [x1, yw, h1], [x0, yw, h1], rust2, [[0, 0], [l, 0], [l, .8], [0, .8]]); quad(F, [x0, ye, h2 - .2], [x1, ye, h2 - .2], [x1, ye, h2 + .02], [x0, ye, h2 + .02], col(0x34493f));
-      box(F, (x0 + x1) / 2, (yw + ye) / 2, zb, z0 + .07, l, Math.abs(yw - ye), 0, col(0xb3a894)); const n = Math.round(l / 3.6); for (let i = 0; i <= n; i++) { const x = x0 + .15 + (l - .3) * i / n; box(F, x, ye + .14, z0, h2, .1, .1, 0, st); seg([x, ye + .14], [x + .01, ye + .14]); } };
-    lean(191.6, 272.6, 299.8, 296.9); lean(272.4, 287.9, 295.2, 292.4); },
-  B0555(k) {
-    const { top, z0, F, cap, r, box, col, ringSeg } = k, q = col(0x81796c), e = col(0x9c9485); cap(F, [r], top, col(0x8f8879));
-    for (const [x, y, l, w, h] of [[511, 306, 9, 6, 2.6], [512, 262, 5, 5, 2.2], [533, 307, 7, 5, 2.4]]) { box(F, x, y, top, top + h, l, w, 0, e); box(F, x, y, top + h, top + h + .2, l + .8, w + .8, 0, q); }
-    // entrance porch on the court side
-    box(F, 522.4, 271, z0 + 3.1, z0 + 3.45, 3.8, 9, 0, e); for (const y of [267, 275]) ringSeg(box(F, 523.9, y, z0 - .5, z0 + 3.1, .4, .4, 0, q)); box(F, 520.62, 271, z0, z0 + 2.7, .16, 5, 0, col(0x20272a)); for (const y of [268.6, 271, 273.4]) box(F, 520.72, y, z0, z0 + 2.7, .1, .12, 0, col(0xd8d5cb)); },
-  B0492(k) { const { top, F, cap, r, col } = k; cap(F, [r], top + .17, col(0x8b9092)); } };
+    const t = top + 1.05, H = [245.9, 256.1, 260.9, 276.6], c4 = [[H[0], H[2]], [H[1], H[2]], [H[1], H[3]], [H[0], H[3]]]; c4.forEach((a, i) => { const c = c4[(i + 1) % 4]; quad(F, [...a, top - .05], [...c, top - .05], [...c, t], [...a, t], wh); });
+    gable(k, ...H, 'y', t, 1.95, cream, wh);
+    { const L = buf('lattice', 251, 261), m = 251, y = H[2] - .07, q = [[-3.7, -.35], [3.7, -.35], [3.7, .42], [1.5, 1.24], [-1.5, 1.24], [-3.7, .42]].map(([u, v]) => [m + u, y, t + v, u * .55, v * .55]), g = col(0x4f8a72); for (let i = 1; i < 5; i++) k.tri(L, ...[q[0], q[i], q[i + 1]].map(p => p.slice(0, 3)), ...[q[0], q[i], q[i + 1]].map(p => p.slice(3)), g);
+      for (let i = 0; i < 6; i++) { const a = q[i], c = q[(i + 1) % 6]; quad(F, [a[0], y - .06, a[2] - .09], [c[0], y - .06, c[2] - .09], [c[0], y - .06, c[2] + .09], [a[0], y - .06, a[2] + .09], col(0xf4f2ea)); } }
+    // the wings on the east side
+    gable(k, 254, 283.5, 264.6, 277.9, 'x', top, 2.2, cream, wh); gable(k, 256.1, 264.9, 255, 268, 'y', top - .02, 1.6, cream, wh); gable(k, 256.1, 265.9, 276, 291.5, 'y', top - .02, 1.75, cream, wh); gable(k, 281.9, 286.4, 259.9, 280.9, 'y', top - .02, .85, cream, wh);
+    // verandah: a second, lower roof on thin iron posts, with a raised floor, and a white porch before the hall
+    shelter(k, 200.1, 243.2, 259.7, 262.6, top - .98, top - .3, col(0x9a7458), 3.6, 1); box(F, 221.7, 261.2, zb, z0 + .07, 43.4, 2.8, 0, col(0xb3a894));
+    shelter(k, 243.3, 254.6, 256.7, 260.9, top - .85, top - .35, col(0xdcdad0), 3.6, 1); box(F, 249, 259, zb, z0 + .07, 11.2, 3.8, 0, col(0xb3a894)); },
+  B0551(k) { const { r, buf, tri, cap, F, col, top } = k, R = buf('roof', 320, 230), c = [320.4, 229.8], q = r.map(p => [c[0] + (p[0] - c[0]) * 1.04, c[1] + (p[1] - c[1]) * 1.04, top]); cap(F, [r], top - .1, col(0xbfb8a6)); q.forEach((p, i) => { const n = q[(i + 1) % q.length], l = Math.hypot(n[0] - p[0], n[1] - p[1]); tri(R, p, n, [...c, top + 1.7], [0, 0], [l, 0], [l / 2, 8], col(0xd6cfb6)); k.quad(F, [p[0], p[1], top - .45], [n[0], n[1], top - .45], n, p, col(0xd9d2c0)); }); },
+  B0496(k) { // flat roof with a sunk gap in the middle and two tank rooms
+    const { top, F, cap, r, box, col, quad } = k, e = col(0x9c9485), q = col(0x81796c); cap(F, [r], top, col(0xb0a68f)); box(F, 460.2, 323.4, top - .02, top + .05, 3.1, 12.4, 0, col(0x3b3a35));
+    for (const [x, y, l, w, h] of [[438, 329, 5.4, 6.4, 2.6], [485.6, 322.6, 5, 7.6, 2.8]]) { box(F, x, y, top, top + h, l, w, 0, e); box(F, x, y, top + h, top + h + .2, l + .7, w + .7, 0, q); } },
+  B0497(k) { const { top, F, cap, r, box, col } = k, e = col(0x9c9485), q = col(0x81796c); cap(F, [r], top, col(0xc9bda2)); box(F, 481.4, 281, top, top + 2.7, 5, 6.4, 0, e); box(F, 481.4, 281, top + 2.7, top + 2.9, 5.7, 7.1, 0, q); for (const y of [288, 299]) box(F, 484.4, y, top, top + 1.1, 1.6, 1.6, 0, col(0x24262a)); },
+  B0555(k) { // two long shallow roofs with a slot of shade between them, and a lower porch at each end
+    const { top, F, cap, r, buf, quad, box, col } = k; cap(F, [r], top - .1, col(0x55534b)); const lean = (x0, x1, za, zb, c) => { const R = buf('roof', x0, 270), a = 234.4, b = 312.1, l = b - a, w = (x1 - x0) / 2; quad(R, [x0, a, za], [x1, a, zb], [x1, b, zb], [x0, b, za], c, [[0, 0], [0, w], [l, w], [l, 0]]); for (const y of [a, b]) quad(F, [x0, y, top - .1], [x1, y, top - .1], [x1, y, zb], [x0, y, za], col(0x9c9485)); for (const [x, z] of [[x0, za], [x1, zb]]) quad(F, [x, a, top - .1], [x, b, top - .1], [x, b, z], [x, a, z], col(0x9c9485)); };
+    lean(500.6, 517.2, top + 1.2, top + 2.6, col(0xa3a294)); lean(519.8, 539.5, top + 2.4, top + 1.2, col(0xcdbd9d)); cap(F, [[[508.5, 311.5], [527, 311.5], [527, 316], [508.5, 316]]], top + 1.25, col(0xd8ccb2)); cap(F, [[[513.2, 230.7], [527, 230.7], [527, 235], [513.2, 235]]], top + 1.25, col(0xd8ccb2)); for (const [x, y] of [[507, 296], [521.8, 306], [507, 254], [521.4, 249]]) box(F, x, y, top + 1.6, top + 3.1, 1.8, 2.4, 0, col(0x77746a)); } };
 const extra = {
-  // the tall plain tower at the end of the block, with narrow windows beside the balconies
-  B0544(k) { const { F, box, quad, col, z0, zb, top, PL, FH } = k, or = col(0xdb9b52), c = [201.3, 267], l = 6.9, w = 13.2, x0 = c[0] - l / 2, x1 = c[0] + l / 2, y0 = c[1] - w / 2, y1 = c[1] + w / 2, lo = top + 1.3, hi = top + 3.3, dk = col(0x1c2427), wh = col(0xe9dfc8);
-    const P = [[x0, y0, lo], [x1, y0, hi], [x1, y1, hi], [x0, y1, lo]]; for (let i = 0; i < 4; i++) { const a = P[i], b = P[(i + 1) % 4]; quad(F, [a[0], a[1], zb], [b[0], b[1], zb], [b[0], b[1], b[2]], [a[0], a[1], a[2]], or); } quad(F, ...P, col(0x9b8f7c));
-    for (let i = 0; i < 4; i++) { const a = P[i], b = P[(i + 1) % 4]; quad(F, [a[0], a[1], a[2] - .16], [b[0], b[1], b[2] - .16], [b[0], b[1], b[2] + .1], [a[0], a[1], a[2] + .1], col(0x6f675b)); }
-    for (let f = 0; f < 4; f++) { const z = z0 + PL + f * FH + .9; box(F, x1 - .9, y0 - .01, z - .08, z + 1.78, .86, .1, 0, wh); box(F, x1 - .9, y0 - .05, z, z + 1.7, .7, .08, 0, dk); for (const y of [y0 + 2.2, y1 - 2.2]) { box(F, x0 - .01, y, z + .5, z + 1.6, .1, 1.1, 0, wh); box(F, x0 - .05, y, z + .58, z + 1.52, .08, .94, 0, dk); } } } };
+  // the tall plain tower on the south-east corner, with a slanting top and narrow windows, and the way under the south side
+  B0543(k) { const { F, box, quad, col, buf, z0, zb, top, PL, FH } = k, or = col(0xdb9b52), x0 = 242, x1 = 252.4, y0 = 208.2, y1 = 218.6, lo = top + 1.5, hi = top + 3.7, dk = col(0x1c2427), wh = col(0xe9dfc8);
+    const P = [[x0, y0, lo], [x1, y0, lo], [x1, y1, hi], [x0, y1, hi]]; for (let i = 0; i < 4; i++) { const a = P[i], b = P[(i + 1) % 4]; quad(F, [a[0], a[1], zb], [b[0], b[1], zb], [b[0], b[1], b[2]], [a[0], a[1], a[2]], or); quad(F, [a[0], a[1], a[2] - .16], [b[0], b[1], b[2] - .16], [b[0], b[1], b[2] + .1], [a[0], a[1], a[2] + .1], col(0x6f675b)); } quad(F, ...P, col(0x9ba0a4));
+    for (let f = 0; f < 4; f++) { const z = z0 + PL + f * FH + .9; box(F, x1 - .85, y1 + .02, z - .08, z + 1.78, .86, .1, 0, wh); box(F, x1 - .85, y1 + .05, z, z + 1.7, .7, .08, 0, dk); box(F, x1 + .02, y0 + 1.6, z + .5, z + 1.6, .1, 1.1, 0, wh); box(F, x1 + .05, y0 + 1.6, z + .58, z + 1.52, .08, .94, 0, dk); if (f && f < 4) box(F, x1 + .3, y0 + 1.6, z - .35, z + .25, .5, .9, 0, col(0xc4c8c7)); }
+    // the sheets meet round the north-east corner
+    const c = [250.4, 223.9], oc = col(0xd9a562), R = buf('roof', ...c); for (let f = 1; f < 3; f++) { const h = z0 + PL + f * FH, a = [...c, h + 1.12], b = [c[0] + 1.95, c[1], h + .15], d = [c[0] + 1.95, c[1] + 1.95, h + .15], e = [c[0], c[1] + 1.95, h + .15]; k.tri(R, a, b, d, [0, 1], [0, 0], [3, 0], oc); k.tri(R, a, d, e, [0, 1], [0, 0], [3, 0], oc); box(F, c[0] + 1, c[1] + 1, h - .12, h - .02, 1.9, 1.9, 0, col(0xefe6cb)); } box(F, c[0] + .38, c[1] + .38, top - .35, top + 1.35, .82, .82, 0, col(0xe4dabd));
+    shelter(k, 200, 241.8, 204, 208.6, z0 + 2.9, z0 + 3.2, col(0xcfc09f), 3.6, 1); box(F, 201, 216, top - .1, top + 2.3, 2, 6.6, 0, col(0xe4dabd)); for (const [x, w] of [[228.2, .3]]) box(F, x, 216, top, top + .9, w, 15, 0, col(0xefe6cb)); } };
 
-// ---------- yards: hedges, signs, tanks, masts
-function yards({ buf, box, quad, cap, col, hz, hedge, sign, patchDone, seg, ringSeg, plane, by }) {
+// ---------- yards: hedges, walls, signs, tanks, masts
+function yards({ buf, box, quad, cap, col, hz, hedge, sign, seg, ringSeg, plane, by }) {
   const cyl = (F, x, y, r, a, b, k, n = 12) => { const q = Array.from({ length: n }, (_, i) => [x + Math.cos(i * 2 * PI / n) * r, y + Math.sin(i * 2 * PI / n) * r]); q.forEach((p, i) => { const d = q[(i + 1) % n]; quad(F, [...p, a], [...d, a], [...d, b], [...p, b], k); }); cap(F, [q], b, k); return q; };
-  { // Mechanical Engineering: clipped hedge, red and white radio mast and a satellite dish, all in the photo
-    const F = buf('flat', 230, 294), z = 6.9, red = col(0xb5342a), wh = col(0xf2f1ec);
-    hedge([188, 293.3], [212, 293.3], 1.25, 1.2, 0xb4bda6); hedge([216.5, 293.3], [246, 293.3], 1.25, 1.2, 0xb4bda6); hedge([267.5, 290.6], [277.5, 290.6], 1.1, 1.1); hedge([282.5, 290.6], [288, 290.6], 1.1, 1.1);
-    for (let i = 0; i < 9; i++) for (const [u, v] of [[-.22, -.13], [.22, -.13], [0, .25]]) box(F, 224 + u, 295.1 + v, z + i * 1.9, z + i * 1.9 + 1.9, .06, .06, 0, i % 2 ? wh : red); for (let i = 0; i < 30; i++) box(F, 224, 295.05 + (i % 2 ? .1 : -.1), z + i * .57, z + i * .57 + .05, .44, .05, 0, i / 3.34 % 2 < 1 ? red : wh); seg([223.8, 295], [224.2, 295.2]);
-    cyl(F, 231, 295, .07, z, z + 1.5, col(0x8b9092)); const n = 16, c = [231, 294.8, z + 1.9]; for (let j = 0; j < 2; j++) for (let i = 0; i < n; i++) { const f = (i, j) => { const a = i * 2 * PI / n, r = [0, .62, 1.05][j], d = [0, .12, .34][j], u = Math.cos(a) * r, w = Math.sin(a) * r; return [c[0] + u, c[1] - d * .8 - w * .5, c[2] + w * .86 + d * .3]; }; quad(F, f(i, j), f(i + 1, j), f(i + 1, j + 1), f(i, j + 1), wh); }
-    plane(sign('DEPARTMENT  OF  MECHANICAL  ENGINEERING', 9.6, .62, '#f1efe6', '#26352e'), 9.6, .62, 214.2, 296.72, z + 3.12, 0);
-    plane(sign('MECHANICAL  ENGINEERING', 6.2, .6, '#e9e6da', '#24503f'), 6.2, .6, 280.05, 292.22, z + 3.1, 0); }
-  { // Biomedical Engineering: red paving, round bushes behind a black and white kerb, name over the door
-    const x = 292.9; for (const [a, b] of [[324.5, 338.8], [343.6, 358]]) { hedge([x, a], [x, b], .8, 1.1); const F = buf('kerb', x, a); for (let y = a, i = 0; y < b - .4; y += 1, i++) box(F, x - 1, y + .5, hz(x, y) - .2, hz(x, y) + .24, .22, 1, 0, col(i % 2 ? 0x26262a : 0xe6e3d8)); }
-    const o = by('B0492'), z = 5.1; plane(sign('Biomedical Engineering', 3.3, .5, '#dfcd9d', '#1d1d1b'), 3.3, .5, 296.72, 341.2, z + 3.55, -PI / 2); }
-  { // Faculty of Engineering: fuel tank and generator in a wire yard beside the tower, mast on the roof
-    const x = 204, y = 253.5, z = hz(x, y), F = buf('flat', x, y), g = col(0x9fb0b8), o = by('B0544'), T = o.top; for (let i = 0; i < 12; i++) { const f = i => [Math.cos(i * PI / 6) * .95, Math.sin(i * PI / 6) * .95], a = f(i), b = f(i + 1); quad(F, [x - 1.9, y + a[0], z + 1.5 + a[1]], [x + 1.9, y + a[0], z + 1.5 + a[1]], [x + 1.9, y + b[0], z + 1.5 + b[1]], [x - 1.9, y + b[0], z + 1.5 + b[1]], g); for (const e of [-1.9, 1.9]) k3(F, quad, [x + e, y, z + 1.5], [x + e, y + a[0], z + 1.5 + a[1]], [x + e, y + b[0], z + 1.5 + b[1]], g); }
-    for (const e of [-1.2, 1.2]) box(F, x + e, y, z - .3, z + .7, .3, 1.5, 0, col(0x8d8778)); box(F, x + 5.2, y, z - .3, z + 1.9, 4.2, 1.7, 0, col(0xd9d8d0)); box(F, x + 6.4, y - .87, z + .3, z + 1.5, 1.2, .04, 0, col(0x4a4f52)); ringSeg([[x - 2.2, y - 1.2], [x + 7.5, y - 1.2], [x + 7.5, y + 1.2], [x - 2.2, y + 1.2]]);
-    for (let u = -4; u <= 9.1; u += 2.18) for (const v of [-3, 3]) box(F, x + u, y + v, z - .5, z + 1.9, .09, .09, 0, col(0xb9bdbb)); const M = buf('flat', 224, 267); for (let i = 0; i < 7; i++) for (const e of [-.18, .18]) box(M, 224 + e, 267, T + i * 1.7, T + i * 1.7 + 1.7, .06, .06, 0, col(i % 2 ? 0xf2f1ec : 0xb5342a)); for (let i = 0; i < 20; i++) box(M, 224, 267, T + i * .58, T + i * .58 + .05, .4, .05, 0, col(0x9a9c9a));
-    hedge([196, 249.4], [218, 249.4], .95, 1.2, 0xffe9a0); hedge([224, 249.4], [240, 249.4], .95, 1.2, 0xffe9a0); }
-  { // Abuja building: concrete seats along the path by the lawn
-    const e = col(0xa39b8c); for (const y of [251, 256, 261, 281, 286, 291]) { const x = 527, z = hz(x, y), F = buf('flat', x, y); box(F, x, y, z - .2, z + .42, .5, 2, 0, col(0x81796c)); box(F, x, y, z + .42, z + .52, .7, 2.3, 0, e); } hedge([548, 247], [548, 264], .8, 1); hedge([548, 278], [548, 295], .8, 1); }
+  // block wall with pillars and a cap, following the slope. gaps: where the gates are, in metres from the start
+  const wall = (a, b, h = 2, k = 0xb9b0a0, gaps = []) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.round(L / 3.6), an = Math.atan2(b[1] - a[1], b[0] - a[0]), at = t => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; let run = null; const end = p => { if (run) seg(run, p); run = null; };
+    for (let i = 0; i <= n; i++) { const p = at(i / n), F = buf('flat', ...p); if (i < n && !gaps.some(g => (i + .5) / n * L > g[0] && (i + .5) / n * L < g[1])) { const m = at((i + .5) / n), z = hz(...m); run = run || p; box(F, ...m, z - .8, z + h, L / n, .18, an, col(k)); box(F, ...m, z + h, z + h + .1, L / n, .3, an, col(0x8f887a)); } else end(p); box(F, ...p, hz(...p) - .8, hz(...p) + h + .25, .34, .34, an, col(0xa39b8c)); } end(b); };
+  { // Mechanical Engineering: clipped hedges round the red yard, red and white radio mast and a satellite dish, all in the photo
+    const F = buf('flat', 230, 260), z = hz(224, 258), red = col(0xb5342a), wh = col(0xf2f1ec);
+    for (const [a, b] of [[199.6, 207.6], [212, 227.6], [231, 243], [248.4, 252.6]]) hedge([a, 251.1], [b, 251.1], 1.25, 1.2, 0xb4bda6); hedge([199.6, 251.8], [199.6, 258.6], 1.1, 1); hedge([228.4, 251.8], [228.4, 257.4], 1.1, 1); hedge([266.4, 252.8], [274, 253.8], 1, 1.1); hedge([274, 253.8], [283.4, 258.4], 1, 1.1);
+    for (let i = 0; i < 9; i++) for (const [u, v] of [[-.22, -.13], [.22, -.13], [0, .25]]) box(F, 224 + u, 258.4 + v, z + i * 1.9 - .3, z + i * 1.9 + 1.9, .06, .06, 0, i % 2 ? wh : red); for (let i = 0; i < 30; i++) box(F, 224, 258.35 + (i % 2 ? .1 : -.1), z + i * .57, z + i * .57 + .05, .44, .05, 0, i / 3.34 % 2 < 1 ? red : wh); seg([223.8, 258.3], [224.2, 258.5]);
+    cyl(F, 232, 257.6, .07, z - .3, z + 1.5, col(0x8b9092)); const n = 16, c = [232, 257.4, z + 1.9]; for (let j = 0; j < 2; j++) for (let i = 0; i < n; i++) { const f = (i, j) => { const a = i * 2 * PI / n, r = [0, .62, 1.05][j], d = [0, .12, .34][j], u = Math.cos(a) * r, w = Math.sin(a) * r; return [c[0] + u, c[1] - d * .8 - w * .5, c[2] + w * .86 + d * .3]; }; quad(F, f(i, j), f(i + 1, j), f(i + 1, j + 1), f(i, j + 1), wh); }
+    const T = by('B0544').top; plane(sign('MECHANICAL  ENGINEERING  DEPT', 5.6, .62, '#f1efe6', '#26352e'), 5.6, .62, 214.5, 259.58, T - 1.05, 0); }
+  { // Civil Engineering, Faculty of Engineering: fuel tank and generator in a wire yard below the tower, mast on the roof
+    const x = 257.6, y = 222.4, z = hz(x, y), F = buf('flat', x, y), g = col(0x9fb0b8), T = by('B0543').top; for (let i = 0; i < 12; i++) { const f = i => [Math.cos(i * PI / 6) * .95, Math.sin(i * PI / 6) * .95], a = f(i), b = f(i + 1); quad(F, [x - 1.9, y + a[0], z + 1.5 + a[1]], [x + 1.9, y + a[0], z + 1.5 + a[1]], [x + 1.9, y + b[0], z + 1.5 + b[1]], [x - 1.9, y + b[0], z + 1.5 + b[1]], g); for (const e of [-1.9, 1.9]) k3(F, quad, [x + e, y, z + 1.5], [x + e, y + a[0], z + 1.5 + a[1]], [x + e, y + b[0], z + 1.5 + b[1]], g); }
+    for (const e of [-1.2, 1.2]) box(F, x + e, y, z - .3, z + .7, .3, 1.5, 0, col(0x8d8778)); box(F, x, y - 4.2, z - .3, z + 1.9, 4.2, 1.7, 0, col(0xd9d8d0)); box(F, x + 1.2, y - 3.33, z + .3, z + 1.5, 1.2, .04, 0, col(0x4a4f52)); ringSeg([[x - 2.6, y - 5.6], [x + 2.8, y - 5.6], [x + 2.8, y + 1.6], [x - 2.6, y + 1.6]]);
+    for (let v = -5.6; v <= 1.7; v += 1.8) for (const u of [-2.6, 2.8]) box(F, x + u, y + v, z - .5, z + 1.9, .09, .09, 0, col(0xb9bdbb)); for (const h of [.4, 1.1, 1.85]) { for (const u of [-2.6, 2.8]) box(F, x + u, y - 2, z + h, z + h + .03, .03, 7.2, 0, col(0xb9bdbb)); for (const v of [-5.6, 1.6]) box(F, x + .1, y + v, z + h, z + h + .03, 5.4, .03, 0, col(0xb9bdbb)); }
+    const M = buf('flat', 222, 214); for (let i = 0; i < 7; i++) for (const e of [-.18, .18]) box(M, 222 + e, 214, T + i * 1.7, T + i * 1.7 + 1.7, .06, .06, 0, col(i % 2 ? 0xf2f1ec : 0xb5342a)); for (let i = 0; i < 20; i++) box(M, 222, 214, T + i * .58, T + i * .58 + .05, .4, .05, 0, col(0x9a9c9a));
+    hedge([204, 230.6], [224, 230.6], .95, 1.2, 0xffe9a0); hedge([229, 230.6], [246, 230.6], .95, 1.2, 0xffe9a0); }
+  { // Abuja building: low concrete seats between the paved strip and the lawn, blocks along the walk, low wire fence by the earth road
+    const e = col(0xa39b8c), q = col(0x81796c); for (let x = 437; x < 474; x += 4.6) { const z = hz(x, 307.9), F = buf('flat', x, 308); box(F, x, 307.9, z - .3, z + .42, 2.4, .5, 0, q); box(F, x, 307.9, z + .42, z + .54, 2.7, .7, 0, e); seg([x - 1.3, 307.9], [x + 1.3, 307.9], null, .54); }
+    for (const y of [262, 268, 274]) { const z = hz(465.4, y), F = buf('flat', 465, y); box(F, 465.4, y, z - .3, z + .42, .5, 2.2, 0, q); box(F, 465.4, y, z + .42, z + .54, .7, 2.5, 0, e); seg([465.4, y - 1.2], [465.4, y + 1.2], null, .54); }
+    for (const [a, b] of [[287, 305], [311, 336]]) { const F = buf('flat', 420, a), w = col(0x8d9490); for (let y = a; y < b; y += 3) { const z = hz(420.6, y); box(F, 420.6, y, z - .3, z + 1.1, .08, .08, 0, w); if (y + 3 <= b) for (const h of [.4, .72, 1.04]) box(F, 420.6, y + 1.5, z + h, z + h + .03, .03, 3, 0, w); } seg([420.6, a], [420.6, b], null, 1.1); }
+    // walled compounds east of it: the wall lines are clear in the picture, their height is not
+    wall([547.6, 232], [547.6, 345.6]); wall([547.6, 345.6], [647.8, 345.6], 2, 0xb9b0a0, [[52, 60]]); wall([647.8, 345.6], [647.8, 273.6]); wall([647.8, 273.6], [547.6, 273.6]); }
 }
 const k3 = (F, quad, a, b, c, k) => quad(F, a, b, c, c, k);
 // lawns, earth and paving: outline, height over the ground, kind (see lay in main.js)
-const ground = [[[[186, 277], [250.5, 277], [250.5, 292.3], [186, 292.3]], .07, 'dirt'], [[[266.5, 285], [291, 285], [291, 292.2], [266.5, 292.2]], .07, 'dirt'], [[[284.5, 324], [296.6, 324], [296.6, 358], [284.5, 358]], .1, 'track'],
-  [[[520.8, 246.3], [526, 246.3], [526, 295.7], [520.8, 295.7]], .1, 'pave'], [[[528.3, 247], [547, 247], [547, 268.6], [528.3, 268.6]], .07, 'lawn'], [[[528.3, 273.4], [547, 273.4], [547, 295], [528.3, 295]], .07, 'lawn'], [[[526, 269.4], [552, 269.4], [552, 272.6], [526, 272.6]], .1, 'pave']];
-// trees seen in the photos: x, y, kind (4 palm, 5 flame tree, 0 and 3 broad, 2 bush), width, height
-const plants = [[217, 246.2, 4, 1.05, .8], [221.5, 247, 4, .95, .7], [211.5, 250.8, 3, 1.3, 4.6], [246, 247.5, 0, 5.4, 5], [251, 243, 3, 4.6, 5],
-  [532, 252, 5, 4.6, 3.1], [538.5, 262.5, 0, 5.2, 6.4], [530.5, 288, 3, 4.4, 5.6], [541, 281, 0, 4, 5.2],
-  ...[345, 349.5, 354].map(y => [288.2, y, 2, .9, .9])];
-const noCars = { B0555: 1 }; // no cars on the lawn
-const places = [['Mechanical Engineering', 289, 281.5, 2.15], ['Faculty of Engineering', 233, 238, 2.45], ['Biomedical', 281.5, 330, .62], ['Abuja building', 543, 251, 2.05]];
-return { prepare, front, photo, paint, glass, kinds, face, dress, own, extra, yards, ground, plants, places, noCars };
+const ground = [
+  [[[170, 238], [199, 239], [228, 241.6], [256, 240.2], [270, 243], [282, 238], [290, 228], [296, 222], [303, 234], [306, 243], [311, 252], [315, 262], [317, 271], [327, 277], [337, 277], [341, 280], [358, 280.6], [358, 285.4], [346, 298], [338, 303], [330, 300], [322, 291], [312, 276.6], [304.5, 275], [302, 284], [300, 300], [297, 312], [293, 322], [292.6, 345], [294, 366], [295.6, 400], [289.4, 400], [289, 366], [284.5, 357], [285.5, 330], [288.6, 322], [292.4, 300], [295.6, 282], [295, 270], [288, 261.4], [280, 255], [266, 250.2], [170, 250.2]], .07, 'dirt'],
+  [[[200.2, 251.7], [252.6, 251.7], [252.6, 256.6], [243.2, 256.6], [243.2, 259.7], [200.2, 259.7]], .07, 'dirt'], [[[197, 278], [215, 275.4], [241, 277.4], [238, 284], [228, 290.4], [212, 291], [198, 287]], .07, 'dirt'],
+  [[[180, 322.4], [286, 322.4], [286, 330], [277, 326.6], [236.5, 326.8], [231, 341], [212, 342.4], [197, 349], [180, 349]], .06, 'dirt'], [[[180, 300], [191.6, 300], [191.6, 322.4], [180, 322.4]], .06, 'dirt'],
+  [[[380.6, 311], [398, 312], [404, 301], [405, 285], [413.4, 285], [413.6, 312], [414, 324], [405, 327], [396, 320.4], [380.6, 316]], .06, 'dirt'], [[[382, 288], [391, 288], [399.6, 303], [398, 310], [382, 310]], .05, 'dirt'],
+  [[[414.2, 290], [416.6, 288.4], [419.6, 291], [420, 305], [418.6, 311], [416, 312.4], [413.8, 308]], .07, 'lawn'],
+  [[[421.4, 287], [437.4, 284.4], [477.8, 284.4], [477.8, 307.4], [434, 307.4], [426, 311], [421.4, 311]], .07, 'lawn'], [[[424, 281.2], [457.4, 256], [457.4, 281.2]], .07, 'lawn'], [[[464.8, 257], [474.6, 257], [474.6, 262.4], [477.8, 262.4], [477.8, 281.4], [464.8, 281.4]], .07, 'lawn'], [[[406, 270], [418, 279.4], [452, 254], [440, 247], [414, 256]], .07, 'lawn'],
+  [[[433, 308.6], [477.8, 308.6], [477.8, 316.8], [433, 316.8]], .1, 'pave'], [[[458, 256], [464.2, 256], [464.2, 308.6], [458, 308.6]], .11, 'pave'], [[[420, 281.8], [477.8, 281.8], [477.8, 284], [420, 284]], .09, 'pave'], [[[475, 262.6], [493, 262.6], [493, 271], [475, 271]], .1, 'pave'], [[[490, 262.6], [500.4, 262.6], [500.4, 318], [490, 318]], .09, 'tar']];
+// trees seen in the picture and the photos: x, y, kind (4 palm, 5 flame tree, 0, 1 and 3 broad, 2 bush), width, height
+const plants = [[216.8, 234.6, 0, 7.4, 7], [238, 232, 3, 4.6, 5.6], [252.6, 231.4, 3, 4.4, 5], [228, 233.4, 4, 1.05, .85], [244.6, 233.4, 3, 1.2, 4.4], [291.6, 273.6, 0, 4.4, 5.2], [246, 285.6, 0, 6, 6.4], [213.5, 279, 1, 3.4, 4], [225.6, 294, 1, 3, 3.6], [280.6, 337, 0, 5.4, 6], [254, 357, 3, 5.6, 6.6], [231, 347, 1, 4.6, 5.4], [214, 346, 1, 3.6, 4.4], [199.6, 352, 1, 3.8, 4.6],
+  [326, 310.5, 0, 9.4, 8], [303, 355, 1, 4.6, 5.6], [321.6, 353.6, 0, 5, 6], [330.6, 323.4, 1, 2.8, 3.8], [271, 260.4, 2, 1.8, 1.7], [277, 261.6, 2, 1.7, 1.5],
+  [452, 303.2, 5, 5.4, 3.6], [442.6, 294.4, 0, 7, 7], [456.4, 294.6, 3, 4.2, 6.8], [470.6, 297.6, 1, 3.4, 7], [448, 271, 1, 3.6, 4.6], [479.6, 347.6, 0, 7.6, 7.4], [510, 329.5, 0, 8.2, 8], [522, 326, 0, 6.4, 6.8], [537, 326, 1, 4.6, 5.4], [568.6, 337, 0, 6.6, 6.6], [587, 336, 0, 7.4, 7.2], [594.6, 329.6, 1, 5.6, 6], [621.6, 331.4, 1, 4.6, 5.2], [630.6, 330, 1, 5, 5.4], [641.6, 298.6, 0, 5, 5.6], [558.8, 300.6, 1, 3.6, 4.2]];
+// parked cars: x, y, which way (radians), as in the photos and on the lines of the picture
+const cars = [[234, 254.4, 0, 'suv', 0x0b0c0e], [246.6, 254.2, .1, 'sedan', 0x5c0a0e], [217, 254.6, PI, 'sedan', 0x9fa4a9], [441, 312.4, PI, 'suv', 0xc9cac8], [451, 312.6, PI, 'sedan', 0x0b0c0e], [457.4, 312.2, PI, 'sedan', 0x4d5358], ...[310, 302.6, 295.2, 287.9, 280.3].map((y, i) => [493.4, y, PI / 2 * (i % 2 ? 1 : -1), i % 3 ? 'sedan' : 'suv', [0x4d5358, 0x10233f, 0x0b0c0e, 0x8a7a5c, 0x1f3a2c][i]]), [385.4, 306, 1.2, 'sedan', 0x4d5358], [385.6, 300.4, 1.3, 'suv', 0x9fa4a9], [387, 294.6, 1.1, 'sedan', 0x0b0c0e], [393.4, 306.4, .6, 'sedan', 0x10233f]];
+const noCars = { B0489: 1, B0490: 1, B0543: 1, B0544: 1, B0496: 1, B0497: 1, B0555: 1 }; // only the cars above
+const places = [['Mechanical Engineering', 233.5, 239.5, 1.36], ['Civil Engineering', 264, 240, 3.95], ['Engineering workshops', 222, 337, -.75], ['Abuja building', 428, 266, .74]];
+return { prepare, front, also, photo, paint, glass, kinds, face, dress, own, extra, yards, ground, plants, cars, places, noCars };
 })();

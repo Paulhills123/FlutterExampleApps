@@ -1,6 +1,6 @@
 class_name Life extends Node3D
-# Birds, drifting leaves, dust and flags.
-var g: Node; var dust: MultiMesh; var next := 0; var leaves: MultiMeshInstance3D; var last := 0.
+# Birds in the air, bats, butterflies, drifting leaves, dust and flags. Animals on the ground are in animals.gd.
+var g: Node; var fliers: MultiMeshInstance3D; var bats: MultiMeshInstance3D; var dust: MultiMesh; var next := 0; var leaves: MultiMeshInstance3D; var last := 0.
 
 func some(mesh: Mesh, n: int, kind: int) -> MultiMeshInstance3D:
 	var m := MultiMesh.new(); m.transform_format = MultiMesh.TRANSFORM_3D; m.use_colors = true; m.use_custom_data = true; m.mesh = mesh; m.instance_count = n
@@ -19,9 +19,17 @@ func _init(game: Node):
 	for i in 22: # white egrets in a loose flock, and dark kites that glide high up
 		var kite := i >= 18; b.multimesh.set_instance_transform(i, Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * (1.5 if kite else .8)), Vector3.ZERO)); b.multimesh.set_instance_color(i, Color(.17, .13, .1) if kite else Color(.93, .92, .88)); b.multimesh.set_instance_custom_data(i, Color(rng.randf_range(26, 70), rng.randf_range(38, 62), rng.randf() * 6., 7.) if kite else Color(48. + rng.randf() * 9., 15. + rng.randf() * 7., 1. + rng.randf() * .55, 9.))
 	b.name = "birds"
+	# black and white crows at tree height, and quick little swallows close above the roofs
+	var c2 := some(bird, 24, 0); c2.name = "crows"; fliers = c2
+	for i in 24: var crow := i < 8; c2.multimesh.set_instance_transform(i, Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * (.62 if crow else .27)), Vector3.ZERO)); c2.multimesh.set_instance_color(i, Color(.05, .05, .06) if crow else Color(.12, .14, .22)); c2.multimesh.set_instance_custom_data(i, Color(rng.randf_range(24, 66), rng.randf_range(10, 20), rng.randf() * 6., 8. * (1. if i % 2 else -1.)) if crow else Color(rng.randf_range(12, 34), rng.randf_range(6.5, 13), rng.randf() * 6., 11. * (1. if i % 3 else -1.)))
+	bats = some(bird, 26, 0); bats.name = "bats" # they come out at dusk
+	for i in 26: bats.multimesh.set_instance_transform(i, Transform3D(Basis.IDENTITY.scaled(Vector3(.42, .42, .3)), Vector3.ZERO)); bats.multimesh.set_instance_color(i, Color(.05, .04, .04)); bats.multimesh.set_instance_custom_data(i, Color(rng.randf_range(10, 44), rng.randf_range(6, 17), rng.randf() * 6., 9. * (1. if i % 2 else -1.)))
 	var quad := [Vector3(-1, 0, -1), Vector3(1, 0, -1), Vector3(1, 0, 1), Vector3(-1, 0, -1), Vector3(1, 0, 1), Vector3(-1, 0, 1)]; var uv := [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 0), Vector2(1, 1), Vector2(0, 1)]
 	leaves = some(shape(quad.map(func(q): return q * Vector3(.035, 1, .06)), uv), 46, 1)
 	for i in 46: leaves.multimesh.set_instance_transform(i, Transform3D.IDENTITY); leaves.multimesh.set_instance_color(i, [Color(.62, .5, .2), Color(.45, .5, .2), Color(.55, .33, .16)][i % 3]); leaves.multimesh.set_instance_custom_data(i, Color(rng.randf(), rng.randf(), rng.randf(), rng.randf()))
+	var wing := shape([L.call(0, 0, .03), L.call(.055, 0, .05), L.call(.05, 0, -.01), L.call(0, 0, .03), L.call(.05, 0, -.01), L.call(.035, 0, -.05), L.call(0, 0, .03), L.call(.035, 0, -.05), L.call(0, 0, -.02), L.call(0, 0, .03), L.call(-.055, 0, .05), L.call(-.05, 0, -.01), L.call(0, 0, .03), L.call(-.05, 0, -.01), L.call(-.035, 0, -.05), L.call(0, 0, .03), L.call(-.035, 0, -.05), L.call(0, 0, -.02)])
+	var bf := some(wing, 16, 4); bf.name = "butterflies"
+	for i in 16: bf.multimesh.set_instance_transform(i, Transform3D.IDENTITY); bf.multimesh.set_instance_color(i, [Color(.98, .9, .35), Color(.95, .95, .9), Color(.95, .5, .12), Color(.35, .6, .95)][i % 4]); bf.multimesh.set_instance_custom_data(i, Color(rng.randf(), rng.randf(), rng.randf(), rng.randf()))
 	var d := some(shape(quad, uv), 40, 2); dust = d.multimesh; for i in 40: dust.set_instance_transform(i, Transform3D.IDENTITY); dust.set_instance_custom_data(i, Color(-99, 1, 1, 0))
 	for q in g.campus.d.flags: # green, white, green
 		var v := []; var u := []; var s := SurfaceTool.new(); s.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -35,7 +43,8 @@ func puff(p: Vector2, z: float, size: float, strength := .3): # dust only rises 
 
 func step(dt: float):
 	leaves.visible = g.level > 0 and g.mode != 2; var b: Node3D = get_node("birds"); var home := Vector3(g.pos.x, g.z, -g.pos.y); b.visible = g.time < 3 and g.weather.rain < .3
-	if b.position.distance_squared_to(home) > 90000.: b.position = home
+	fliers.visible = b.visible; bats.visible = g.time >= 2 and g.weather.rain < .3; get_node("butterflies").visible = g.level > 0 and g.time < 2 and g.weather.rain < .1 and g.mode != 2
+	if b.position.distance_squared_to(home) > 90000.: b.position = home; fliers.position = home; bats.position = home
 	last += dt; if last < .09 or g.level == 0: return
 	last = 0.; var d = g.drive
 	if d and absf(d.v) > 4. and g.campus.kind(g.pos.x, g.pos.y) != 1: puff(g.pos - Vector2.from_angle(d.a) * d.o.hl * signf(d.v), d.z, minf(2.4, absf(d.v) * .16), .4)

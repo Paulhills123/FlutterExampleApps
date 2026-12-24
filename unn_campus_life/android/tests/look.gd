@@ -27,6 +27,13 @@ func run():
 			for i in 55: var o: Crowd.Someone = g.people.somebody(); o.who = i / 11; o.clip = i % 11; o.t = 1.1; o.p = g.pos + c * (3. + (4 - i / 11) * 1.6) + s * (i % 11 - 5) * .95; o.z = g.campus.floor_at(o.p.x, o.p.y); o.a = g.yaw + PI + .4; g.people.folk.append(o)
 			g.cam.position = Vector3(g.pos.x - c.x * 3., g.z + 3.4, -g.pos.y + c.y * 3.); g.cam.look_at(Vector3(g.pos.x + c.x * 5., g.z + .7, -g.pos.y - c.y * 5.)); g.man.visible = false; g.level = 5 if v[0] == "cast0" else -1; g.people.show_all()
 			await snap(v[0]); g.level = 4; g.set_process(true); g.hud.visible = true; continue
+		if v[0] == "animals": # one of each kind in front of the camera
+			g.set_process(false); g.hud.visible = false; g.beasts.all.clear(); var c := Vector2.from_angle(g.yaw); var s := Vector2(c.y, -c.x)
+			for i in 12:
+				var b := Animals.Beast.new(); b.kind = i % 6; b.p = g.pos + c * (4.2 + 1.5 * (i / 6)) + s * (i % 6 - 2.5) * .75; b.home = b.p; b.z = g.campus.floor_at(b.p.x, b.p.y); b.a = g.yaw + (1.2 if i < 6 else -2.); b.t = 99.; b.size = .42 if b.kind == 2 else 1.
+				b.tone = [Color(.52, .42, .34), Color(.6, .42, .3), Color(.93, .85, .62), Color.WHITE, Color(.97, .97, .94), Color(.62, .5, .46)][b.kind]; b.v = .3 if i > 5 else 0.; b.goal = b.v; b.way = b.a; if i > 9: b.rise = .3; b.fly = .2
+				g.beasts.all.append(b)
+			g.pos -= c * 30.; g.beasts.here = g.pos; g.man.visible = false; g.beasts.step(.03); g.cam.position = Vector3(g.pos.x + c.x * 31.4, g.z + 1., -g.pos.y - c.y * 31.4); g.cam.look_at(Vector3(g.pos.x + c.x * 35., g.z + .25, -g.pos.y - c.y * 35.)); await snap("animals"); g.set_process(true); g.hud.visible = true; g.man.visible = true; g.beasts.reset(); continue
 		if v[0].begins_with("do:"): # a move from the menu, for as many pictures as given: do:dance:30
 			var p := v[0].split(":"); g.hud.let_go(); g.moves.do(p[1]) if p[1] not in ["jump", "crouch"] else g.moves.call(p[1]); await wait(int(p[2])); await snap(q.replace(":", "_")); continue
 		match v[0]:
@@ -53,6 +60,7 @@ func run():
 			_: g.hud.let_go(); if g.mode: g.set_mode(0)
 		if v[0] in ["sedan", "suv", "bus", "keke"]: g.hud.let_go(); await ride(v[0]); await snap(v[0] + "_by"); g.use(); g.yaw += .6; g.looked = 0.; await wait(4)
 		for p in g.campus.d.places: if p[0].to_lower().begins_with(v[0].replace("_", " ")): g.go(p[1], p[2], p[3])
+		if v[0].begins_with("up"): var p := v[0].substr(2).split(":"); g.go(float(p[0]), float(p[1]), float(p[2])); g.set_mode(2); g.high = float(p[3]); g.pitch = float(p[4]); await wait(6)
 		if v[0].begins_with("xy"): var p := v[0].substr(2).split(":"); g.go(float(p[0]), float(p[1]), float(p[2]))
 		await wait(7); await snap(q.replace(":", "_").replace("@", "-").replace(" ", ""))
 	quit()

@@ -13,7 +13,7 @@ var man: Student
 var moves: Moves
 var people: Crowd
 var traffic: Traffic
-var life: Life
+var life: Life; var beasts: Animals
 var weather: Weather; var dim := false; var clear := 1.; var heard := -1 # dim: vehicles use their lights. clear: how far one sees through rain or dust
 var clock := 0.; var squeeze := 1. # squeeze: below 1 on phones that struggle even at the lowest level
 var world: Node3D
@@ -82,7 +82,7 @@ func setup():
 	tuft_mesh = st.commit(); tuft_mat = load("res://art/leaf_near.tres").duplicate(); tuft_mat.set_shader_parameter("sway", .12)
 	for n in ["engine", "birds", "night", "step1", "step2", "bump", "cloth", "voices"]: var a := AudioStreamPlayer.new(); a.stream = load("res://sound/%s.wav" % n); add_child(a); sound[n] = a
 	man.step_down.connect(func(): var a: AudioStreamPlayer = sound["step1" if randf() < .5 else "step2"]; a.volume_db = -20. + man.v * 1.4; a.pitch_scale = randf_range(.88, 1.1); a.play())
-	people = Crowd.new(self); traffic = Traffic.new(self, people); life = Life.new(self); weather = Weather.new(self); for n in [people, traffic, life, weather]: add_child(n)
+	people = Crowd.new(self); traffic = Traffic.new(self, people); life = Life.new(self); weather = Weather.new(self); beasts = Animals.new(self); for n in [people, traffic, life, weather, beasts]: add_child(n)
 	var g: Array = campus.d.places[0]; pos = Vector2(g[1], g[2]); yaw = g[3]; face = yaw; z = campus.floor_at(pos.x, pos.y)
 	auto = cfg.get_value("s", "auto", true); set_level(cfg.get_value("s", "level", first_level()))
 
@@ -96,7 +96,7 @@ func warm_up():
 	var l := level
 	for i in [0, 1, 4, l]: set_level(i); await get_tree().process_frame; await get_tree().process_frame
 	for k in rides: var c := car(k, 0xffffff); add_child(c.g); c.g.position = Vector3(pos.x, z, -pos.y) + Vector3(cos(yaw), 0, -sin(yaw)) * 8.; await get_tree().process_frame; await get_tree().process_frame; c.g.queue_free()
-	people.reset(); traffic.reset(); people.show_all(); var g: Array = campus.d.places[0]; pos = Vector2(g[1], g[2]); yaw = g[3]; face = yaw; z = campus.floor_at(pos.x, pos.y)
+	people.reset(); traffic.reset(); beasts.reset(); people.show_all(); var g: Array = campus.d.places[0]; pos = Vector2(g[1], g[2]); yaw = g[3]; face = yaw; z = campus.floor_at(pos.x, pos.y)
 	var last = cfg.get_value("s", "place", 0)
 	if last is Array and not campus.inside(last[0], last[1]): pos = Vector2(last[0], last[1]); yaw = last[2]; face = yaw; z = campus.floor_at(pos.x, pos.y)
 
@@ -150,7 +150,7 @@ func _process(dt: float):
 		if hud.stage == 1: orbit(dt); return
 		return
 	if hud.menu.visible: return
-	dt = minf(dt, .06); watch(dt); clock += dt; RenderingServer.global_shader_parameter_set("clock", clock); var mv := step(dt); traffic.step(dt); people.step(dt); life.step(dt); murmur(dt); aim(dt, true); show_man(dt, mv); grass(); lamps(); hud.tick(dt)
+	dt = minf(dt, .06); watch(dt); clock += dt; RenderingServer.global_shader_parameter_set("clock", clock); var mv := step(dt); traffic.step(dt); people.step(dt); life.step(dt); beasts.step(dt); murmur(dt); aim(dt, true); show_man(dt, mv); grass(); lamps(); hud.tick(dt)
 	if drive:
 		var a: AudioStreamPlayer = sound.engine; if not a.playing: a.play()
 		a.pitch_scale = .7 + absf(drive.v) / rides[drive.o.type].top * 1.25 + (.12 if hud.gas else 0.); a.volume_db = -19. + (3. if hud.gas else 0.)
@@ -292,7 +292,7 @@ func free_spot(): # never land inside a building
 func go(x: float, y: float, turn = null):
 	if drive: if mode == 2: set_mode(0)
 	if drive: leave()
-	moves.clear(); people.reset(); traffic.reset(); vel = Vector2.ZERO; pos = Vector2(x, y); if turn != null: yaw = turn; face = yaw
+	moves.clear(); people.reset(); traffic.reset(); beasts.reset(); vel = Vector2.ZERO; pos = Vector2(x, y); if turn != null: yaw = turn; face = yaw
 	free_spot(); cam_d = 4.3; around_at = Vector2(1e9, 0)
 
 # ---------- grass near the player, built one small square at a time so it never causes a pause

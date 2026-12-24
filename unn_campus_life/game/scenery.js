@@ -257,6 +257,7 @@ function place(C) {
   const solid = o => { const c = Math.cos(o.a), s = Math.sin(o.a), l = C.rides[o.type].long / 2, w = C.rides[o.type].wide / 2, q = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => [o.x + u * l * c - v * w * s, o.y + u * l * s + v * w * c]); o.segs = []; q.forEach((p, i) => seg(p, q[(i + 1) % 4], o.segs)); };
   const park = (type, x, y, a, c) => { if (type == 'car') type = rnd() < .68 ? 'sedan' : 'suv'; const o = { x, y, z: hz(x, y) + (busy(x, y) ? .13 : .02), a, c, type }; solid(o); rides.push(o); claim(x, y, 2.4); };
   for (const b of bays(D, pts)) if (rnd() < .5) { if (at(b.x, b.y)) continue; const a = b.a + (rnd() < .5 ? PI : 0); rnd() < .12 ? park('bus', b.x, b.y, a, 0xf2f1ec) : park('car', b.x, b.y, a, PAINT[rnd() * 8 | 0]); }
+  for (const [x, y, a, t, c] of Landmarks.cars) if (clear(x, y, 1.2)) park(t, x, y, a, c);
   for (const o of list) if (o.front) {
     const L = o.front[2], k = kind(o);
     if (k == 'bungalow' && rnd() < .16) { const [x, y] = front(o, L * (.2 + rnd() * .6), 5); if (clear(x, y, 2.4)) park('car', x, y, facing(o) + PI / 2, PAINT[rnd() * 8 | 0]); }

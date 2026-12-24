@@ -50,7 +50,7 @@ func make_menu():
 	for k in Weather.KINDS: wm.add_child(button(k, func(): game.weather.choose_kind(k); close_menu()))
 	quality = text("Graphics", 26); v.add_child(quality); var q := HFlowContainer.new(); q.add_theme_constant_override("h_separation", 10); v.add_child(q)
 	for e in [["Automatic", -1], ["Smoothest", 1], ["Balanced", 3], ["Best looking", 5]]: q.add_child(button(e[0], func(): game.auto = e[1] < 0; game.set_level(3 if e[1] < 0 else e[1]); game.good = 0; show_quality()))
-	var c := text("Buildings and roads © OpenStreetMap contributors (ODbL). Extra buildings, trees and boundary traced from Esri World Imagery. Main Gate, library, Arts, Pharmacy, General Studies, administration, African Studies, Christ Church Chapel and the Saint Peter statue follow public photos (Wikimedia Commons); Balewa, Mary Slessor and Akintola hostels follow photos on studentship.com.ng. Most other walls, heights and gates are estimates, and so are street lights, poles, tanks, signboards, stalls, crossings, hedges, the flag, vehicles, traffic and people. Nobody in the game is a real person. Body model from MakeHuman data (CC0). Movement data from mocap.cs.cmu.edu; the database was created with funding from NSF EIA-0196217. Live weather by Open-Meteo.com (CC BY 4.0), with dust from CAMS; it is worked out by computer models, so it can differ from what you see outside. Made with Godot Engine (MIT licence, godotengine.org/license). Overpass font (OFL). A student project, not an official University of Nigeria product.", 17); c.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; c.modulate.a = .85; v.add_child(c)
+	var c := text("Buildings and roads © OpenStreetMap contributors (ODbL). Extra buildings, trees and boundary traced from Esri World Imagery. A few small buildings from Google Open Buildings (CC BY 4.0) through Overture Maps. Main Gate, library, Arts, Pharmacy, General Studies, administration, African Studies, Christ Church Chapel and the Saint Peter statue follow public photos (Wikimedia Commons); Balewa, Mary Slessor and Akintola hostels follow photos on studentship.com.ng. Most other walls, heights and gates are estimates, and so are street lights, poles, tanks, signboards, stalls, crossings, hedges, the flag, vehicles, traffic and people. Nobody in the game is a real person. Body model from MakeHuman data (CC0). Movement data from mocap.cs.cmu.edu; the database was created with funding from NSF EIA-0196217. Live weather by Open-Meteo.com (CC BY 4.0), with dust from CAMS; it is worked out by computer models, so it can differ from what you see outside. Made with Godot Engine (MIT licence, godotengine.org/license). Overpass font (OFL). A student project, not an official University of Nigeria product.", 17); c.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; c.modulate.a = .85; v.add_child(c)
 func show_quality(): quality.text = "Graphics: %s   (now level %d of 6, %d pictures a second)" % ["automatic" if game.auto else "chosen by you", game.level + 1, roundi(fps)]
 func open_menu():
 	let_go(); show_quality(); sky_now.text = "Time and weather: " + game.weather.report(); var g: Control = menu.get_meta("places")
@@ -88,13 +88,14 @@ func tick(dt: float):
 	if clock > .3: clock = 0.; where(); bench_by = not game.drive and game.mode != 2 and game.moves.near_bench() >= 0
 	layout()
 func where(): # the name of the place, road or building
-	var p: Vector2 = game.pos; var c: Dictionary = game.campus.d; var best := 1e9; var n := ""; var b = null; var bd := 18.
+	var p: Vector2 = game.pos; var c: Dictionary = game.campus.d; var best := 1e9; var n := ""; var b = null; var bd := 18.; var look := Vector2.from_angle(game.yaw) * (6. if game.mode != 2 else 0.) # what lies ahead counts as nearer than what is behind
 	for e in c.extra: var q := p.distance_to(Vector2(e[1], e[2])) - (70. if String(e[0])[0] == "A" else 15.); if q < best: best = q; n = e[0]
 	for o in game.campus.buildings_near(p):
 		var dx: float = o.x - p.x; var dy: float = o.y - p.y; if dx * dx + dy * dy > 22500.: continue
-		if o.n != "": var q: float = sqrt(dx * dx + dy * dy) - sqrt(o.a) / 2.; if q < best: best = q; n = o.n
+		if o.n != "": var q: float = sqrt(dx * dx + dy * dy) - sqrt(o.a) / 2. - look.dot(Vector2(dx, dy).normalized()); if q < best: best = q; n = o.n
 		if dx * dx + dy * dy > 8100. or game.drive or game.mode == 2: continue
-		var r: PackedFloat32Array = o.r; var s := r.size(); for i in range(0, s, 2): var q := p.distance_to(Geometry2D.get_closest_point_to_segment(p, Vector2(r[i], r[i + 1]), Vector2(r[(i + 2) % s], r[(i + 3) % s]))); if q < bd: bd = q; b = o
+		var r: PackedFloat32Array = o.r; var s := r.size(); for i in range(0, s, 2): var e := Geometry2D.get_closest_point_to_segment(p, Vector2(r[i], r[i + 1]), Vector2(r[(i + 2) % s], r[(i + 3) % s])) - p; var q := e.length() - look.dot(e.normalized()); if q < bd: bd = q; b = o
+	if b and b.n != "" and best > 0. and not c.extra.any(func(e): return e[0] == n): n = b.n; best = minf(best, bd) # the title and the small line name the same building
 	var road := ""; for r in c.roads:
 		if not r.box.has_point(p): continue
 		var l: PackedFloat32Array = r.p; for i in range(0, l.size() - 2, 2): if p.distance_squared_to(Geometry2D.get_closest_point_to_segment(p, Vector2(l[i], l[i + 1]), Vector2(l[i + 2], l[i + 3]))) < 81.: road = r.n
