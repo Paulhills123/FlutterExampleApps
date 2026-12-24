@@ -15,9 +15,10 @@ func ride(type: String):
 func run():
 	var a := OS.get_cmdline_user_args(); dir = a[0]; DirAccess.remove_absolute("user://settings.cfg"); var t := Time.get_ticks_msec(); await process_frame; change_scene_to_file("res://main.tscn"); await process_frame; await process_frame; g = current_scene
 	while g.hud.stage == 0: await process_frame
-	print("load ms ", Time.get_ticks_msec() - t); g.auto = false
+	print("load ms ", Time.get_ticks_msec() - t); g.auto = false; g.weather.choose_kind("Sunny"); g.set_time(0)
 	for q in a[1].split(","):
-		var v := q.split("@"); if v.size() > 1: g.set_time(int(v[1]))
+		var v := q.split("@"); if v.size() > 1: g.weather.choose_hour(float(v[1])) if "." in v[1] else g.set_time(int(v[1]))
+		if v.size() > 2: g.weather.choose_kind(v[2])
 		if v[0] == "start": await wait(5); await snap("start"); continue
 		if g.hud.stage == 1: g.hud.play()
 		g.hud.tip = 9. if v[0] != "gate" else 0.; g.set_level(int(OS.get_environment("LEVEL")) if OS.has_environment("LEVEL") else 4)
@@ -34,6 +35,11 @@ func run():
 				await wait(60); var b = null; for r in g.traffic.rides: if b == null or r.p.distance_to(g.pos) < b.p.distance_to(g.pos): b = r
 				var f := Vector2.from_angle(b.a); g.set_mode(0); g.pos = b.p + f * 11. + Vector2(-f.y, f.x) * -5.5; g.z = g.campus.floor_at(g.pos.x, g.pos.y); g.yaw = b.a + 2.6; g.looked = -9.; await wait(12)
 			"sit": var b: Array = g.campus.d.benches[8]; g.go(b[0], b[1]); g.yaw = b[3] + PI / 2 + .5; g.use(); g.looked = -9.; await wait(70)
+			"live": # the real sky now. Needs internet; HTTPS_PROXY is used if set
+				var px := OS.get_environment("HTTPS_PROXY").trim_prefix("http://").trim_suffix("/").split(":"); if px.size() == 2: for h in [g.weather.ask_sky, g.weather.ask_dust]: h.set_https_proxy(px[0], int(px[1]))
+				if OS.has_environment("FAKE"): g.weather.sky_url = "http://127.0.0.1:8199/" + OS.get_environment("FAKE"); g.weather.dust_url = "http://127.0.0.1:8199/dust"; for h in [g.weather.ask_sky, g.weather.ask_dust]: h.set_http_proxy("", -1)
+				g.weather.tried = -1e9; g.weather.choose_hour(-1.); g.weather.choose_kind(""); var t0 := Time.get_ticks_msec(); while (g.weather.real.is_empty() or g.weather.dust == 0.) and Time.get_ticks_msec() - t0 < 20000: await process_frame
+				await wait(20); print(g.weather.report(), " dust ", g.weather.dust, " ", g.weather.real); g.hud.open_menu(); await snap("live_menu"); g.hud.close_menu()
 			"menu": g.hud.open_menu(); await snap("menu"); g.hud.close_menu(); continue
 			"walk", "jog", "sprint": g.hud.stick = Vector2(0, .5 if v[0] == "walk" else 1.); g.hud.stick_id = 5; g.hud.run = v[0] == "sprint"; await wait(26)
 			"side": g.hud.stick = Vector2(1, 0); g.hud.stick_id = 5; await wait(12)
@@ -48,5 +54,5 @@ func run():
 		if v[0] in ["sedan", "suv", "bus", "keke"]: g.hud.let_go(); await ride(v[0]); await snap(v[0] + "_by"); g.use(); g.yaw += .6; g.looked = 0.; await wait(4)
 		for p in g.campus.d.places: if p[0].to_lower().begins_with(v[0].replace("_", " ")): g.go(p[1], p[2], p[3])
 		if v[0].begins_with("xy"): var p := v[0].substr(2).split(":"); g.go(float(p[0]), float(p[1]), float(p[2]))
-		await wait(7); await snap(q.replace(":", "_").replace("@", "-"))
+		await wait(7); await snap(q.replace(":", "_").replace("@", "-").replace(" ", ""))
 	quit()

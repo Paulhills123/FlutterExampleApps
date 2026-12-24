@@ -34,3 +34,10 @@ for _ in range(9):
     ph = 2 * np.pi * np.cumsum(tune) / R; F1 = 480 + 220 * np.sin(2 * np.pi * r.integers(18, 34) * t / 8 + r.uniform(0, 6)); F2 = 1400 + 500 * np.sin(2 * np.pi * r.integers(14, 30) * t / 8 + r.uniform(0, 6))
     x = sum(np.sin(k * ph) * (np.exp(-((k * tune - F1) / 130) ** 2) + .45 * np.exp(-((k * tune - F2) / 200) ** 2) + .03) for k in range(1, 18)); v += x * say * r.uniform(.4, 1)
 fade = np.minimum(1, np.minimum(t * 4, (8 - t) * 4)); save('voices', v * fade)
+# rain on ground and leaves, and far thunder. Last, so the sounds above stay the same.
+n = R * 8; t = np.arange(n) / R; x = unit(band(n, 500, 9000)) * .5 + unit(band(n, 150, 900)) * .3
+for _ in range(900):
+    m = r.integers(60, 260); i = r.integers(0, n - m); x[i:i + m] += r.uniform(.05, .35) * np.sin(2 * np.pi * r.uniform(1200, 5200) * np.arange(m) / R) * np.exp(-np.arange(m) / m * 5)
+save('rain', x)
+n = int(R * 6); t = np.arange(n) / R; x = unit(band(n, 25, 220)) * np.minimum(1, t * 6) * np.exp(-t * .75) * (.6 + .4 * np.sin(2 * np.pi * 1.3 * t) * np.sin(2 * np.pi * .7 * t + 1)) + .5 * unit(band(n, 80, 700)) * np.minimum(1, t * 12) * np.exp(-t * 2.4)
+save('thunder', x * np.minimum(1, (6 - t) * 2))

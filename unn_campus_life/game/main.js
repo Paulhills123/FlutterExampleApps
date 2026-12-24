@@ -428,7 +428,9 @@ $('jump').addEventListener('pointerdown',()=>jump=true);for(const n of['pointeru
 const use=()=>{if(drive)leave();else{const o=reach();if(o)board(o)}};$('use').onclick=use;
 const NAME={sedan:'car',suv:'jeep',bus:'bus',keke:'keke'};
 function buttons(){const o=reach();$('use').hidden=!(drive&&P.mode<2)&&!o;$('use').textContent=drive?'Get out':o?'Drive '+NAME[o.type]:'';$('jump').textContent=P.mode==2?'Rise':drive?'Brake':'Jump';$('run').hidden=!!drive&&P.mode<2}
-const setMode=m=>{if(drive&&m!=1&&P.mode==2){P.x=drive.car.g.position.x;P.y=-drive.car.g.position.z}P.mode=m;$('mode').textContent=['Eye view','Drone view',drive?'Drive':'Walk'][m];if(m==2){P.h=70;P.pit=.2}else{P.pit=.12;if(!drive)P.z=floor(P.x,P.y)}free();buttons()};$('mode').onclick=()=>setMode((P.mode+1)%3);$('time').onclick=()=>setTime((ti+1)%4);
+const setMode=m=>{if(drive&&m!=1&&P.mode==2){P.x=drive.car.g.position.x;P.y=-drive.car.g.position.z}P.mode=m;$('mode').textContent=['Eye view','Drone view',drive?'Drive':'Walk'][m];if(m==2){P.h=70;P.pit=.2}else{P.pit=.12;if(!drive)P.z=floor(P.x,P.y)}free();buttons()};$('mode').onclick=()=>setMode((P.mode+1)%3);// Follows Nsukka's own clock (one hour ahead of world time) until the player picks a time. The app also has the real sun, moon and weather, see android/weather.gd
+let own=false;const nsukka=()=>{const h=(Date.now()/36e5+1)%24;return h<6.3||h>=18.7?3:h<11?0:h<16?1:2};setInterval(()=>{if(!own&&ti!=nsukka())setTime(nsukka())},3e4);
+$('time').onclick=()=>{own=true;setTime((ti+1)%4)};
 // never land inside a building
 function free(){if(P.mode==2||drive)return;for(let r=0;r<60;r+=1.5)for(let a=0;a<12;a++){const x=P.x+Math.cos(a*PI/6)*r,y=P.y+Math.sin(a*PI/6)*r;if(!at(x,y)){P.x=x;P.y=y;solve(.5);P.z=floor(P.x,P.y);air=false;return}}}
 const go=(x,y,yaw,m)=>{if(drive){if(P.mode==2)setMode(0);leave()}vel.x=vel.y=0;P.x=x;P.y=y;if(yaw!=null)P.yaw=P.face=yaw;if(m!=null&&m!=P.mode)setMode(m);free();$('map').hidden=true;hudT=0};
@@ -443,9 +445,9 @@ for(const[l,f]of PL){const b=document.createElement('button');b.textContent=l;b.
 const[bm,bg]=cv(MW,MH);$('mc').append(bm);function openMap(){bg.drawImage(mapC,0,0);bg.fillStyle='#fff';bg.strokeStyle='#a8182f';bg.lineWidth=9;bg.beginPath();bg.arc(mx(P.x),my(P.y),15,0,7);bg.fill();bg.stroke();$('map').hidden=false}
 $('mini').onclick=openMap;$('mx').onclick=()=>$('map').hidden=true;bm.onclick=e=>{const b=bm.getBoundingClientRect();go(X0+(e.clientX-b.left)/b.width*IW,Y0-(e.clientY-b.top)/b.height*IH)};
 const play=()=>{playing=true;$('start').hidden=true;$('hud').hidden=false;hudT=0};$('go').onclick=play;
-setTime(0);setMode(0);free();
+setTime(nsukka());setMode(0);free();
 window.game={P,at,use,reach,man,get drive(){return drive},go,setMode,setTime,frame,hud,play,R,PL,openMap,list,step,joy,pause:v=>paused=v,floor,D,placed};
-const h=window.claude?.hot;h?.snapshot?.(()=>({x:P.x,y:P.y,yaw:P.yaw,m:P.mode,t:ti,on:playing}));const st=d=>{if(d?.on){setTime(d.t|0);setMode(d.m|0);go(d.x,d.y,d.yaw);play()}};h?.ready?h.ready(st):st(h?.data);
+const h=window.claude?.hot;h?.snapshot?.(()=>({x:P.x,y:P.y,yaw:P.yaw,m:P.mode,t:ti,own,on:playing}));const st=d=>{if(d?.on){own=!!d.own;setTime(own?d.t|0:nsukka());setMode(d.m|0);go(d.x,d.y,d.yaw);play()}};h?.ready?h.ready(st):st(h?.data);
 $('bar').hidden=true;$('go').disabled=false;$('go').textContent='Start at the Main Gate';requestAnimationFrame(loop)}
 if(!window.THREE)fail('The 3D library did not load. Check your connection and reopen.');else (document.fonts?Promise.all(['500','700','900'].map(w=>document.fonts.load(w+' 40px Overpass'))).catch(()=>{}):Promise.resolve()).then(boot).catch(e=>{console.error(e);fail(/WebGL/i.test(e+'')?'This browser has 3D graphics turned off.':'The campus did not load. Please reopen the page.')});
 }

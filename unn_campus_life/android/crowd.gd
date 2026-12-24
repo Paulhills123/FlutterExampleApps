@@ -57,7 +57,7 @@ func add_some():
 			var a := P[int(E[k * 6])]; var b := P[int(E[k * 6 + 1])]; var s := somebody(); s.edge = k; s.to = int(E[k * 6 + rng.randi() % 2]); s.side = 1. if rng.randf() < .5 else -1.; s.stray = rng.randf_range(-.35, .5)
 			var d := (P[s.to] - (a if P[s.to] == b else b)).normalized(); s.p = a.lerp(b, rng.randf()) + Vector2(d.y, -d.x) * lane(s); var q := s.p.distance_to(home); if q < near or q > reach or (not fresh and q < 44. and seen(s.p)) or not clear_at(s.p): continue
 			s.a = d.angle(); s.want = rng.randf_range(1.2, 1.55); s.clip = 1; var e := rng.randf(); if e < .16: s.clip = 6
-			elif e > .95 and g.time != 1: s.clip = 2; s.want = 3.2
+			elif e > (.6 if g.weather.rain > .3 else .95) and (g.time != 1 or g.weather.rain > .3): s.clip = 2; s.want = 3.2
 			put(s)
 			if e > .5 and e < .8 and folk.size() < want: # a friend alongside
 				var f := somebody(); f.edge = k; f.to = s.to; f.side = s.side; f.stray = s.stray + .75; f.p = s.p + Vector2(d.y, -d.x) * s.side * .75; f.a = s.a; f.want = s.want; f.clip = 1; if clear_at(f.p): put(f)
@@ -89,7 +89,7 @@ func change(s: Someone, c: int):
 
 # ---------- each picture
 func step(dt: float):
-	tick += 1; var full: int = roundi(want * (.55 if g.time == 3 else 1.))
+	tick += 1; var full: int = roundi(want * g.weather.busy())
 	if fresh: for i in full * 3: if folk.size() < full: add_some()
 	fresh = false
 	if folk.size() < full and tick % 6 == 0: add_some()

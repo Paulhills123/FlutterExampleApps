@@ -9,6 +9,7 @@ func tap(p: Vector2): finger(3, p, true); await wait(2); finger(3, p, false); aw
 func check(n: String, ok: bool): print("ok   " if ok else "FAIL ", n); if not ok: bad += 1
 func run():
 	await process_frame; change_scene_to_file("res://main.tscn"); await process_frame; await process_frame; g = current_scene; while g.hud.stage == 0: await process_frame
+	g.weather.choose_kind(OS.get_environment("SKY") if OS.has_environment("SKY") else "Sunny"); g.set_time(1)
 	var h = g.hud; var b: Button = h.start.get_node("v/go"); g.auto = false; g.set_level(0); await wait(3); await tap(b.get_global_rect().get_center()); check("start button", h.stage == 2)
 	var p: Vector2 = g.pos; var y: float = g.yaw; finger(0, h.stick_at, true); drag(0, h.stick_at + Vector2(0, -70), Vector2(0, -70)); finger(1, Vector2(700, 300), true); await wait(5)
 	for i in 10: drag(1, Vector2(700 + i * 10, 300), Vector2(10, 0)); await wait(1)

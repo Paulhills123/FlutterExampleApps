@@ -29,11 +29,12 @@ func _init(game: Node):
 		var o := MeshInstance3D.new(); o.mesh = s.commit(); o.material_override = look(3); o.position = Vector3(q[0], q[2], -q[1]); o.visibility_range_end = 260.; o.custom_aabb = AABB(Vector3(-3, -3, -3), Vector3(6, 6, 6)); add_child(o)
 
 func puff(p: Vector2, z: float, size: float, strength := .3): # dust only rises from bare earth
+	if g.weather.wet > .3: return # no dust from wet ground
 	if g.campus.kind(p.x, p.y) == 1 and strength < .5: strength *= .25
 	next = (next + 1) % 40; dust.set_instance_transform(next, Transform3D(Basis.IDENTITY, Vector3(p.x, z, -p.y))); dust.set_instance_color(next, Color(.72, .5, .36)); dust.set_instance_custom_data(next, Color(g.clock, size, randf_range(.7, 1.3), strength))
 
 func step(dt: float):
-	leaves.visible = g.level > 0 and g.mode != 2; var b: Node3D = get_node("birds"); var home := Vector3(g.pos.x, g.z, -g.pos.y); b.visible = g.time < 3
+	leaves.visible = g.level > 0 and g.mode != 2; var b: Node3D = get_node("birds"); var home := Vector3(g.pos.x, g.z, -g.pos.y); b.visible = g.time < 3 and g.weather.rain < .3
 	if b.position.distance_squared_to(home) > 90000.: b.position = home
 	last += dt; if last < .09 or g.level == 0: return
 	last = 0.; var d = g.drive

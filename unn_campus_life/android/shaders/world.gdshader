@@ -2,6 +2,7 @@
 shader_type spatial;
 render_mode cull_disabled, ambient_light_disabled, specular_disabled;
 #include "light.gdshaderinc"
+global uniform vec3 wet;
 uniform sampler2DArray walls : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2DArray close : filter_linear_mipmap, repeat_enable;
 varying flat float layer;
@@ -52,6 +53,7 @@ void fragment() {
 		c *= mix(1., clamp(.45 + run * 1.1, .7, 1.1), .55);
 		c = mix(c, c * vec3(1.02, .62, .42), (1. - smoothstep(.05, .5 + run * 1.3, low)) * .75);
 	}
+	c *= 1. - wet.x * (n.y > .3 ? .32 : .1);
 	float glass = clamp((1. - t.a) * 2.1, 0., 1.);
 	vec3 e = c * (around(n.y) + LAMP * lit);
 	if (glass > .5) {

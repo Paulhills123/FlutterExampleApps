@@ -62,7 +62,7 @@ func add_one():
 func tint() -> Color: return Color.hex((Crowd.SHIRTS[rng.randi() % Crowd.SHIRTS.size()] << 8) | 255)
 
 func step(dt: float):
-	tick += 1; var full: int = roundi(want * (.6 if g.time == 3 else 1.)); if fresh: for i in full * 2: if rides.size() < full: add_one()
+	tick += 1; var full: int = roundi(want * sqrt(g.weather.busy())); if fresh: for i in full * 2: if rides.size() < full: add_one()
 	fresh = false
 	if rides.size() < full and tick % 15 == 0: add_one()
 	close.clear(); net.riders.clear(); var own = g.drive
@@ -114,5 +114,5 @@ func place(r: Ride, dt: float):
 	if r.dist < 90. or tick % 3 == 0: var F := campus.floor_at(r.p.x + c.x * l, r.p.y + c.y * l); var B := campus.floor_at(r.p.x - c.x * l, r.p.y - c.y * l); var e := minf(1., dt * 12.); r.z += ((F + B) / 2. - r.z) * e; r.pit += (atan2(F - B, l * 2.) - r.pit) * e
 	var t := Transform3D(Basis(Vector3.UP, r.a) * Basis(Vector3.BACK, r.pit), Vector3(r.p.x, r.z, -r.p.y)); r.far.transform = t; r.body.g.transform = t
 	if r.dist < 45.: for w in r.body.wheels: w[1].rotation.z = -r.spin / w[3]; if w[2]: w[0].rotation.y = r.st
-	r.body.body.material_override.set_shader_parameter("headlights", 1. if g.time >= 2 else 0.)
+	r.body.body.material_override.set_shader_parameter("headlights", 1. if g.dim else 0.)
 	for q in r.who: var h: float = net.info[q[0]][q[1]][4]; net.riders.append([q[0], t * Transform3D(Basis(Vector3.UP, PI / 2), Vector3(q[2][0], q[2][2] - h + .07, -q[2][1])), q[1], float(tick) / 40., q[3]])

@@ -10,6 +10,7 @@ func deep(p: Vector2) -> bool: # the building squares are 1.25 m wide, so only c
 func run():
 	await process_frame; change_scene_to_file("res://main.tscn"); await process_frame; await process_frame; g = current_scene
 	while g.hud.stage == 0: await process_frame
+	g.weather.choose_kind(OS.get_environment("SKY") if OS.has_environment("SKY") else "Sunny"); g.set_time(1)
 	g.hud.play(); g.set_process(false); var dt := 1. / 30.; var t0 := Time.get_ticks_msec(); var bad := []
 	if OS.get_cmdline_user_args()[0] == "walk":
 		var roads: Array = JSON.parse_string(FileAccess.get_file_as_string("res://../game/campus.json")).roads; var n := 0; var steps := 0

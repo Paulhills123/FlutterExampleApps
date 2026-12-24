@@ -17,6 +17,7 @@ Goal: an open-world game about student life at the University of Nigeria, Nsukka
 - `photos/` is where Paul puts his own photos and videos, named after building IDs. `FILMING_CHECKLIST.csv` shows what is still needed. Read it at the start of each session. For videos, pull still frames with ffmpeg and study those.
 
 ## Android app
+- Time and weather in the app follow the real Nsukka (`android/weather.gd`, notes in `android/README.md`). Keep the Open-Meteo credit.
 - `android/` is the same campus as a Godot 4.6 app. Read `android/README.md` first: it has the rebuild steps, checks and how to make the APK. The campus itself is still changed in `game/` and `campus.json`, then brought over with `tools/export_android.js` and `android/build_world.gd`.
 - It has only been run on a computer so far, in the phone's graphics mode. Ask Paul how it runs, on which phone, and what the menu shows under Graphics.
 - Walls: `facade()` in `main.js` paints one 3.6 m bay per style. In the app the glass sits 16 cm inside the wall; if a window moves in the picture, change `WIN` in `tools/export_android.js` and `hole` in `android/shaders/world.gdshader` too. A building on a steep slope gets lower floors with windows on its open side (a guess).

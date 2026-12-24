@@ -1,10 +1,5 @@
 extends Node3D
 # UNN Campus Life. This file runs the game: loading, moving, driving, camera, time of day and picture quality.
-const TIMES := [
-	{n = "Morning", sun = Vector3(-.75, .62, .3), c = 0xffe6bf, e = .86, high = 0x4d8fd0, low = 0xcfdde0, up = Color(.36, .41, .48), down = Color(.25, .20, .15)},
-	{n = "Noon", sun = Vector3(.35, 1, .35), c = 0xfff6e4, e = 1., high = 0x3f86d2, low = 0xc9dbe2, up = Color(.36, .42, .49), down = Color(.27, .22, .17)},
-	{n = "Evening", sun = Vector3(.9, .27, -.2), c = 0xffa65c, e = .92, high = 0x5b7db4, low = 0xf0c597, up = Color(.34, .33, .39), down = Color(.25, .18, .13)},
-	{n = "Night", sun = Vector3(-.4, .8, -.5), c = 0x9db6ff, e = .2, high = 0x0b1630, low = 0x1d2c48, up = Color(.075, .095, .155), down = Color(.045, .05, .07)}]
 # picture quality, lowest first: lines drawn, shadow size and reach, how far the campus and full trees are drawn, grass reach
 const LEVELS := [
 	{h = 432, sh = 0, sr = 0., far = 330., tree = 40., near = 90., grass = 0., folk = 9, cars = 3},
@@ -19,6 +14,7 @@ var moves: Moves
 var people: Crowd
 var traffic: Traffic
 var life: Life
+var weather: Weather; var dim := false; var clear := 1.; var heard := -1 # dim: vehicles use their lights. clear: how far one sees through rain or dust
 var clock := 0.; var squeeze := 1. # squeeze: below 1 on phones that struggle even at the lowest level
 var world: Node3D
 var hud: Hud
@@ -54,12 +50,12 @@ func _ready():
 		await get_tree().process_frame
 	campus = Campus.new(); hud.loading(.75); await get_tree().process_frame
 	setup(); hud.loading(.85); await get_tree().process_frame
-	await warm_up(); set_time(cfg.get_value("s", "time", 0)); hud.ready_to_play()
+	await warm_up(); weather.begin(); hud.ready_to_play()
 
 func setup():
 	env = Environment.new(); var s := Sky.new(); sky = ShaderMaterial.new(); sky.shader = load("res://shaders/sky.gdshader"); sky.set_shader_parameter("clouds", load("res://art/clouds.png")); s.sky_material = sky; s.radiance_size = Sky.RADIANCE_SIZE_128; s.process_mode = Sky.PROCESS_MODE_QUALITY
 	env.sky = s; env.background_mode = Environment.BG_SKY; env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
-	env.tonemap_mode = Environment.TONE_MAPPER_AGX; env.tonemap_exposure = 1.15; env.tonemap_white = 4.; env.fog_enabled = true; env.fog_mode = Environment.FOG_MODE_DEPTH; env.fog_sky_affect = 0.; env.fog_depth_curve = 1.3
+	env.tonemap_mode = Environment.TONE_MAPPER_AGX; env.tonemap_exposure = 1.15; env.tonemap_white = 4.; env.fog_enabled = true; env.fog_light_energy = 1.; env.ambient_light_energy = .9; env.fog_mode = Environment.FOG_MODE_DEPTH; env.fog_sky_affect = 0.; env.fog_depth_curve = 1.3
 	var w := WorldEnvironment.new(); w.environment = env; add_child(w)
 	sun = DirectionalLight3D.new(); sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL; sun.shadow_bias = .05; sun.shadow_normal_bias = 1.4; sun.shadow_opacity = .92; add_child(sun)
 	cam = Camera3D.new(); cam.near = .2; cam.far = 1500.; add_child(cam)
@@ -86,7 +82,7 @@ func setup():
 	tuft_mesh = st.commit(); tuft_mat = load("res://art/leaf_near.tres").duplicate(); tuft_mat.set_shader_parameter("sway", .12)
 	for n in ["engine", "birds", "night", "step1", "step2", "bump", "cloth", "voices"]: var a := AudioStreamPlayer.new(); a.stream = load("res://sound/%s.wav" % n); add_child(a); sound[n] = a
 	man.step_down.connect(func(): var a: AudioStreamPlayer = sound["step1" if randf() < .5 else "step2"]; a.volume_db = -20. + man.v * 1.4; a.pitch_scale = randf_range(.88, 1.1); a.play())
-	people = Crowd.new(self); traffic = Traffic.new(self, people); life = Life.new(self); for n in [people, traffic, life]: add_child(n)
+	people = Crowd.new(self); traffic = Traffic.new(self, people); life = Life.new(self); weather = Weather.new(self); for n in [people, traffic, life, weather]: add_child(n)
 	var g: Array = campus.d.places[0]; pos = Vector2(g[1], g[2]); yaw = g[3]; face = yaw; z = campus.floor_at(pos.x, pos.y)
 	auto = cfg.get_value("s", "auto", true); set_level(cfg.get_value("s", "level", first_level()))
 
@@ -96,7 +92,7 @@ func first_level() -> int: # a phone with little memory starts lower
 # draw one of everything behind the loading screen, so nothing stutters the first time it is seen
 func warm_up():
 	for q in [[0, 0], [2, 0], [5, 0], [11, 0]]:
-		var p: Array = campus.d.places[mini(q[0], campus.d.places.size() - 1)]; pos = Vector2(p[1], p[2]); yaw = p[3]; z = campus.floor_at(pos.x, pos.y); aim(0., false); grass_now(); people.reset(); traffic.reset(); traffic.step(.01); people.step(.01); life.step(.2); life.puff(pos + Vector2(cos(yaw), sin(yaw)) * 5., z, .3); await get_tree().process_frame; hud.loading(.88 + q[0] * .01)
+		var p: Array = campus.d.places[mini(q[0], campus.d.places.size() - 1)]; pos = Vector2(p[1], p[2]); yaw = p[3]; z = campus.floor_at(pos.x, pos.y); aim(0., false); grass_now(); people.reset(); traffic.reset(); traffic.step(.01); people.step(.01); life.step(.2); weather.drops.visible = true; life.puff(pos + Vector2(cos(yaw), sin(yaw)) * 5., z, .3); await get_tree().process_frame; hud.loading(.88 + q[0] * .01)
 	var l := level
 	for i in [0, 1, 4, l]: set_level(i); await get_tree().process_frame; await get_tree().process_frame
 	for k in rides: var c := car(k, 0xffffff); add_child(c.g); c.g.position = Vector3(pos.x, z, -pos.y) + Vector3(cos(yaw), 0, -sin(yaw)) * 8.; await get_tree().process_frame; await get_tree().process_frame; c.g.queue_free()
@@ -121,15 +117,8 @@ func car(type: String, c: int) -> Dictionary: # one that can be driven, with whe
 	return {g = g, body = body, wheels = wheels}
 
 # ---------- time of day
-func set_time(i: int):
-	time = i; var t: Dictionary = TIMES[i]; var d: Vector3 = t.sun.normalized(); sun.look_at_from_position(d, Vector3.ZERO, Vector3.UP if absf(d.y) < .95 else Vector3.RIGHT); sun.light_color = Color.hex((t.c << 8) | 255); sun.light_energy = t.e
-	var low := Color.hex((t.low << 8) | 255); var night := i == 3; sky.set_shader_parameter("high", Color.hex((t.high << 8) | 255)); sky.set_shader_parameter("low", low); sky.set_shader_parameter("glow", sun.light_color * (.3 if night else 1.)); sky.set_shader_parameter("sun", d); sky.set_shader_parameter("earth", Color(.03, .03, .04) if night else Color(.36, .27, .19)); sky.set_shader_parameter("stars", 1. if night else 0.)
-	env.fog_light_color = low; env.fog_light_energy = 1.; env.ambient_light_color = Color(.66, .68, .70) if not night else Color(.36, .40, .52); env.ambient_light_energy = .9
-	for q in [["night", [0., 0., .35, 1.][i]], ["amb_up", Vector3(t.up.r, t.up.g, t.up.b)], ["amb_down", Vector3(t.down.r, t.down.g, t.down.b)]]: RenderingServer.global_shader_parameter_set(q[0], q[1])
-	var h: ShaderMaterial = hills.material_override; h.set_shader_parameter("low", low); h.set_shader_parameter("high", low.lerp(Color(.05, .07, .12) if night else Color(.30, .42, .33), .62)); lamp_at = Vector2(1e9, 0)
-	if playing: ambience()
-	cfg.set_value("s", "time", i)
-func ambience(): sound.birds.stop(); sound.night.stop(); var a: AudioStreamPlayer = sound.night if time == 3 else sound.birds; a.volume_db = -17.; a.play(); sound.voices.volume_db = -60.; sound.voices.play()
+func set_time(i: int): weather.choose_hour(Weather.HOURS[i]) # Morning, Noon, Evening, Night. The light itself is made in weather.gd
+func ambience(): sound.birds.stop(); sound.night.stop(); heard = time; var a: AudioStreamPlayer = sound.night if time == 3 else sound.birds; a.volume_db = -17.; a.play(); sound.voices.volume_db = -60.; sound.voices.play()
 
 # ---------- picture quality
 func set_level(i: int):
@@ -139,9 +128,10 @@ func set_level(i: int):
 	if people: people.want = roundi(l.folk * squeeze); traffic.want = roundi(l.cars * squeeze)
 	apply_reach(); for k in tufts: tufts[k].queue_free()
 	tufts.clear(); if tuft_mat: tuft_mat.set_shader_parameter("fade", maxf(l.grass, 1.))
+func fog(): var l: Dictionary = LEVELS[level]; var up := mode == 2 or not playing; var far: float = l.far * (1.5 if up else 1.) * clear; env.fog_depth_begin = far * (.45 if up else .18) * clear; env.fog_depth_end = far
 func apply_reach(): # how far away each group is still drawn. From the air everything reaches further.
 	var l: Dictionary = LEVELS[level]; var up := mode == 2 or not playing; var far: float = l.far * (1.5 if up else 1.)
-	env.fog_depth_begin = far * (.45 if up else .18); env.fog_depth_end = far
+	fog()
 	for q in [["main", 0., far + 180.], ["land", 0., far + 200.], ["lay", 0., far * .8 + 180.], ["fine", 0., l.near + 130.], ["props", 0., l.near + 130.], ["sign", 0., l.near + 60.], ["near", 0., l.tree], ["far", l.tree, far + 70.]]:
 		for m in world.get_node(q[0]).get_children(): m.visibility_range_begin = q[1]; m.visibility_range_end = q[2]; 
 	for o in parked: o.near.visibility_range_end = 20.; o.far.visibility_range_begin = 20.; o.far.visibility_range_end = l.near
@@ -166,6 +156,8 @@ func _process(dt: float):
 		a.pitch_scale = .7 + absf(drive.v) / rides[drive.o.type].top * 1.25 + (.12 if hud.gas else 0.); a.volume_db = -19. + (3. if hud.gas else 0.)
 	elif sound.engine.playing: sound.engine.stop()
 func murmur(dt: float): # talking, louder where more people stand close
+	if (time == 3) != (heard == 3): ambience()
+	var w: AudioStreamPlayer = sound.night if time == 3 else sound.birds; w.volume_db = -17. - 16. * minf(1., weather.rain * 2.)
 	var n := 0.; for s in people.folk: if s.job in [1, 3] and s.far < 22.: n += (1. - s.far / 22.) * .4
 	var a: AudioStreamPlayer = sound.voices; a.volume_db += (linear_to_db(clampf(n, .001, 1.)) - 21. - a.volume_db) * minf(1., dt * 2.)
 func orbit(dt: float):
@@ -326,7 +318,7 @@ func tuft(x: float, y: float, q: float) -> Node3D:
 	o.multimesh = m; o.material_override = tuft_mat; o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(o); return o
 
 func lamps():
-	if time < 2: return
+	if not dim: return
 	if lamp_at.distance_squared_to(pos) > 25.:
 		lamp_at = pos; var p := Vector3(pos.x, z, -pos.y); var l := []
 		for q in campus.d.lamps: var e: float = p.distance_squared_to(q); if e < 22500.: l.append([e, q])

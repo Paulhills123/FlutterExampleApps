@@ -38,3 +38,11 @@ Needs the Godot export templates, Java, and an "Android SDK" folder holding `pla
 - In this renderer, colours given to `ALBEDO` and `EMISSION`, and colours read from pictures, are ordinary screen colours. Use `lin()` and `scr()` from `light.gdshaderinc` around any lighting sums.
 - A computer without a screen cannot store tree positions in a scene, so the game sets the near trees out itself while loading.
 - Anything new must be loaded and shown once in `warm_up()`, or it causes a pause the first time it is seen.
+
+## Time and weather (`weather.gd`)
+
+- The sky follows Nsukka's clock (device clock, one hour ahead of world time) with the true sun and moon positions. `LOOKS` holds the colours for each height of the sun.
+- Clouds, rain, thunder and dust come from Open-Meteo every 10 minutes (free for non-commercial use, CC BY 4.0, 10,000 calls a day for each internet address; keep the credit in the menu). Only the campus position is sent. Before any paid release, get a paid plan or another source.
+- It is model weather, not a rain gauge. If it cannot be fetched, the last answer is used for 2 hours, then a plain fair sky, and the menu says so.
+- Values the sky needs are shared shader values, because changing an ordinary sky value redraws the slow mirror picture.
+- Test pictures: `library@18.1@Rain` in `tests/look.gd` sets hour and weather. `live` uses the real sky.
