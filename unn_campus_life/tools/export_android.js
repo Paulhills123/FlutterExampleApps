@@ -38,7 +38,7 @@ function inPage() {
     const I = g.index, n = I ? I.count : P.count; for (let i = 0; i < n; i += 3) o.t(...[0, 1, 2].map(k => id[I ? I.getX(i + k) : i + k]));
   };
   // ---- buildings, walls, kerbs. Small parts (rails, posts, kerbs) go to a second shape that is only drawn nearby.
-  const LAYER = ['flat', 'wall', 'wall2', 'rail', 'lib', 'arts', 'pharm', 'pharm0', 'admin', 'ias', 'gs', 'louvre', 'fins', 'roof', 'grille', 'lamp', 'eng', 'hostel', 'brick', 'lattice', 'chapel', 'stone', 'hedge'];
+  const LAYER = ['flat', 'wall', 'wall2', 'rail', 'lib', 'arts', 'pharm', 'pharm0', 'admin', 'ias', 'gs', 'louvre', 'fins', 'roof', 'grille', 'lamp', 'eng', 'hostel', 'brick', 'lattice', 'chapel', 'stone', 'hedge', ...Landmarks.kinds];
   for (const b of cells) {
     const l = Math.max(0, LAYER.indexOf(b.m));
     for (let i = 0; i < b.p.length / 9; i++) {
@@ -98,9 +98,9 @@ function inPage() {
   for (const [t, r] of Object.entries(actors.rides)) { const car = r.make(0xffffff), w = car.g.children.find(q => q.isGroup).children[0].children[0]; for (const [n, geo] of [['near', r.near], ['far', r.far], ['body', car.body.geometry], ['wheel', w.geometry]]) { const o = new Out; geoInto(o, geo, null, one, 255); o.save(`ride_${t}_${n}`); }
     inst.push({ type: t, wheels: car.g.children.filter(q => q.isGroup).map(q => [q.position.x, q.position.y, q.position.z]), ...Object.fromEntries(['long', 'wide', 'top', 'pull', 'base', 'high', 'eye', 'open', 'seat'].map(k => [k, r[k]])) }); }
 
-  // ---- pictures of walls: 4 x 6 grid. alpha 128 marks glass, for reflections by day and light at night
-  const [fc, fg] = cv(2048, 3072); fg.fillStyle = '#fff'; fg.fillRect(0, 0, 2048, 3072);
-  const WIN = { chapel: [[40, 110, 190, 250], [282, 110, 190, 250]], wall: [[128, 146, 256, 212]], wall2: [[128, 146, 256, 212]], rail: [[52, 150, 210, 170]], hostel: [[70, 116, 372, 214]], eng: [[36, 110, 282, 206]], lib: [[60, 130, 162, 230], [290, 130, 162, 230]], admin: [[112, 132, 288, 188]], arts: [[52, 110, 172, 258], [288, 110, 172, 258]], ias: [[60, 160, 162, 150], [280, 160, 162, 150]], gs: [[56, 106, 400, 150]], louvre: [[58, 92, 184, 236], [274, 92, 184, 236]], fins: [[92, 92, 328, 250]], pharm0: [[90, 70, 112, 90], [300, 70, 112, 90], [90, 190, 112, 90], [300, 190, 112, 90], [90, 310, 112, 90], [300, 310, 112, 90]] };
+  // ---- pictures of walls: 4 x 7 grid. alpha 128 marks glass, for reflections by day and light at night
+  const [fc, fg] = cv(2048, 3584); fg.fillStyle = '#fff'; fg.fillRect(0, 0, 2048, 3584);
+  const WIN = { ...Landmarks.glass, chapel: [[40, 110, 190, 250], [282, 110, 190, 250]], wall: [[128, 146, 256, 212]], wall2: [[128, 146, 256, 212]], rail: [[52, 150, 210, 170]], hostel: [[70, 116, 372, 214]], eng: [[36, 110, 282, 206]], lib: [[60, 130, 162, 230], [290, 130, 162, 230]], admin: [[112, 132, 288, 188]], arts: [[52, 110, 172, 258], [288, 110, 172, 258]], ias: [[60, 160, 162, 150], [280, 160, 162, 150]], gs: [[56, 106, 400, 150]], louvre: [[58, 92, 184, 236], [274, 92, 184, 236]], fins: [[92, 92, 328, 250]], pharm0: [[90, 70, 112, 90], [300, 70, 112, 90], [90, 190, 112, 90], [300, 190, 112, 90], [90, 310, 112, 90], [300, 310, 112, 90]] };
   LAYER.forEach((k, i) => { const src = M[k]?.map?.image; if (!src) return; const x = i % 4 * 512, y = (i >> 2) * 512, [c, q] = cv(512); if (k == 'roof') { for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) q.drawImage(src, a * 128, b * 128); } else q.drawImage(src, 0, 0, 512, 512);
     const d = q.getImageData(0, 0, 512, 512), e = d.data;
     for (const [wx, wy, ww, wh] of WIN[k] || []) for (let v = wy; v < wy + wh; v++) for (let u = wx; u < wx + ww; u++) { const j = (v * 512 + u) * 4; if (e[j] * .3 + e[j + 1] * .59 + e[j + 2] * .11 < 125) e[j + 3] = 128; }

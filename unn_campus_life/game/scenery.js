@@ -261,7 +261,7 @@ function place(C) {
     const L = o.front[2], k = kind(o);
     if (k == 'bungalow' && rnd() < .16) { const [x, y] = front(o, L * (.2 + rnd() * .6), 5); if (clear(x, y, 2.4)) park('car', x, y, facing(o) + PI / 2, PAINT[rnd() * 8 | 0]); }
     if (o.name && o.lv > 1) {
-      for (let s = 4; s < L - 3; s += 3.2) if (rnd() < .3) { const [x, y] = front(o, s, 13); if (clear(x, y, 2.4)) park('car', x, y, facing(o) + PI, PAINT[rnd() * 8 | 0]); }
+      for (let s = 4; s < L - 3; s += 3.2) if (rnd() < .3 && !Landmarks.noCars[o.id]) { const [x, y] = front(o, s, 13); if (clear(x, y, 2.4)) park('car', x, y, facing(o) + PI, PAINT[rnd() * 8 | 0]); }
       for (let s = 5; s < L - 3; s += 11) { const [x, y] = front(o, s, 3.4); if (clear(x, y, 1)) { benches.push({ x, y, z: hz(x, y), a: facing(o) + PI / 2 }); claim(x, y, 1.2, .75); } }
       const [x, y] = front(o, L * .35, 3); if (clear(x, y, .5)) { bins.push({ x, y, z: hz(x, y) }); claim(x, y, .5, .4); }
     }
