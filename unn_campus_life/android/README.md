@@ -26,8 +26,11 @@ Needs the Godot export templates, Java, and an "Android SDK" folder holding `pla
 ## Browser build
 `godot --headless --path . --export-release Web <folder>/index.html` makes the full game for iPhones and computers (about 134 MB, 54 MB when the web host compresses it). Tried with touch in Chromium on a computer only. It needs a real web host: Claude's artifact pages do not accept packed game files, so that link has the lighter `../game` version, which has no other people or traffic.
 
-## Windows and Linux
-`--export-release Windows <file>.exe` or `Linux <file>` makes one file that holds everything. The Linux one was played here with mouse and keyboard; the Windows one has not been run yet. It is not signed, so Windows shows a warning the first time.
+## Computers
+- Windows: `--export-release Windows "<folder>/UNN Campus Life.exe"`, then `makensis -DEXE=<that file> -DICO=<icon.ico made from icon.png> -DOUT=<UNN_Campus_Life_Setup.exe> windows/installer.nsi` (Ubuntu package `nsis`). It installs for one person, with desktop and Start menu icons and an uninstaller. Raise the version there, in `project.godot` and in `export_presets.cfg` together.
+- Linux: `--export-release Linux <file>`, one file. Mac: `--export-release macOS <file>.zip`, needs `macos.zip` from the export templates.
+- None is signed with a paid certificate, so Windows and Mac show a warning the first time. Linux was played here. The Windows installer and game were run in Wine 9 only, which crashes on every Godot 4.6 game (`VirtualProtect` with a null last argument) unless a test copy is patched at file offset 0x432b from `45 31 c9` to `49 89 e1`; never ship that copy. The Mac app has never been opened.
+- Builds with the feature `installed` start in full screen. F11 changes it. Everything runs without internet.
 
 ## Good to know
 - In GDScript, do not follow a `;` on one line with `for`, `if` or `while` that has a block below it.

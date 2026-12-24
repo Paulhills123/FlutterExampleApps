@@ -42,6 +42,7 @@ func make_menu():
 	menu = Control.new(); menu.set_anchors_and_offsets_preset(PRESET_FULL_RECT); menu.visible = false; add_child(menu); menu.add_child(shade(Color(GREEN, .93)))
 	var sc := ScrollContainer.new(); sc.set_anchors_and_offsets_preset(PRESET_FULL_RECT); sc.offset_left = 60; sc.offset_right = -60; sc.offset_top = 24; sc.offset_bottom = -20; menu.add_child(sc); var v := VBoxContainer.new(); v.size_flags_horizontal = SIZE_EXPAND_FILL; v.add_theme_constant_override("separation", 12); sc.add_child(v)
 	var top := HBoxContainer.new(); v.add_child(top); var h := text("Menu", 44, bold); h.size_flags_horizontal = SIZE_EXPAND_FILL; top.add_child(h); top.add_child(button("Back to campus", close_menu))
+	if OS.has_feature("pc"): top.add_child(button("Quit game", func(): game.save(); get_tree().quit()))
 	v.add_child(text("Go to", 26)); var g := HFlowContainer.new(); g.name = "places"; g.add_theme_constant_override("h_separation", 10); g.add_theme_constant_override("v_separation", 10); v.add_child(g); menu.set_meta("places", g)
 	v.add_child(text("Time of day", 26)); var tm := HFlowContainer.new(); tm.add_theme_constant_override("h_separation", 10); v.add_child(tm)
 	for i in 4: tm.add_child(button(["Morning", "Noon", "Evening", "Night"][i], func(): game.set_time(i); close_menu()))
@@ -107,7 +108,7 @@ func keys(dt: float): # keyboard and gamepad
 		for q in [["gas", JOY_AXIS_TRIGGER_RIGHT], ["brake", JOY_AXIS_TRIGGER_LEFT]]:
 			if Input.get_joy_axis(j, q[1]) > .3: down[q[0]] = true
 			else: down.erase(q[0])
-	if stick_id < 0 and (k != Vector2.ZERO or keyed): stick = k; keyed = k != Vector2.ZERO
+	if stick_id < 0 and (k != Vector2.ZERO or keyed): stick = k; keyed = k != Vector2.ZERO; tip = maxf(tip, 99.)
 	if game.drive: gas = down.has("gas") or (keyed and on([KEY_W, KEY_UP])) or held.values().has("gas"); brake = down.has("brake") or (keyed and on([KEY_S, KEY_DOWN])) or held.values().has("brake")
 func on(l: Array) -> bool: return l.any(func(q): return Input.is_physical_key_pressed(q))
 func press(k: String, now: bool): # one place for every key, gamepad button and pad
