@@ -27,20 +27,24 @@ const SHAPE = {
   B0548: Array.from({ length: 12 }, (_, i) => [286.7 + 3.2 * Math.cos(i * PI / 6), 232.2 + 3.2 * Math.sin(i * PI / 6)]),
   B0550: R4(308.1, 310.4, 278, 292.4), B0551: [[316.3, 211.3], [332.6, 217.6], [334.7, 231.2], [322.3, 248.5], [308.7, 239], [306.5, 229.3]],
   B0552: R4(330.4, 338.8, 255.8, 266), B0554: R4(338, 360, 188.8, 200.6),
-  B0496: R4(433.6, 489.6, 317.1, 337.1), B0497: R4(478.6, 489.6, 271.3, 316.9),
+  B0496: R4(433.6, 489.6, 317.1, 337.1), B0497: R4(478.6, 489.6, 271.3, 317.1),
   B0555: [[501, 235], [513.2, 235], [513.2, 230.7], [527, 230.7], [527, 235], [539, 235], [539, 311.5], [527, 311.5], [527, 316], [508.5, 316], [508.5, 311.5], [501, 311.5]] };
 const MOVE = { B0502: [1.5, -2], B0503: [1.8, 0], B0504: [2.5, 0], B0545: [0, -2] };
-const front = { B0489: 0, B0490: 0, B0491: 4, B0543: 4, B0544: 0, B0496: 0, B0497: 3, B0555: 11 };
+const front = { B0489: 0, B0490: 0, B0491: 4, B0543: 4, B0544: 0, B0496: 0, B0497: 3, B0555: 11, B1331: 0 };
 const also = { B0543: 3 }; // the sloping sheets go round this corner
 // [floors, floors seen in a photo, wall picture, roof colour, wall colour], as PHOTO in main.js
-const photo = { B0489: [1, 0, 'shop', 1, 0xe2dbc8], B0490: [1, 0, 'shop', 1, 0xe2dbc8], B0491: [1, 0, 'mech', 0, 0xe9e6da], B0543: [3, 3, 'eng', 0, 0], B0544: [1, 1, 'mech', 2, 0xe9e6da], B0496: [4, 4, 'abuja', 1, 0xa39b8c], B0497: [4, 4, 'abuja', 1, 0xa39b8c], B0555: [3, 0, 'abuja', 1, 0xa39b8c] };
+const photo = { B0489: [1, 0, 'shop', 1, 0xe2dbc8], B0490: [1, 0, 'shop', 1, 0xe2dbc8], B0491: [1, 0, 'mech', 0, 0xe9e6da], B0543: [3, 3, 'eng', 0, 0], B0544: [1, 1, 'mech', 2, 0xe9e6da], B0496: [4, 4, 'abuja', 1, 0xa39b8c], B0497: [4, 4, 'abuja', 1, 0xa39b8c], B0555: [3, 0, 'abuja', 1, 0xa39b8c], B1331: [3, 0, 'abuja', 1, 0xa39b8c] };
 const names = { B0489: 'Mechanical Engineering lecture room and workshop', B0490: 'Engineering workshop (likely spot)', B0544: 'Mechanical Engineering', B0543: 'Civil Engineering, Faculty of Engineering', B0496: 'Abuja building', B0497: 'Abuja building, east wing', B0555: 'Abuja building, large hall' };
 // buildings that no map had. The first come from tracing the picture here, the rest from Google Open Buildings (CC BY 4.0) and
 // OpenStreetMap in Overture Maps, each checked by eye against the picture: outline in metres, category as in campus.json
 const EXTRA = [
   [[318.8, 254.2, 329.8, 254.2, 329.8, 267.8, 318.8, 267.8], 2], [[342.6, 326.5, 346.2, 326.5, 346.2, 332, 342.6, 332], 3], [[342.6, 313.5, 346, 313.5, 346, 324.5, 342.6, 324.5], 3],
   [[347.6, 320.6, 352.4, 320.6, 352.4, 324, 347.6, 324], 3], [[352, 315.4, 356.8, 315.4, 356.8, 319.4, 352, 319.4], 3], [[347.4, 307.2, 352.6, 307.2, 352.6, 310.2, 347.4, 310.2], 3],
-  ...[[-425.1,154.3,-409.0,154.4,-409.1,166.8,-403.9,166.8,-404.0,179.1,-407.8,179.1,-407.8,172.4,-411.5,172.4,-411.5,182.2,-425.2,182.1],[1278.8,16.1,1278.6,11.0,1283.7,10.9,1283.9,16.0],[1286.3,15.9,1286.0,11.0,1290.5,10.8,1290.8,15.6],[-813.4,580.8,-832.6,586.6,-835.6,576.1,-816.5,570.4],[813.5,-392.9,807.2,-389.4,802.1,-398.6,808.5,-402.1],[-393.7,732.3,-391.6,743.9,-396.7,744.8,-398.8,733.2],[-762.2,604.7,-762.6,614.8,-768.5,614.6,-768.0,604.4],[-1047.6,258.5,-1053.5,260.8,-1056.6,252.7,-1050.6,250.5],[-903.5,733.3,-900.9,744.0,-904.0,744.8,-904.6,742.5,-906.7,743.0,-908.7,734.6],[534.4,851.4,534.7,857.0,525.3,857.6,525.0,852.0],[824.5,-373.6,819.4,-370.8,815.3,-378.1,820.4,-380.9],[266.1,909.3,267.4,917.5,262.1,918.4,260.7,910.2],[67.7,835.1,67.6,842.5,61.8,842.4,62.0,835.0],[-285.0,-632.2,-285.1,-625.9,-291.5,-626.0,-291.4,-632.3],[-389.1,747.3,-388.0,754.4,-391.8,755.0,-392.9,747.9],[-13.4,898.6,-13.2,903.2,-18.2,903.4,-18.5,898.8],[-75.4,-803.1,-75.5,-797.6,-79.5,-797.7,-79.3,-803.2]].map(p => [p, 3])];
+  ...[[-425.1,154.3,-409.0,154.4,-409.1,166.8,-403.9,166.8,-404.0,179.1,-407.8,179.1,-407.8,172.4,-411.5,172.4,-411.5,182.2,-425.2,182.1],[1278.8,16.1,1278.6,11.0,1283.7,10.9,1283.9,16.0],[1286.3,15.9,1286.0,11.0,1290.5,10.8,1290.8,15.6],[-813.4,580.8,-832.6,586.6,-835.6,576.1,-816.5,570.4],[813.5,-392.9,807.2,-389.4,802.1,-398.6,808.5,-402.1],[-393.7,732.3,-391.6,743.9,-396.7,744.8,-398.8,733.2],[-762.2,604.7,-762.6,614.8,-768.5,614.6,-768.0,604.4],[-1047.6,258.5,-1053.5,260.8,-1056.6,252.7,-1050.6,250.5],[-903.5,733.3,-900.9,744.0,-904.0,744.8,-904.6,742.5,-906.7,743.0,-908.7,734.6],[534.4,851.4,534.7,857.0,525.3,857.6,525.0,852.0],[824.5,-373.6,819.4,-370.8,815.3,-378.1,820.4,-380.9],[266.1,909.3,267.4,917.5,262.1,918.4,260.7,910.2],[67.7,835.1,67.6,842.5,61.8,842.4,62.0,835.0],[-285.0,-632.2,-285.1,-625.9,-291.5,-626.0,-291.4,-632.3],[-389.1,747.3,-388.0,754.4,-391.8,755.0,-392.9,747.9],[-13.4,898.6,-13.2,903.2,-18.2,903.4,-18.5,898.8],[-75.4,-803.1,-75.5,-797.6,-79.5,-797.7,-79.3,-803.2]].map(p => [p, 3]),
+  // the part that joins the east wing of the Abuja building to the large hall, with five wells that let daylight down (all clear in the picture)
+  [[489.7, 271.4, 500.9, 271.4, 500.9, 316, 489.7, 316], 1, 'Abuja building, joining block', [278.9, 286.4, 294.1, 301.3, 308.9].map(y => [491.5, y - 1.9, 494.6, y - 1.9, 494.6, y + 1.9, 491.5, y + 1.9])],
+  // low rooms built against the engineering workshops
+  [[212.4, 350.6, 225.6, 350.6, 225.6, 360.4, 212.4, 360.4], 3], [[202.2, 320.8, 210, 320.8, 210, 327, 202.2, 327], 3], [[273.6, 291.4, 287, 291.4, 287, 297.7, 273.6, 297.7], 3]];
 // level ground under a building and its yard: x0, x1, y0, y1, height, and how far the edge runs out
 const PADS = [[192, 290, 296, 323, 6.4, 12], [198, 289, 253, 276, 8.3, 12], [193, 290, 359, 386, 4, 12], [430, 541, 256, 338, 10.2, 22]];
 
@@ -63,7 +67,7 @@ function prepare(D) {
     if (m) { row[6] = row[6].map((v, i) => v + m[i % 2] * 10); row[8] = row[8].map(w => [w[0] + m[0], w[1] + m[1], ...w.slice(2)]); }
     if (names[row[0]]) row[1] = names[row[0]];
   }
-  EXTRA.forEach(([p, cat], i) => { let a = 0; for (let j = 0; j < p.length; j += 2) { const k = (j + 2) % p.length; a += (p[j] * p[k + 1] - p[k] * p[j + 1]) / 2; } D.b.push(['B' + (1308 + i), '', cat, 1, 0, i % 3 ? 1 : 0, p.map(v => Math.round(v * 10)), [], [], 0, Math.round(a), '']); });
+  EXTRA.forEach(([p, cat, name = '', wells = []], i) => { let a = 0; for (let j = 0; j < p.length; j += 2) { const k = (j + 2) % p.length; a += (p[j] * p[k + 1] - p[k] * p[j + 1]) / 2; } D.b.push(['B' + (1308 + i), name, cat, 1, 0, i % 3 ? 1 : 0, p.map(v => Math.round(v * 10)), wells.map(w => w.map(v => Math.round(v * 10))), [], 0, Math.round(a), '']); });
   for (const [x0, x1, y0, y1, h, run] of PADS) for (let i = 0; i < D.ny; i++) for (let j = 0; j < D.nx; j++) {
     const x = D.gx0 + j * D.gs, y = D.gy0 - i * D.gs, d = Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(y0 - y, 0, y - y1)); if (d >= run) continue;
     const t = d / run, k = i * D.nx + j; D.z[k] = h * 10 + (D.z[k] - h * 10) * t * t * (3 - 2 * t);
@@ -123,7 +127,7 @@ const own = {
     shelter(k, 272.4, 287.3, 292.9, 297.8, top - 1, top - .35, col(0x6f6a5e)); shelter(k, 245.8, 255, 291.9, 297.8, top - 1.1, top - .35, col(0x8b8d80)); shelter(k, 202.6, 208.4, 320.7, 326.8, top - .35, top - 1, col(0x8b8d80)); for (const x of [214, 262]) door(k, x, 320.8, 4, 3, 0); door(k, 230, 297.7, 4, 3, 0); door(k, 287.1, 309, 4.4, 3.2, PI / 2); },
   B0490(k) { const { col, top } = k; shed(k, 195, 288, 360.5, 384.5, 3.2, []); shelter(k, 211.6, 225, 350.8, 360.5, top - .9, top - .35, col(0x9da394)); for (const x of [218, 250]) door(k, x, 360.4, 4, 3, 0); for (const x of [212, 266]) door(k, x, 384.6, 4, 3, 0); door(k, 288.1, 372, 4.4, 3.2, PI / 2); },
   B0491(k) { const { col, top, cap, F, r } = k, c = col(0xaaa68e), w = col(0xe9e6da); cap(F, [r], top - .1, col(0x8a8172)); gable(k, 238.9, 249.6, 327.9, 355.2, 'y', top, 1.7, c, w); gable(k, 263.8, 275.1, 327.9, 355.2, 'y', top, 1.8, c, w); gable(k, 246, 267, 334.6, 343, 'x', top - .02, 1.35, c, w);
-    shelter(k, 254.6, 258.6, 343, 351.7, top - .5, top - .7, col(0xb9b39c)); shelter(k, 254.6, 258.6, 321.9, 334.6, top - .7, top - .5, col(0xb9b39c)); },
+    shelter(k, 254.6, 258.6, 343, 351.7, top - .5, top - .7, col(0xb9b39c)); shelter(k, 254.6, 258.6, 320.7, 334.6, top - .7, top - .5, col(0xb9b39c)); },
   B0544(k) {
     const { z0, top, zb, F, box, quad, buf, col, cap, r } = k, rust = col(RUST), cream = col(CREAM), wh = col(0xe9e6da);
     cap(F, [r], top - .1, col(0x8a8172)); gable(k, 200.7, 246.4, 262.6, 273.3, 'x', top, 1.9, rust, wh); // the long wing
@@ -134,6 +138,7 @@ const own = {
       for (let i = 0; i < 6; i++) { const a = q[i], c = q[(i + 1) % 6]; quad(F, [a[0], y - .06, a[2] - .09], [c[0], y - .06, c[2] - .09], [c[0], y - .06, c[2] + .09], [a[0], y - .06, a[2] + .09], col(0xf4f2ea)); } }
     // the wings on the east side
     gable(k, 254, 283.5, 264.6, 277.9, 'x', top, 2.2, cream, wh); gable(k, 256.1, 264.9, 255, 268, 'y', top - .02, 1.6, cream, wh); gable(k, 256.1, 265.9, 276, 291.5, 'y', top - .02, 1.75, cream, wh); gable(k, 281.9, 286.4, 259.9, 280.9, 'y', top - .02, .85, cream, wh);
+    shelter(k, 254.2, 258.2, 291.4, 297.8, top - .7, top - .5, col(0xb9b39c)); // covered walk to the workshop behind
     // verandah: a second, lower roof on thin iron posts, with a raised floor, and a white porch before the hall
     shelter(k, 200.1, 243.2, 259.7, 262.6, top - .98, top - .3, col(0x9a7458), 3.6, 1); box(F, 221.7, 261.2, zb, z0 + .07, 43.4, 2.8, 0, col(0xb3a894));
     shelter(k, 243.3, 254.6, 256.7, 260.9, top - .85, top - .35, col(0xdcdad0), 3.6, 1); box(F, 249, 259, zb, z0 + .07, 11.2, 3.8, 0, col(0xb3a894)); },
@@ -142,6 +147,8 @@ const own = {
     const { top, F, cap, r, box, col, quad } = k, e = col(0x9c9485), q = col(0x81796c); cap(F, [r], top, col(0xb0a68f)); box(F, 460.2, 323.4, top - .02, top + .05, 3.1, 12.4, 0, col(0x3b3a35));
     for (const [x, y, l, w, h] of [[438, 329, 5.4, 6.4, 2.6], [485.6, 322.6, 5, 7.6, 2.8]]) { box(F, x, y, top, top + h, l, w, 0, e); box(F, x, y, top + h, top + h + .2, l + .7, w + .7, 0, q); } },
   B0497(k) { const { top, F, cap, r, box, col } = k, e = col(0x9c9485), q = col(0x81796c); cap(F, [r], top, col(0xc9bda2)); box(F, 481.4, 281, top, top + 2.7, 5, 6.4, 0, e); box(F, 481.4, 281, top + 2.7, top + 2.9, 5.7, 7.1, 0, q); for (const y of [288, 299]) box(F, 484.4, y, top, top + 1.1, 1.6, 1.6, 0, col(0x24262a)); },
+  B1331(k) { // flat grey roof with a low edge round every well
+    const { top, F, cap, r, o, box, col } = k, e = col(0x9c9485); cap(F, [r, ...o.h], top, col(0x8f897c)); for (const h of o.h) cap(F, [h], k.z0 + .05, col(0x2c2a26)); for (const h of o.h) { const [a, , c] = h, x = (a[0] + c[0]) / 2, y = (a[1] + c[1]) / 2, l = c[0] - a[0], w = c[1] - a[1]; for (const s of [-1, 1]) { box(F, x + s * (l / 2 + .1), y, top - .1, top + .5, .2, w + .4, 0, e); box(F, x, y + s * (w / 2 + .1), top - .1, top + .5, l, .2, 0, e); } } for (const y of [271.6, 315.8]) box(F, 495.3, y, top - .1, top + .85, 11.2, .24, 0, e); },
   B0555(k) { // two long shallow roofs with a slot of shade between them, and a lower porch at each end
     const { top, F, cap, r, buf, quad, box, col } = k; cap(F, [r], top - .1, col(0x55534b)); const lean = (x0, x1, za, zb, c) => { const R = buf('roof', x0, 270), a = 234.4, b = 312.1, l = b - a, w = (x1 - x0) / 2; quad(R, [x0, a, za], [x1, a, zb], [x1, b, zb], [x0, b, za], c, [[0, 0], [0, w], [l, w], [l, 0]]); for (const y of [a, b]) quad(F, [x0, y, top - .1], [x1, y, top - .1], [x1, y, zb], [x0, y, za], col(0x9c9485)); for (const [x, z] of [[x0, za], [x1, zb]]) quad(F, [x, a, top - .1], [x, b, top - .1], [x, b, z], [x, a, z], col(0x9c9485)); };
     lean(500.6, 517.2, top + 1.2, top + 2.6, col(0xa3a294)); lean(519.8, 539.5, top + 2.4, top + 1.2, col(0xcdbd9d)); cap(F, [[[508.5, 311.5], [527, 311.5], [527, 316], [508.5, 316]]], top + 1.25, col(0xd8ccb2)); cap(F, [[[513.2, 230.7], [527, 230.7], [527, 235], [513.2, 235]]], top + 1.25, col(0xd8ccb2)); for (const [x, y] of [[507, 296], [521.8, 306], [507, 254], [521.4, 249]]) box(F, x, y, top + 1.6, top + 3.1, 1.8, 2.4, 0, col(0x77746a)); } };
@@ -194,8 +201,8 @@ const plants = [[216.8, 234.6, 0, 7.4, 7], [238, 232, 3, 4.6, 5.6], [252.6, 231.
   [326, 310.5, 0, 9.4, 8], [303, 355, 1, 4.6, 5.6], [321.6, 353.6, 0, 5, 6], [330.6, 323.4, 1, 2.8, 3.8], [271, 260.4, 2, 1.8, 1.7], [277, 261.6, 2, 1.7, 1.5],
   [452, 303.2, 5, 5.4, 3.6], [442.6, 294.4, 0, 7, 7], [456.4, 294.6, 3, 4.2, 6.8], [470.6, 297.6, 1, 3.4, 7], [448, 271, 1, 3.6, 4.6], [479.6, 347.6, 0, 7.6, 7.4], [510, 329.5, 0, 8.2, 8], [522, 326, 0, 6.4, 6.8], [537, 326, 1, 4.6, 5.4], [568.6, 337, 0, 6.6, 6.6], [587, 336, 0, 7.4, 7.2], [594.6, 329.6, 1, 5.6, 6], [621.6, 331.4, 1, 4.6, 5.2], [630.6, 330, 1, 5, 5.4], [641.6, 298.6, 0, 5, 5.6], [558.8, 300.6, 1, 3.6, 4.2]];
 // parked cars: x, y, which way (radians), as in the photos and on the lines of the picture
-const cars = [[234, 254.4, 0, 'suv', 0x0b0c0e], [246.6, 254.2, .1, 'sedan', 0x5c0a0e], [217, 254.6, PI, 'sedan', 0x9fa4a9], [441, 312.4, PI, 'suv', 0xc9cac8], [451, 312.6, PI, 'sedan', 0x0b0c0e], [457.4, 312.2, PI, 'sedan', 0x4d5358], ...[310, 302.6, 295.2, 287.9, 280.3].map((y, i) => [493.4, y, PI / 2 * (i % 2 ? 1 : -1), i % 3 ? 'sedan' : 'suv', [0x4d5358, 0x10233f, 0x0b0c0e, 0x8a7a5c, 0x1f3a2c][i]]), [385.4, 306, 1.2, 'sedan', 0x4d5358], [385.6, 300.4, 1.3, 'suv', 0x9fa4a9], [387, 294.6, 1.1, 'sedan', 0x0b0c0e], [393.4, 306.4, .6, 'sedan', 0x10233f]];
-const noCars = { B0489: 1, B0490: 1, B0543: 1, B0544: 1, B0496: 1, B0497: 1, B0555: 1 }; // only the cars above
+const cars = [[234, 254.4, 0, 'suv', 0x0b0c0e], [246.6, 254.2, .1, 'sedan', 0x5c0a0e], [217, 254.6, PI, 'sedan', 0x9fa4a9], [441, 312.4, PI, 'suv', 0xc9cac8], [451, 312.6, PI, 'sedan', 0x0b0c0e], [457.4, 312.2, PI, 'sedan', 0x4d5358], [385.4, 306, 1.2, 'sedan', 0x4d5358], [385.6, 300.4, 1.3, 'suv', 0x9fa4a9], [387, 294.6, 1.1, 'sedan', 0x0b0c0e], [393.4, 306.4, .6, 'sedan', 0x10233f]];
+const noCars = { B0489: 1, B0490: 1, B0543: 1, B0544: 1, B0496: 1, B0497: 1, B0555: 1, B1331: 1 }; // only the cars above
 const places = [['Mechanical Engineering', 233.5, 239.5, 1.36], ['Civil Engineering', 264, 240, 3.95], ['Engineering workshops', 222, 337, -.75], ['Abuja building', 428, 266, .74]];
 return { prepare, front, also, photo, paint, glass, kinds, face, dress, own, extra, yards, ground, plants, cars, places, noCars };
 })();
