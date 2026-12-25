@@ -2,7 +2,7 @@ class_name Crowd extends Node3D
 # Students on foot: walking along the real roads and paths, talking in groups, on the phone, sitting on benches and on the grass.
 # They only exist near the player. Everybody of one kind is drawn together, so a busy road costs a handful of draws.
 const WHO := ["man1", "man2", "man3", "woman1", "woman2"]
-const CLIPS := ["idle", "walk", "jog", "talk", "listen", "phone", "walkphone", "sit", "ground", "wave", "drive"]
+const CLIPS := ["idle", "walk", "jog", "talk", "listen", "phone", "walkphone", "sit", "ground", "wave", "drive", "run", "low", "sneak", "jump", "roll", "climb", "dance", "dance2"] # those after "drive" are only for real players (net.gd)
 const SHIRTS := [0xf2f2ee, 0x2b4a7a, 0x9c2f2f, 0x1f6a4a, 0xd9a62e, 0x26282c, 0x7fa8c9, 0xb8683a, 0x6b4a86, 0xd8c7a4, 0x4f6f3a, 0xc76f86, 0x3c8f92, 0xe7e2d2]
 class Someone:
 	var who := 0; var shirt := Color.WHITE; var bright := 1.; var size := 1.
@@ -12,7 +12,8 @@ class Someone:
 	var edge := 0; var to := 0; var side := 1.; var stray := 0.; var stuck := 0.; var hurry := 0.; var away := Vector2.ZERO; var turn := 0; var hello := 0.
 	var base := 0; var seat := -1; var team := []; var talks := 0.; var far := 0.
 var g: Node; var campus: Campus
-var folk: Array[Someone] = []; var riders := [] # riders: [kind, place, clip, time, shirt] of people in open vehicles
+var folk: Array[Someone] = []; var guests: Array[Someone] = [] # guests: real players, see net.gd
+var riders := [] # riders: [kind, place, clip, time, shirt] of people in open vehicles
 var taken := {} # bench seats in use
 var info := []; var draw := [] # draw: per kind [near, far]
 var links := []; var squares := {}; var P: PackedVector2Array; var E: PackedFloat32Array
@@ -135,7 +136,7 @@ func walk(s: Someone, dt: float, i: int, here: Vector2, cars: Array):
 
 func show_all():
 	var eye: Vector2 = Vector2(g.cam.position.x, -g.cam.position.z); var dir := Vector2(-g.cam.basis.z.x, g.cam.basis.z.z).normalized(); var lim: float = 0. if g.level < 0 else [8., 10., 13., 17., 21., 25.][g.level]; var reach: float = 90.; var n := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
-	for s in folk:
+	for s: Someone in guests + folk:
 		var q := s.p - eye; var m := q.length(); if m > reach or (m > 7. and q.dot(dir) < m * .5): continue
 		var i := s.who * 2 + int(m > lim); if n[i] >= 24: continue
 		var k: Array = info[s.who]; var c: Array = k[s.clip]; var M: MultiMesh = draw[s.who][i % 2]; var j: int = n[i]; n[i] += 1; var row: float = c[0] + fmod(s.t / c[2], 1.) * c[1]; var two := row; var part := 0.
@@ -149,6 +150,7 @@ func show_all():
 
 func shove(p: Vector2) -> Vector2: # the player cannot walk through people
 	for s in folk: if s.far < 2. and s.job < 2: var e := p - s.p; var m := e.length(); if m < .55 and m > .01: p += e / m * (.55 - m) * .7; if s.job == 0: s.p -= e / m * (.55 - m) * .3
+	for s in guests: var e := p - s.p; var m := e.length(); if s.far < 2. and s.clip < 7 and m < .5 and m > .01: p += e / m * (.5 - m) * .5
 	return p
 func greet(): # people nearby wave back
 	var n := 0

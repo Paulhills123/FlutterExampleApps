@@ -355,7 +355,10 @@ def driving(c, name):
 if WHO:
     stand = idle(6, 48); go = gait('091/91_29.bvh' if SEX == 'female' else '007/07_01.bvh', 'walk', 24, pace=1.25 if SEX == 'female' else 1, part=(5, 16) if SEX == 'female' else None); call = take('080/80_25.bvh', 'phone', 3.2, 6.6, 12, True)
     clips = [stand, go, gait('009/09_09.bvh', 'jog', 16), take('019/19_08.bvh', 'talk', 1, 12, 12, True), take('018/18_08.bvh', 'listen', 0, 8, 10, True), call,
-             mix(go, call, ['armL', 'foreL', 'handL', 'head'], 'walkphone'), take('114/114_05.bvh', 'sit', .2, 5.5, 10, True, anchor=.2, face=.2), take('082/82_05.bvh', 'ground', 0, 8, 10, True), take('014/14_24.bvh', 'wave', 11.5, 13.1, 15), driving(stand, 'drive')]
+             mix(go, call, ['armL', 'foreL', 'handL', 'head'], 'walkphone'), take('114/114_05.bvh', 'sit', .2, 5.5, 10, True, anchor=.2, face=.2), take('082/82_05.bvh', 'ground', 0, 8, 10, True), take('014/14_24.bvh', 'wave', 11.5, 13.1, 15), driving(stand, 'drive'),
+             # what real players do in online play (see CLIPS in android/crowd.gd)
+             gait('009/09_09.bvh', 'run', 16, 1.22, .1, 1.36), take('136/136_09.bvh', 'low', 1.6, 2.3, 10, True), gait('136/136_09.bvh', 'sneak', 20, part=(3.4, 9.2)), take('016/16_01.bvh', 'jump', .78, 1.75, 20, stick=True), take('127/127_23.bvh', 'roll', .25, 1.95, 20),
+             take('001/01_02.bvh', 'climb', 3.6, 6.2, 15, stick=True, face=6), take('113/113_04.bvh', 'dance', .4, 6.6, 20, True), take('015/15_04.bvh', 'dance2', 98.5, 103, 20, True)]
 else:
     # no whole sprint in the recordings, so the run is the jog, stretched and quickened
     clips = [idle(), gait('007/07_01.bvh', 'walk', 32), gait('009/09_09.bvh', 'jog', 24), gait('009/09_09.bvh', 'run', 24, 1.22, .1, 1.36),

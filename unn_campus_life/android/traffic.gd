@@ -68,6 +68,7 @@ func step(dt: float):
 	close.clear(); net.riders.clear(); var own = g.drive
 	if own: mine.p = g.pos; mine.a = own.a; mine.v = own.v; mine.hl = own.o.hl; mine.hw = own.o.hw; mine.dist = 0.; close.append(mine)
 	for r in rides: r.dist = r.p.distance_to(g.pos); if r.dist < 95.: close.append(r)
+	for f in g.net.cars(): if f.dist < 95.: close.append(f)
 	var drop := false
 	for r in rides:
 		if r.dist > 215. or (r.dist > 130. and not net.seen(r.p) and tick % 30 == 0) or r.then == -2: r.then = -2; drop = true; continue

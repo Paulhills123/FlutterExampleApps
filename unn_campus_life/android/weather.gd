@@ -108,11 +108,11 @@ func _process(dt: float):
 	var a := aim(); var s := minf(dt, .1) / 15.; cloud = move_toward(cloud, a[0], s); rain = move_toward(rain, a[1], s); haze = move_toward(haze, a[2], s); storm = a[3]
 	wet = move_toward(wet, 1. if rain > .05 else 0., dt / (30. if rain > .05 else 420.)); thunderclap(dt); since += dt; if since > .5 or flash > 0.: since = 0.; show_sky()
 	drops.visible = rain > .02 and g.hud.stage > 0; if drops.visible: drops.multimesh.visible_instance_count = int(1500. * (.25 + .75 * rain) * (.4 if g.level == 0 else .65 if g.level < 3 else 1.)); RenderingServer.global_shader_parameter_set("eye", g.cam.position)
-	var on: bool = rain > .02 and g.playing and not g.hud.menu.visible; if on != noise.playing: noise.playing = on
+	var on: bool = rain > .02 and g.playing and not g.hud.busy(); if on != noise.playing: noise.playing = on
 	noise.volume_db = lerpf(-30., -9., sqrt(rain))
 func thunderclap(dt: float): # one soft flash, never quick flicker, then the sound some seconds later
 	flash = maxf(0., flash - dt * 2.2)
-	if storm > 0. and rain > .3 and g.playing and not g.hud.menu.visible: next_flash -= dt; if next_flash < 0.: next_flash = randf_range(9., 28.); flash = 1.; boom = randf_range(.8, 5.)
+	if storm > 0. and rain > .3 and g.playing and not g.hud.busy(): next_flash -= dt; if next_flash < 0.: next_flash = randf_range(9., 28.); flash = 1.; boom = randf_range(.8, 5.)
 	if boom > 0.: boom -= dt; if boom <= 0.: thunder.volume_db = randf_range(-14., -5.); thunder.pitch_scale = randf_range(.8, 1.1); thunder.play()
 static func hexc(h: int) -> Color: return Color.hex((h << 8) | 255)
 func put(k: String, v): RenderingServer.global_shader_parameter_set(k, v)

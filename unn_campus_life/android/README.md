@@ -18,6 +18,8 @@ The same campus, student and vehicles as the browser game in `../game`, as an ap
 - `-s res://tests/cost.gd`: time taken by each part of the game's own code
 - `-s res://tests/touch.gd` plays with simulated fingers; `-s res://tests/look.gd -- <folder> library,sedan,drive` takes pictures. Both need a screen (`xvfb-run`). Add `--rendering-driver opengl3_es` to use the phone's graphics mode.
 
+- `tests/online.gd` (two copies at once) and `tests/friends.gd` (pictures) check playing together; see `../server/README.md`
+
 ## Making the APK
 Needs the Godot export templates, Java, and an "Android SDK" folder holding `platform-tools/adb` and `build-tools/<version>/apksigner` (links to the Ubuntu packages are enough). Set both paths in Godot's editor settings, set `GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `_USER` (unn) and `_PASSWORD`, raise `version/code` in `export_presets.cfg`, then `godot --headless --path . --export-release Android out.apk`.
 

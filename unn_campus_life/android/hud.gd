@@ -8,7 +8,7 @@ var stick := Vector2.ZERO; var run := false; var jump := false; var sink := fals
 var font: Font; var bold: Font
 var stick_at := Vector2.ZERO; var stick_id := -1; var look_id := -1; var held := {} # finger -> button name
 var pads := {} # button name -> [middle, radius, label]
-var clock := 0.; var place_name := ""; var note := ""; var mini: TextureRect; var menu: Control; var start: Control; var bar := 0.; var quality: Label; var sky_now: Label; var big: Control; var tip := 9.; var bench_by := false; var picking := false # picking: the list of moves is open
+var clock := 0.; var place_name := ""; var note := ""; var mini: TextureRect; var menu: Control; var start: Control; var bar := 0.; var quality: Label; var sky_now: Label; var big: Control; var tip := 9.; var bench_by := false; var picking := false; var saying := false; var page: Page # picking: the list of moves is open. saying: the list of phrases. page: playing together
 var keyed := false; var down := {} # keys and gamepad buttons being held
 
 func _ready():
@@ -18,7 +18,7 @@ func _ready():
 	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: th.set_color(c, "Button", CREAM)
 	th.set_color("font_color", "Label", CREAM); theme = th
 	mini = TextureRect.new(); mini.texture = load("res://art/map.jpg"); mini.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; mini.size = Vector2(168, 168); mini.mouse_filter = MOUSE_FILTER_IGNORE; var m := ShaderMaterial.new(); m.shader = load("res://shaders/mini.gdshader"); mini.material = m; mini.show_behind_parent = true; mini.visible = false; add_child(mini)
-	make_start(); make_menu(); get_viewport().size_changed.connect(layout); layout()
+	make_start(); make_menu(); page = Page.new(self); add_child(page); get_viewport().size_changed.connect(layout); layout()
 
 func text(s: String, size_px: int, f: Font = null) -> Label:
 	var l := Label.new(); l.text = s; l.add_theme_font_size_override("font_size", size_px); if f: l.add_theme_font_override("font", f)
@@ -32,16 +32,17 @@ func make_start():
 	start = Control.new(); start.set_anchors_and_offsets_preset(PRESET_FULL_RECT); add_child(start); var s := shade(GREEN); s.name = "shade"; start.add_child(s)
 	var v := VBoxContainer.new(); v.name = "v"; v.set_anchors_and_offsets_preset(PRESET_LEFT_WIDE); v.offset_left = 70; v.offset_right = 690; v.offset_top = 60; v.offset_bottom = -30; v.alignment = BoxContainer.ALIGNMENT_CENTER; v.add_theme_constant_override("separation", 16); start.add_child(v)
 	v.add_child(text("UNN Campus Life", 68, bold)); var t := text("Left thumb moves, right thumb looks around. Push the stick a little to walk, fully to jog. Jump also takes you over hedges and low walls. Tap Moves to sit, wave, phone or dance. Stand beside a parked car, bus or keke and tap Drive." if OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios") else "W A S D to move, Shift to run, Space to jump or climb, C to crouch or roll, E to drive or sit, G for moves, V for the view. Hold the mouse button to look around. F11 for full screen. A gamepad works too.", 23); t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; v.add_child(t)
-	var b := button("Loading the campus...", play); b.name = "go"; b.disabled = true; b.add_theme_font_size_override("font_size", 30); var sb := StyleBoxFlat.new(); sb.bg_color = EARTH; sb.set_corner_radius_all(14); sb.content_margin_top = 16; sb.content_margin_bottom = 12; b.add_theme_stylebox_override("normal", sb); b.add_theme_stylebox_override("hover", sb); b.add_theme_stylebox_override("disabled", sb); b.add_theme_color_override("font_disabled_color", CREAM); v.add_child(b)
+	var b := button("Loading the campus...", play); b.name = "go"; b.disabled = true; b.add_theme_font_size_override("font_size", 30); var sb := StyleBoxFlat.new(); sb.bg_color = EARTH; sb.set_corner_radius_all(14); sb.content_margin_top = 16; sb.content_margin_bottom = 12; b.add_theme_stylebox_override("normal", sb); b.add_theme_stylebox_override("hover", sb); b.add_theme_stylebox_override("disabled", sb); b.add_theme_color_override("font_disabled_color", CREAM); v.add_child(b); var o := button("Play together", func(): page.open()); o.name = "online"; o.visible = false; v.add_child(o)
 	var c := text("Map data © OpenStreetMap contributors (ODbL). Some features traced from Esri World Imagery. A student project, not an official University of Nigeria product. Full credits are in the menu.", 16); c.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; c.modulate.a = .85; v.add_child(c)
+func busy() -> bool: return menu.visible or page.visible
 func loading(f: float): bar = f; queue_redraw(); start.get_node("v/go").text = "Loading the campus... %d%%" % int(f * 100)
-func ready_to_play(): stage = 1; bar = 1.; queue_redraw(); var b: Button = start.get_node("v/go"); b.disabled = false; b.text = "Start"; start.get_node("shade").color = Color(GREEN, .62); game.apply_reach()
+func ready_to_play(): stage = 1; bar = 1.; queue_redraw(); var b: Button = start.get_node("v/go"); b.disabled = false; b.text = "Start"; start.get_node("v/online").visible = true; start.get_node("shade").color = Color(GREEN, .62); game.apply_reach()
 func play(): stage = 2; game.playing = true; start.visible = false; mini.visible = true; game.apply_reach(); game.ambience(); game.cam_d = 4.3; clock = 9.; tip = 0.; game.hold = 4.; game.free_spot(); layout()
 
 func make_menu():
 	menu = Control.new(); menu.set_anchors_and_offsets_preset(PRESET_FULL_RECT); menu.visible = false; add_child(menu); menu.add_child(shade(Color(GREEN, .93)))
 	var sc := ScrollContainer.new(); sc.set_anchors_and_offsets_preset(PRESET_FULL_RECT); sc.offset_left = 60; sc.offset_right = -60; sc.offset_top = 24; sc.offset_bottom = -20; menu.add_child(sc); var v := VBoxContainer.new(); v.size_flags_horizontal = SIZE_EXPAND_FILL; v.add_theme_constant_override("separation", 12); sc.add_child(v)
-	var top := HBoxContainer.new(); v.add_child(top); var h := text("Menu", 44, bold); h.size_flags_horizontal = SIZE_EXPAND_FILL; top.add_child(h); top.add_child(button("Back to campus", close_menu))
+	var top := HBoxContainer.new(); v.add_child(top); var h := text("Menu", 44, bold); h.size_flags_horizontal = SIZE_EXPAND_FILL; top.add_child(h); top.add_child(button("Play together", func(): menu.visible = false; page.open())); top.add_child(button("Back to campus", close_menu))
 	if OS.has_feature("pc"): top.add_child(button("Quit game", func(): game.save(); get_tree().quit()))
 	v.add_child(text("Go to", 26)); var g := HFlowContainer.new(); g.name = "places"; g.add_theme_constant_override("h_separation", 10); g.add_theme_constant_override("v_separation", 10); v.add_child(g); menu.set_meta("places", g)
 	sky_now = text("Time and weather", 26); v.add_child(sky_now); var tm := HFlowContainer.new(); tm.add_theme_constant_override("h_separation", 10); v.add_child(tm)
@@ -61,6 +62,7 @@ func travel(p: Array):
 	game.go(p[1], p[2], p[3]); close_menu()
 func close_menu(): menu.visible = false; clock = 9.; game.hold = 3.; game.save(); queue_redraw()
 func back():
+	if page.visible: page.shut(); return
 	if stage != 2: return
 	if menu.visible: close_menu()
 	else: open_menu()
@@ -77,6 +79,8 @@ func layout():
 	elif game.drive: pads["gas"] = [Vector2(e.x - 100, e.y - 118), 74., "Gas"]; pads["brake"] = [Vector2(e.x - 262, e.y - 90), 58., "Brake"]; pads["use"] = [Vector2(e.x - 90, e.y - 268), 48., "Get out"]
 	else:
 		pads["run"] = [Vector2(e.x - 100, e.y - 112), 66., "Run"]; pads["jump"] = [Vector2(e.x - 245, e.y - 86), 52., "Jump"]; pads["crouch"] = [Vector2(e.x - 366, e.y - 66), 46., "Roll" if game.vel.length() > 2.2 else "Crouch"]; pads["moves"] = [Vector2(e.x - 88, e.y - 256), 46., "Moves"]
+		if game.net.on(): pads["say"] = [Vector2(e.x - 88, e.y - 358), 38., "Say"]
+		if saying: for i in Net.SAY.size(): pads["s:%d" % i] = [Vector2(e.x - 560 + (i % 4) * 118, e.y - 460 + (i / 4) * 112), 50., Net.SAY[i]]
 		if game.moves.rest != "": pads["use"] = [Vector2(e.x - 228, e.y - 222), 62., "Get up" if game.moves.rest in ["bench", "ground"] else "Stop"]
 		elif o: pads["use"] = [Vector2(e.x - 228, e.y - 222), 62., "Drive " + NAMES[o.type]]
 		elif bench_by: pads["use"] = [Vector2(e.x - 228, e.y - 222), 62., "Sit down"]
@@ -127,15 +131,21 @@ func press(k: String, now: bool): # one place for every key, gamepad button and 
 		"view": game.set_mode((game.mode + 1) % 3)
 		"menu": back()
 		"crouch": game.moves.crouch()
-		"moves": picking = not picking
-		_: if k.begins_with("m:"): picking = false; game.moves.do(k.substr(2))
+		"moves": picking = not picking; saying = false
+		"say": saying = not saying; picking = false
+		_:
+			if k.begins_with("m:"): picking = false; game.moves.do(k.substr(2))
+			if k.begins_with("s:"): saying = false; game.net.say(int(k.substr(2)))
 const KEYS := {KEY_SPACE: "jump", KEY_C: "crouch", KEY_CTRL: "crouch", KEY_E: "use", KEY_F: "use", KEY_ENTER: "use", KEY_V: "view", KEY_M: "menu", KEY_ESCAPE: "menu", KEY_G: "moves", KEY_SHIFT: "run", KEY_X: "sink"}
 const BUTTONS := {JOY_BUTTON_A: "jump", JOY_BUTTON_B: "crouch", JOY_BUTTON_X: "use", JOY_BUTTON_Y: "moves", JOY_BUTTON_BACK: "view", JOY_BUTTON_START: "menu", JOY_BUTTON_LEFT_SHOULDER: "run", JOY_BUTTON_LEFT_STICK: "run", JOY_BUTTON_RIGHT_SHOULDER: "sink"}
-func let_go(): stick = Vector2.ZERO; stick_id = -1; look_id = -1; held.clear(); down.clear(); jump = false; sink = false; gas = false; brake = false; run = false; picking = false; queue_redraw()
+func let_go(): stick = Vector2.ZERO; stick_id = -1; look_id = -1; held.clear(); down.clear(); jump = false; sink = false; gas = false; brake = false; run = false; picking = false; saying = false; queue_redraw()
 func hold_all():
 	for k in ["jump", "sink", "gas", "brake"]: set(k, held.values().has(k) or down.has(k))
 
 func _input(e: InputEvent):
+	if page.visible:
+		if e is InputEventKey and e.pressed and e.keycode == KEY_ESCAPE: page.shut(); get_viewport().set_input_as_handled()
+		return
 	if (e is InputEventKey and not e.echo) or e is InputEventJoypadButton:
 		var k: String = KEYS.get(e.physical_keycode, "") if e is InputEventKey else BUTTONS.get(e.button_index, "")
 		if e is InputEventKey and e.pressed and e.keycode == KEY_F11: DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN else DisplayServer.WINDOW_MODE_FULLSCREEN); return
@@ -162,7 +172,7 @@ func _input(e: InputEvent):
 					"jump", "sink", "gas", "brake": pass
 					_: press(k, true)
 				tip = maxf(tip, 6.); return
-			picking = false; if mini.visible and e.position.distance_to(mini.position + mini.size / 2.) < 84.: open_menu(); return
+			picking = false; saying = false; if mini.visible and e.position.distance_to(mini.position + mini.size / 2.) < 84.: open_menu(); return
 			if stick_id < 0 and e.position.x < get_viewport_rect().size.x * .42: stick_id = e.index; push_stick(e.position)
 			elif look_id < 0: look_id = e.index
 		else:
@@ -181,17 +191,32 @@ func push_stick(p: Vector2):
 func label(c: Vector2, s: String, px: int, k := CREAM):
 	var words := s.split(" ") if s.length() > 6 else PackedStringArray([s]); var y := c.y + px * .34 - (words.size() - 1) * px * .5
 	for w in words: draw_string(font, Vector2(c.x - 100, y), w, HORIZONTAL_ALIGNMENT_CENTER, 200, px, k); y += px
+func tags(): # names and words over other players
+	var c: Camera3D = game.cam
+	if game.net.my_word_t > 0. and game.mode == 0 and not game.drive: over(c, game.pos, game.z + 1.95, "", game.net.my_word, 0.)
+	for f in game.net.list: if f.here and not f.hidden and f.dist < 90.: over(c, f.p, f.z + (f.high + .4 if f.ride else 1.95 if f.body.clip != 8 else 1.2), f.name, f.word if f.word_t > 0. else "", f.dist)
+func over(c: Camera3D, p: Vector2, h: float, who: String, word: String, far: float):
+	var at := Vector3(p.x, h, -p.y); if c.is_position_behind(at) or (far > 3. and game.blocked(p.lerp(game.pos, .5), 1e9)): return
+	var q := c.unproject_position(at); var a := clampf((90. - far) / 25., 0., 1.); var px := roundi(lerpf(21., 15., minf(1., far / 50.)))
+	if who != "": draw_string_outline(font, q - Vector2(120, 0), who, HORIZONTAL_ALIGNMENT_CENTER, 240, px, 6, Color(GREEN, .8 * a)); draw_string(font, q - Vector2(120, 0), who, HORIZONTAL_ALIGNMENT_CENTER, 240, px, Color(GOLD, a))
+	if word != "": var w := font.get_string_size(word, 0, -1, 22).x + 26.; var b := StyleBoxFlat.new(); b.bg_color = Color(CREAM, .95 * a); b.set_corner_radius_all(12); draw_style_box(b, Rect2(q.x - w / 2., q.y - px - 44., w, 36)); draw_string(font, Vector2(q.x - w / 2. + 13., q.y - px - 18.), word, 0, -1, 22, Color(GREEN, a))
 func _draw():
 	if stage == 0: var s := get_viewport_rect().size; draw_rect(Rect2(0, s.y - 8, s.x * bar, 8), GOLD)
-	if stage != 2 or menu.visible: return
+	if stage != 2 or busy(): return
+	tags()
 	var r := safe(); draw_circle(stick_at, 88, Color(CREAM, .13)); draw_arc(stick_at, 88, 0, TAU, 48, Color(CREAM, .5), 3, true); draw_circle(stick_at + Vector2(stick.x, -stick.y) * 54., 36, Color(CREAM, .85))
 	for k in pads:
-		var p: Array = pads[k]; var on: bool = held.values().has(k) or (k == "run" and run) or (k == "crouch" and game.moves.duck) or (k == "moves" and picking) or (k == "m:" + game.moves.hand); draw_circle(p[0], p[1], GOLD if on else Color(EARTH, .92) if k == "use" or k.begins_with("m:") else Color(GREEN, .72)); draw_arc(p[0], p[1], 0, TAU, 40, Color(CREAM, .45), 2, true)
+		var p: Array = pads[k]; var on: bool = held.values().has(k) or (k == "run" and run) or (k == "crouch" and game.moves.duck) or (k == "moves" and picking) or (k == "say" and saying) or (k == "m:" + game.moves.hand); draw_circle(p[0], p[1], GOLD if on else Color(EARTH, .92) if k == "use" or k.begins_with("m:") or k.begins_with("s:") else Color(GREEN, .72)); draw_arc(p[0], p[1], 0, TAU, 40, Color(CREAM, .45), 2, true)
 		if k == "menu": for y in [-9, 0, 9]: draw_line(p[0] + Vector2(-13, y), p[0] + Vector2(13, y), CREAM, 4)
 		else: label(p[0], p[2], 24 if p[1] > 45 else 19, GREEN if on else CREAM)
 	if pads.has("run") and game.mode != 2 and game.moves.wind < .995: draw_arc(pads.run[0], pads.run[1] + 7., -PI / 2., -PI / 2. + TAU * game.moves.wind, 40, Color(.9, .3, .2) if game.moves.tired else GOLD, 6, true)
 	var x := r.position.x + 104; var w := maxf(font.get_string_size(place_name, 0, -1, 25).x, font.get_string_size(note, 0, -1, 17).x) + 32; var box := StyleBoxFlat.new(); box.bg_color = Color(GREEN, .78); box.set_corner_radius_all(12); draw_style_box(box, Rect2(x, r.position.y + 18, w, 42 if note == "" else 66)); draw_string(font, Vector2(x + 16, r.position.y + 48), place_name, 0, -1, 25, CREAM); if note != "": draw_string(font, Vector2(x + 16, r.position.y + 73), note, 0, -1, 17, Color(CREAM, .9))
 	if game.drive and game.mode != 2: var v := str(roundi(absf(game.drive.v) * 3.6)); var c := Vector2(r.position.x + r.size.x / 2., r.end.y - 34); draw_string_outline(bold, c - Vector2(150, 0), v, HORIZONTAL_ALIGNMENT_CENTER, 300, 62, 10, Color(GREEN, .7)); draw_string(bold, c - Vector2(150, 0), v, HORIZONTAL_ALIGNMENT_CENTER, 300, 62, CREAM); draw_string_outline(font, c + Vector2(-100, 22), "km/h", HORIZONTAL_ALIGNMENT_CENTER, 200, 19, 6, Color(GREEN, .7)); draw_string(font, c + Vector2(-100, 22), "km/h", HORIZONTAL_ALIGNMENT_CENTER, 200, 19, CREAM)
 	var m := mini.position + mini.size / 2.; draw_set_transform(m, -game.yaw); draw_colored_polygon(PackedVector2Array([Vector2(15, 0), Vector2(-10, 10), Vector2(-5, 0), Vector2(-10, -10)]), Color(.66, .09, .18)); draw_set_transform(Vector2.ZERO)
+	for f in game.net.list:
+		var fp = f.p if f.here else f.far_at
+		if fp == null or f.hidden: continue
+		var o: Vector2 = (fp - game.pos) / 340. * mini.size.x; draw_circle(m + Vector2(o.x, -o.y).limit_length(80.), 5., GREEN); draw_circle(m + Vector2(o.x, -o.y).limit_length(80.), 4., GOLD)
 	var sky_line: String = game.weather.line(); var sw := font.get_string_size(sky_line, 0, -1, 17).x + 24.; var sb := StyleBoxFlat.new(); sb.bg_color = Color(GREEN, .78); sb.set_corner_radius_all(10); draw_style_box(sb, Rect2(r.end.x - 18. - sw, mini.position.y + 176., sw, 28)); draw_string(font, Vector2(r.end.x - 6. - sw, mini.position.y + 197.), sky_line, 0, -1, 17, CREAM)
+	if game.net.state != "off": var n: String = "Online: %d player%s" % [game.net.list.size() + 1, "" if game.net.list.is_empty() else "s"] if game.net.on() else game.net.says; var nw := font.get_string_size(n, 0, -1, 17).x + 24.; draw_style_box(sb, Rect2(r.end.x - 18. - nw, mini.position.y + 210., nw, 28)); draw_string(font, Vector2(r.end.x - 6. - nw, mini.position.y + 231.), n, 0, -1, 17, GOLD)
 	if tip < 6.: label(Vector2(stick_at.x, stick_at.y - 112), "Move", 21); label(Vector2(r.position.x + r.size.x * .6, r.position.y + r.size.y * .5), "Drag here to look around", 21)

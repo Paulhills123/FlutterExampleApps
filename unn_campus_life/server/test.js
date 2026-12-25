@@ -1,0 +1,19 @@
+// Checks the server's rules, then puts 80 pretend players on it for 12 seconds and measures the traffic. Run: npm test
+const { spawn } = require('child_process'), WebSocket = require('ws'); const PORT = 18231, wait = t => new Promise(r => setTimeout(r, t)); let bad = 0;
+const ok = (n, k, more = '') => { console.log(k ? 'ok   ' : 'FAIL ', n, more); if (!k) bad++; };
+const player = o => new Promise(r => { const w = new WebSocket(`ws://127.0.0.1:${PORT}`), p = { w, text: [], near: new Set(), bytes: 0, far: 0, shut: false }; w.on('open', () => { if (o) w.send(JSON.stringify({ t: 'hi', v: 1, world: '1', look: [0, 0], ...o })); setTimeout(() => r(p), 60); }); w.on('error', () => {}); w.on('close', () => { p.shut = true; }); w.on('message', (d, b) => { p.bytes += d.length; if (!b) return p.text.push(JSON.parse(d)); if (d[0] === 2) return p.far++; for (let i = 1; i < d.length; i += 18) { p.near.add(d.readUInt16LE(i)); p.x = d.readFloatLE(i + 2); } }); });
+const at = (p, x, y) => { const b = Buffer.alloc(16); b.writeFloatLE(x, 0); b.writeFloatLE(y, 4); p.w.send(b); };
+(async () => {
+  const s = spawn(process.execPath, ['server.js'], { cwd: __dirname, env: { ...process.env, PORT }, stdio: 'inherit' }); await wait(500);
+  const a = await player({ name: 'Ada' }), b = await player({ name: ' Paul <script>alert(1)</script>' }), c = await player({ name: 'fu ck', room: 'Lions' }), d = await player({ name: 'x', room: 'lions', world: '2' });
+  ok('joined', a.text[0].t === 'you' && b.text[0].players[0][1] === 'Ada'); ok('told about the newcomer, name cleaned', a.text[1]?.t === 'in' && !/[<>()]/.test(a.text[1].p[1]) && a.text[1].p[1].length <= 14, a.text[1]?.p[1]);
+  ok('a private room is apart', c.text[0].players.length === 0); ok('another version is refused', d.text[0].t === 'no' && d.shut);
+  at(a, 0, 0); at(b, 100, 0); await wait(400); ok('sees who is near', a.near.has(2) && b.near.has(1) && c.near.size === 0); a.near.clear(); at(b, 900, 0); await wait(400); ok('not who is far', !a.near.has(2)); await wait(3200); ok('but knows where', a.far > 0);
+  b.w.send(JSON.stringify({ t: 'say', k: 2 })); b.w.send(JSON.stringify({ t: 'say', k: 2 })); b.w.send(JSON.stringify({ t: 'say', k: 99 })); b.w.send('{{{'); b.w.send('null'); b.w.send(JSON.stringify({ t: 'say', k: 'hey' })); at(b, NaN, 1); at(b, Infinity, 1); await wait(200); ok('one phrase, rubbish ignored', a.text.filter(m => m.t === 'say').length === 1 && !b.shut);
+  const e = await player({ name: 'e' }); for (let i = 0; i < 60; i++) at(e, 1, 1); await wait(200); ok('a flood is cut off', e.shut); const f = await player({ name: 'f' }); f.w.send('x'.repeat(5000)); await wait(200); ok('a huge message is cut off', f.shut);
+  const q = await player(); q.w.send('hello'); b.w.close(); await wait(200); ok('leaving is told', a.text.some(m => m.t === 'out' && m.id === 2));
+  const g = new WebSocket(`ws://127.0.0.1:${PORT}`); g.on('error', () => {}); const all = []; for (let i = 0; i < 80; i++) all.push(player({ name: 'p' + i })); const l = await Promise.all(all); ok('81 players share 3 campuses at most', l.every(p => p.text[0]?.t === 'you'));
+  l.forEach(p => { p.bytes = 0; }); let t = 0; const go = setInterval(() => { t++; l.forEach((p, i) => at(p, (i % 10) * 20 + t * .4, i * 2)); }, 125); await wait(12000); clearInterval(go); const per = l.reduce((n, p) => n + p.bytes, 0) / l.length / 12; ok('light on data', per < 5000, `${(per / 1000).toFixed(1)} kB a second each with a crowded campus (${(per * 3600 / 1e6).toFixed(0)} MB an hour)`);
+  const u = process.platform === 'linux' ? require('fs').readFileSync(`/proc/${s.pid}/stat`, 'utf8').split(' ') : null; if (u) console.log('     processor time used by the server:', ((+u[13] + +u[14]) / 100).toFixed(2), 's');
+  console.log('problems:', bad); s.kill(); process.exit(bad ? 1 : 0);
+})();

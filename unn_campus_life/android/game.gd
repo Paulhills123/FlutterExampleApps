@@ -18,6 +18,7 @@ var weather: Weather; var dim := false; var clear := 1.; var heard := -1 # dim: 
 var clock := 0.; var squeeze := 1. # squeeze: below 1 on phones that struggle even at the lowest level
 var world: Node3D
 var hud: Hud
+var net: Net # playing together
 var sun: DirectionalLight3D
 var env: Environment
 var sky: ShaderMaterial
@@ -82,7 +83,7 @@ func setup():
 	tuft_mesh = st.commit(); tuft_mat = load("res://art/leaf_near.tres").duplicate(); tuft_mat.set_shader_parameter("sway", .12)
 	for n in ["engine", "birds", "night", "step1", "step2", "bump", "cloth", "voices"]: var a := AudioStreamPlayer.new(); a.stream = load("res://sound/%s.wav" % n); add_child(a); sound[n] = a
 	man.step_down.connect(func(): var a: AudioStreamPlayer = sound["step1" if randf() < .5 else "step2"]; a.volume_db = -20. + man.v * 1.4; a.pitch_scale = randf_range(.88, 1.1); a.play())
-	people = Crowd.new(self); traffic = Traffic.new(self, people); life = Life.new(self); weather = Weather.new(self); beasts = Animals.new(self); for n in [people, traffic, life, weather, beasts]: add_child(n)
+	net = Net.new(self); add_child(net); people = Crowd.new(self); traffic = Traffic.new(self, people); life = Life.new(self); weather = Weather.new(self); beasts = Animals.new(self); for n in [people, traffic, life, weather, beasts]: add_child(n)
 	var g: Array = campus.d.places[0]; pos = Vector2(g[1], g[2]); yaw = g[3]; face = yaw; z = campus.floor_at(pos.x, pos.y)
 	auto = cfg.get_value("s", "auto", true); set_level(cfg.get_value("s", "level", first_level()))
 
@@ -149,8 +150,8 @@ func _process(dt: float):
 	if not playing:
 		if hud.stage == 1: orbit(dt); return
 		return
-	if hud.menu.visible: return
-	dt = minf(dt, .06); watch(dt); clock += dt; RenderingServer.global_shader_parameter_set("clock", clock); var mv := step(dt); traffic.step(dt); people.step(dt); life.step(dt); beasts.step(dt); murmur(dt); aim(dt, true); show_man(dt, mv); grass(); lamps(); hud.tick(dt)
+	if hud.busy(): return
+	dt = minf(dt, .06); watch(dt); clock += dt; RenderingServer.global_shader_parameter_set("clock", clock); var mv := step(dt); traffic.step(dt); net.step(dt); people.step(dt); life.step(dt); beasts.step(dt); murmur(dt); aim(dt, true); show_man(dt, mv); grass(); lamps(); hud.tick(dt)
 	if drive:
 		var a: AudioStreamPlayer = sound.engine; if not a.playing: a.play()
 		a.pitch_scale = .7 + absf(drive.v) / rides[drive.o.type].top * 1.25 + (.12 if hud.gas else 0.); a.volume_db = -19. + (3. if hud.gas else 0.)
@@ -168,6 +169,7 @@ func near_rides() -> Array:
 	if around_at.distance_squared_to(pos) > 9.: around_at = pos; around = parked.filter(func(o): return o.p.distance_squared_to(pos) < 196.)
 	if not traffic: return around
 	var l := around.duplicate(); for r in traffic.rides: if r.dist < 16.: l.append(r)
+	for f in net.cars(): if f.dist < 16.: l.append(f)
 	return l
 func keep_in(): pos.x = clampf(pos.x, campus.gx0 + 30., campus.gx0 + 2824.); pos.y = clampf(pos.y, campus.gy0 - 2180., campus.gy0 - 30.)
 
@@ -206,6 +208,7 @@ func reach():
 	near_rides(); if drive or mode == 2: return null
 	var best = null; var bd := 1.7
 	for o in around:
+		if o.gone: continue # a friend drives it
 		var e: Vector2 = (pos - o.p).rotated(-o.a).abs() - Vector2(o.hl, o.hw); var d := e.max(Vector2.ZERO).length(); if d < bd: bd = d; best = o
 	return best
 func board(o: Dictionary):

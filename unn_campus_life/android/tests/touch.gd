@@ -23,6 +23,11 @@ func run():
 		var e := InputEventKey.new(); e.physical_keycode = k[0]; e.pressed = true; Input.parse_input_event(e); var from: Vector2 = g.pos; await wait(25); check(k[1], g.pos.distance_to(from) > .8); e = InputEventKey.new(); e.physical_keycode = k[0]; Input.parse_input_event(e); await wait(20); check("and stops", g.vel.length() < .5)
 	var ck := InputEventKey.new(); ck.physical_keycode = KEY_C; ck.pressed = true; Input.parse_input_event(ck); await wait(3); check("C crouches", g.moves.duck); g.moves.crouch()
 	await tap(h.pads.menu[0]); check("menu opens", h.menu.visible); await wait(3); var pl: Control = h.menu.get_meta("places"); await tap(pl.get_child(5).get_global_rect().get_center()); check("place button: " + h.place_name, not h.menu.visible and g.pos.distance_to(p) > 100.)
+	await tap(h.pads.menu[0]); await wait(3); var pt: Button; for q in h.menu.find_children("*", "Button", true, false): if q.text == "Play together": pt = q
+	await tap(pt.get_global_rect().get_center()); await wait(2); check("play together opens", h.page.visible and not h.menu.visible); await tap(h.page.shirts.get_child(4).get_global_rect().get_center()); check("shirt chosen", g.cfg.get_value("net", "look", [0, 0])[1] == 4); await tap(h.page.box.get_child(0).get_child(1).get_global_rect().get_center()); check("and closes", not h.busy())
+	g.net.state = "on"; await wait(2); await tap(h.pads.say[0]); await wait(2); var no := []
+	for a in h.pads: for q in h.pads: if a < q and h.pads[a][0].distance_to(h.pads[q][0]) < h.pads[a][1] + h.pads[q][1]: no.append(a + "/" + q)
+	check("phrases open, none on top of another %s" % [no], h.saying and no.is_empty() and h.pads.has("s:7")); h.saying = false; g.net.state = "off"; await wait(2)
 	h.back(); check("phone back button opens menu", h.menu.visible); h.back(); check("and closes it", not h.menu.visible)
 	for o in g.parked: if o.type == "sedan": g.go(o.p.x - sin(o.a) * 1.6, o.p.y + cos(o.a) * 1.6, o.a); await wait(3); if g.reach() == o: break
 	check("Drive button shows", h.pads.has("use")); await tap(h.pads.use[0]); check("in the car", g.drive != null); await wait(3); p = g.pos; finger(2, h.pads.gas[0], true); await wait(40); check("drives %.1f m, %.0f km/h" % [g.pos.distance_to(p), g.drive.v * 3.6], g.pos.distance_to(p) > 1.); finger(2, h.pads.gas[0], false); await wait(3); check("gas released", not h.gas)

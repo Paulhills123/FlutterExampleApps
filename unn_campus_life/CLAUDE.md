@@ -23,6 +23,11 @@ Goal: an open-world game about student life at the University of Nigeria, Nsukka
 - Walls: `facade()` in `main.js` paints one 3.6 m bay per style. In the app the glass sits 16 cm inside the wall; if a window moves in the picture, change `WIN` in `tools/export_android.js` and `hole` in `android/shaders/world.gdshader` too. A building on a steep slope gets lower floors with windows on its open side (a guess).
 - Keep it light: about 100 draws at "Smoothest", under 300 at level 5 of 6. No single step of the game's own code should take over 1 millisecond here.
 
+## Playing together (version 0.9.7)
+- `server/README.md` explains it all. `android/net.gd` is the app's side. `server/online.json` holds the address of the internet server; empty means it is not switched on. Playing on one Wi-Fi or hotspot needs no server.
+- Words are ready phrases only. Do not add free chat without a way to report and moderate, as students of any age may play.
+- Every online player is drawn by `crowd.gd` (5 bodies, 14 shirts). The player still sees their own old student body, whatever look they chose for others.
+
 ## `game/campus.json`
 Local metres: x is east, y is north. Origin is longitude 7.4073165, latitude 6.864522. In three.js a point is (x, height, -y).
 Coordinates in flat arrays are in tenths of a metre: [x1, y1, x2, y2, ...]. `gates[].p`, `gs`, `gx0`, `gy0`, `gw` and `gh` are in whole metres.
@@ -97,5 +102,5 @@ Finish and test one stage before starting the next: (1) correct buildings from p
 ## Good next steps
 1. Replace the Main Gate, library, a hostel and a staff house with models based on Paul's photos.
 2. Add interiors for a hostel room and a lecture hall.
-3. Online play: needs a small server that every player connects to. Nothing for it exists yet.
+3. Online play works (see above). Next: ride along in a friend's car, races, the chosen look for the player's own body.
 4. Students and traffic exist in the app (`crowd.gd`, `traffic.gd`). Next: a day clock and simple daily goals (lectures, food, money, energy).
