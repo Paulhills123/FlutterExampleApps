@@ -97,15 +97,19 @@ function ground({ D, roads, pts, ribbon, strip, kerb, at }) {
   });
   const crossed = (x, y, own, gap) => (near.get(key(x, y)) || []).some(([r, a, c]) => r != own && segDist(x, y, a, c) < r.w / 2 + gap);
   const park = D.park.map(pts), inPark = (x, y) => park.some(p => { const cx = (p[0][0] + p[2][0]) / 2, cy = (p[0][1] + p[2][1]) / 2; return Math.hypot(x - cx, y - cy) < Math.hypot(p[0][0] - cx, p[0][1] - cy) + 1; });
+  // no kerbs or lines across the Main Gate fountain square, and a gap in the kerb where a yard opens to the road
+  const g0 = D.gates[0], c0 = Math.cos(g0.a), s0 = Math.sin(g0.a), openAt = (x, y) => { const X = x - g0.p[0], Y = y - g0.p[1], u = X * c0 + Y * s0, v = -X * s0 + Y * c0; return u > 9 && u < 61 && Math.abs(v) < 10.4 || Landmarks.gaps.some(q => x > q[0] && x < q[1] && y > q[2] && y < q[3]); };
   for (const r of tar) {
     const main = r.w >= 7;
     if (main) {
       // kerb blocks 1.6 m long, painted in turn, missing wherever another road or a car park joins
       along(r.p, 1.6).forEach(([x, y, h], i) => {
         const c = Math.cos(h), s = Math.sin(h);
-        for (const e of [-1, 1]) { const o = e * (r.w / 2 + .1), px = x - s * o, py = y + c * o; if (crossed(px, py, r, .5) || inPark(px, py) || at(px, py) || D.gates.some(g => Math.hypot(g.p[0] - px, g.p[1] - py) < 9)) continue; kerb(px, py, h, 1.6, i % 2); }
+        for (const e of [-1, 1]) { const o = e * (r.w / 2 + .1), px = x - s * o, py = y + c * o; if (crossed(px, py, r, .5) || inPark(px, py) || at(px, py) || openAt(px, py) || D.gates.some(g => Math.hypot(g.p[0] - px, g.p[1] - py) < 9)) continue; kerb(px, py, h, 1.6, i % 2); }
       });
-      along(r.p, 3).forEach(([x, y, h]) => { const c = Math.cos(h), s = Math.sin(h); for (const e of [-1, 1]) { const o = e * (r.w / 2 - .42), px = x - s * o, py = y + c * o; if (!crossed(px, py, r, .6)) strip([px - c * 1.5, py - s * 1.5], [px + c * 1.5, py + s * 1.5], .1, .22, 'mark'); } });
+      along(r.p, 3).forEach(([x, y, h]) => { const c = Math.cos(h), s = Math.sin(h); for (const e of [-1, 1]) { const o = e * (r.w / 2 - (r.fresh ? .6 : .42)), px = x - s * o, py = y + c * o; if (!crossed(px, py, r, .6) && !openAt(px, py)) strip([px - c * 1.5, py - s * 1.5], [px + c * 1.5, py + s * 1.5], r.fresh ? .15 : .1, .23, r.fresh ? 'gold' : 'mark'); } });
+      // white arrows, one to each side, on the roads renewed in 2026
+      if (r.fresh) along(r.p, 58).forEach(([x, y, h]) => { if (crossed(x, y, r, 7)) return; for (const e of [-1, 1]) { const X = x - Math.sin(h) * e * 1.6, Y = y + Math.cos(h) * e * 1.6, c = -e * Math.cos(h), s = -e * Math.sin(h), q = (u, v) => [X + c * u - s * v, Y + s * u + c * v]; strip(q(-1.5, 0), q(.7, 0), .16, .23, 'mark'); for (const k of [-1, 1]) strip(q(1.5, 0), q(.4, k * .5), .22, .23, 'mark'); } });
       // zebra crossings well away from junctions
       let last = -200, run = 0; along(r.p, 6).forEach(([x, y, h]) => {
         run += 6; if (run - last < 170 || crossed(x, y, r, 12)) return; last = run; const c = Math.cos(h), s = Math.sin(h);
@@ -113,7 +117,7 @@ function ground({ D, roads, pts, ribbon, strip, kerb, at }) {
       });
     }
     if (main) for (const [x, y, h] of along(r.p, 6)) {
-      if (crossed(x, y, r, 3)) continue; // keep junctions clear
+      if (crossed(x, y, r, 3) || openAt(x, y)) continue; // keep junctions clear
       const c = Math.cos(h), s = Math.sin(h); strip([x - c, y - s], [x + c, y + s], .14, .22, 'mark');
     }
   }
@@ -260,7 +264,7 @@ function place(C) {
   for (const [x, y, a, t, c] of Landmarks.cars) if (clear(x, y, 1.2)) park(t, x, y, a, c);
   for (const o of list) if (o.front) {
     const L = o.front[2], k = kind(o);
-    if (k == 'bungalow' && rnd() < .16) { const [x, y] = front(o, L * (.2 + rnd() * .6), 5); if (clear(x, y, 2.4)) park('car', x, y, facing(o) + PI / 2, PAINT[rnd() * 8 | 0]); }
+    if (k == 'bungalow' && rnd() < .16 && !Landmarks.noCars[o.id]) { const [x, y] = front(o, L * (.2 + rnd() * .6), 5); if (clear(x, y, 2.4)) park('car', x, y, facing(o) + PI / 2, PAINT[rnd() * 8 | 0]); }
     if (o.name && o.lv > 1) {
       for (let s = 4; s < L - 3; s += 3.2) if (rnd() < .3 && !Landmarks.noCars[o.id]) { const [x, y] = front(o, s, 13); if (clear(x, y, 2.4)) park('car', x, y, facing(o) + PI, PAINT[rnd() * 8 | 0]); }
       for (let s = 5; s < L - 3; s += 11) { const [x, y] = front(o, s, 3.4); if (clear(x, y, 1)) { benches.push({ x, y, z: hz(x, y), a: facing(o) + PI / 2 }); claim(x, y, 1.2, .75); } }

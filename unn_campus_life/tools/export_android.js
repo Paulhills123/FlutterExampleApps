@@ -43,12 +43,12 @@ function inPage() {
     const l = Math.max(0, LAYER.indexOf(b.m));
     for (let i = 0; i < b.p.length / 9; i++) {
       const P = [0, 1, 2].map(k => b.p.slice(i * 9 + k * 3, i * 9 + k * 3 + 3)), a = new T.Vector3(...P[0]), e = new T.Vector3(...P[1]).sub(a), f = new T.Vector3(...P[2]).sub(a), area = e.cross(f).length() / 2; if (area < 1e-5) continue;
-      const cx = (P[0][0] + P[1][0] + P[2][0]) / 3, cy = -(P[0][2] + P[1][2] + P[2][2]) / 3, o = out((l == 0 && (area < .9 || b.m == 'kerb') ? 'fine_' : 'main_') + sq(cx, cy));
+      const cx = (P[0][0] + P[1][0] + P[2][0]) / 3, cy = -(P[0][2] + P[1][2] + P[2][2]) / 3, o = out((l == 0 && b.m != 'statue' && (area < .9 || b.m == 'kerb') ? 'fine_' : 'main_') + sq(cx, cy));
       o.t(...[0, 1, 2].map(k => o.v(P[k], b.n.slice(i * 9 + k * 3, i * 9 + k * 3 + 3), (l == 13 ? [b.u[i * 6 + k * 2] / 4, -b.u[i * 6 + k * 2 + 1] / 4] : [b.u[i * 6 + k * 2], 1 - b.u[i * 6 + k * 2 + 1]]), b.c.slice(i * 9 + k * 3, i * 9 + k * 3 + 3), l)));
     }
   }
   // ---- ground layers. alpha: 1 tar, 2 earth, 3 grass, 4 concrete, 5 paint, 6 water
-  const KIND = { path: 2, tar: 1, dirt: 2, foot: 2, edge: 4, court: 4, grass: 3, lawn: 3, track: 2, water: 6, mark: 5, pave: 4 };
+  const KIND = { path: 2, tar: 1, dirt: 2, foot: 2, edge: 4, court: 4, grass: 3, lawn: 3, track: 2, water: 6, mark: 5, pave: 4, fresh: 1, gold: 5, block: 4 };
   for (const k in LG) { const c = new T.Color(lay[k]), a = LG[k]; for (let i = 0; i < a.length; i += 9) { const cx = (a[i] + a[i + 3] + a[i + 6]) / 3, cy = -(a[i + 2] + a[i + 5] + a[i + 8]) / 3, o = out('lay_' + sq(cx, cy)); const ax = a[i + 3] - a[i], az = a[i + 5] - a[i + 2], bx = a[i + 6] - a[i], bz = a[i + 8] - a[i + 2], up = az * bx - ax * bz > 0, id = [0, 3, 6].map(q => o.v([a[i + q], a[i + q + 1], a[i + q + 2]], [0, 1, 0], [0, 0], [c.r, c.g, c.b], KIND[k])); up ? o.t(...id) : o.t(id[0], id[2], id[1]); } }
   // ---- terrain squares
   { const G = D.gs, n = SQ / G, Z = (i, j) => D.z[Math.min(D.ny - 1, Math.max(0, i)) * D.nx + Math.min(D.nx - 1, Math.max(0, j))] / 10;
@@ -129,7 +129,7 @@ function inPage() {
   const start = [0], items = []; for (const l of lists) { items.push(...l); start.push(items.length); }
   // solid[] : 0 free, 1 road or paved, 2 inside a building. One value per 1.25 m
   // no grass on the paved and earth yards
-  const yard = Landmarks.ground.filter(g => g[2] != 'lawn').map(g => g[0]), bareG = (x, y) => yard.some(p => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > y) != (p[j][1] > y) && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; return c; });
+  const yard = Landmarks.ground.filter(g => g[2] != 'lawn').map(g => g[0]).concat([[[8, -4], [16, -11], [62, -11], [62, 11], [16, 11], [8, 4]].map(([u, v]) => { const g = D.gates[0], c = Math.cos(g.a), s = Math.sin(g.a); return [g.p[0] + u * c - v * s, g.p[1] + u * s + v * c]; })]), bareG = (x, y) => yard.some(p => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > y) != (p[j][1] > y) && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; return c; });
   const RS = 1.25, rw = Math.floor(2884.7 / RS), rh = Math.floor(2240.4 / RS), solid = new Uint8Array(rw * rh); const gi = X.green;
   for (let j = 0; j < rh; j++) for (let i = 0; i < rw; i++) { const x = D.gx0 + (i + .5) * RS, y = D.gy0 - (j + .5) * RS; solid[j * rw + i] = at(x, y) ? 2 : busy(x, y) ? 1 : gi(x, y) && !bareG(x, y) ? 3 : 0; }
   const B = list.map(o => ({ id: o.id, n: o.name || '', k: D.cats[o.cat], lv: o.lv, known: o.known, x: o.x, y: o.y, a: o.area, r: o.r.flat(), dep: o.dep || [] }));
