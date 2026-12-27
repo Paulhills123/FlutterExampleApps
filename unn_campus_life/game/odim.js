@@ -6,8 +6,8 @@
 //   The road               UNN's own news page of 14 December 2026 shows how its renewed roads look: dark new tar, yellow edge lines, white dashes and
 //                          arrows, black and white kerbs. A public post says the way from Engineering to Odim gate is being resurfaced. That this road
 //                          has the same paint and kerbs, and that the work reaches back to ICT, is a GUESS.
-//   Odim gate              look from a captioned photo on vicilook.com (2020). The spot is LIKELY: the one road past Jimbaz and Engineering leaves the campus
-//                          here, and a video caption names those two on the way from the gate. The guard room stands where the side street leaves room.
+//   Odim gate              look from a captioned photo on vicilook.com (2020). The spot is SURE: Paul confirmed that the gate is at the end of
+//                          the straight road past Jimbaz and Engineering. The guard room stands where the side street leaves room.
 (() => {
 const L = Landmarks, PI = Math.PI, R4 = (x0, x1, y0, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], flat = p => p.flat().map(v => Math.round(v * 10));
 const WAY = [
@@ -26,7 +26,7 @@ L.prepare = D => {
   const row = id => D.b.find(r => r[0] == id), set = (id, s, name, cat) => { const r = row(id), X = s.map(p => p[0]), Y = s.map(p => p[1]); r[6] = flat(s); r[7] = []; r[8] = []; r[9] = 0; if (name) r[1] = name; if (cat != null) r[2] = cat; r[10] = Math.round((Math.max(...X) - Math.min(...X)) * (Math.max(...Y) - Math.min(...Y))); };
   set('B0486', R4(114, 140.4, 309, 326), 'ICT Centre'); set('B0481', R4(75.6, 91.4, 301.4, 307.4)); set('B0483', R4(92, 102.4, 301.8, 307.4), 'ICT Centre, bank machines (ATM)'); set('B0482', R4(91.6, 100.4, 321.8, 327));
   D.b.push(['B1336', '', 3, 1, 0, 0, flat(R4(116, 138.6, 299.6, 309)), [], [], 0, 212, '']); // the lower part on its south side
-  const g = D.gates.find(g => Math.hypot(g.p[0] - GATE[0], g.p[1] - GATE[1]) < 3); g.n = 'Odim Gate (likely spot)'; g.p = [...GATE]; g.a = PI / 2; g.ok = 1;
+  const g = D.gates.find(g => Math.hypot(g.p[0] - GATE[0], g.p[1] - GATE[1]) < 3); g.n = 'Odim Gate'; g.p = [...GATE]; g.a = PI / 2; g.ok = 1;
   // level ground under the ICT yard, as the paving is flat in the photo
   for (let i = 0; i < D.ny; i++) for (let j = 0; j < D.nx; j++) { const x = D.gx0 + j * D.gs, y = D.gy0 - i * D.gs, d = Math.hypot(Math.max(76 - x, 0, x - 142), Math.max(300 - y, 0, y - 332)); if (d < 6) { const t = d / 6, k = i * D.nx + j; D.z[k] = 45 + (D.z[k] - 45) * t * t * (3 - 2 * t); } }
 };
@@ -81,7 +81,7 @@ L.yards = T => {
     for (const [a, b] of [[[103, 331], [141, 331]], [[141, 331], [141, 299]], [[102.5, 302.4], [116, 302.4]]]) { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(l / 4), an = Math.atan2(b[1] - a[1], b[0] - a[0]); for (let i = 0; i < n; i++) { const t = (i + .5) / n, x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t, z = hz(x, y), G = buf('flat', x, y); box(G, x, y, z - .8, z + 2.1, l / n + .05, .2, an, wh); box(G, x, y, z + 2.1, z + 2.2, l / n + .05, .32, an, col(0xb9b3a6)); } seg(a, b); } }
 };
 // ---------- Odim gate, seen from inside the campus: u to the east, v to the north, out of the campus
-L.gates = { 'Odim Gate (likely spot)'(T, bnd) {
+L.gates = { 'Odim Gate'(T, bnd) {
   const { buf, box, quad, tri, cap, col, hz, seg, ringSeg } = T, [X, Y] = GATE, F = buf('flat', X, Y), z = hz(X, Y), gn = col(0x1d3b33), bk = col(0x1b2221), pl = col(0x6f675c), wl = col(0x8f8069), cp = col(0xa7977c), P = (u, v) => [X + u, Y + v];
   const pillar = (u, h) => { const p = P(u, 0); ringSeg(box(F, ...p, z - 1, z + h, .62, .62, 0, pl)); box(F, ...p, z + h, z + h + .12, .78, .78, 0, cp); }; pillar(-4.5, 2.7); pillar(4.5, 2.95); pillar(6.3, 2.95);
   // the two leaves stand open: dark green sheet below, a quarter of a circle with rays, curls and spikes above

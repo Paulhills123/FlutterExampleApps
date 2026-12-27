@@ -69,7 +69,7 @@ Coordinates in flat arrays are in tenths of a metre: [x1, y1, x2, y2, ...]. `gat
 - `game/odim.js` (version 0.9.8) adds the ICT Centre, the renewed road to Odim gate and Odim gate to `landmarks.js`. Its first lines give the sources:
   - ICT Centre: B0486, facing west. SURE (captioned 2020 photo and the roof seen from above agree). Sides and back are a GUESS. The bank's logo and the crest on the real front are left out.
   - The road: 7 m, dark new tar, yellow edge lines, arrows, kerbs, after UNN's news page of 14 December 2026. That this road has that same paint, and where the work starts and ends, is a GUESS. The names "ICT road" and "Odim lane" are Paul's words, not official.
-  - Odim gate at (168, 945): the look is from a 2020 photo, the spot is LIKELY. It may have been rebuilt since.
+  - Odim gate at (168, 945): the spot is SURE (Paul confirmed it: the end of the straight road past Jimbaz and Engineering), the look is from a 2020 photo. It may have been rebuilt since.
   - Open street-level sites (Panoramax, KartaView, Mapillary) gave nothing usable for UNN in December 2026.
 - Nnamdi Azikiwe Library (B0713): 3 visible floors, cream walls behind a blue sun-shade grid, two courtyards, white and green fence, tall narrow trees in front.
 - Faculty of Arts (B0797, B0798): 4 floors, red-brown concrete, deep vertical fins, wide sloping canopy at the roof.
