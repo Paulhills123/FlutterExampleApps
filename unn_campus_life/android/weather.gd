@@ -8,12 +8,12 @@ const HOURS := [8., 12.6, 17.7, 21.5] # Morning, Noon, Evening, Night
 const KINDS := {"Sunny": [.12, 0., 0., 0.], "Cloudy": [.9, 0., 0., 0.], "Rain": [1., .65, 0., 0.], "Storm": [1., 1., 0., 1.], "Harmattan": [.15, 0., .8, 0.]} # cloud, rain, haze, thunder
 # How the sky looks at each height of the sun, in degrees: sky above, sky at the horizon, sun colour, sun strength, light from the sky, light from the ground
 const LOOKS := [
-	[-14., 0x0b1630, 0x1d2c48, 0xff8a45, 0., Color(.075, .095, .155), Color(.045, .05, .07)],
-	[-6., 0x1b2d58, 0x6b5b72, 0xff8a45, 0., Color(.16, .17, .245), Color(.10, .09, .10)],
-	[0., 0x486898, 0xe0a27c, 0xff8a45, .3, Color(.28, .27, .33), Color(.19, .14, .11)],
-	[9., 0x5b7db4, 0xf0c597, 0xffa65c, .8, Color(.34, .33, .39), Color(.25, .18, .13)],
-	[28., 0x4d8fd0, 0xcfdde0, 0xffe6bf, .9, Color(.36, .41, .48), Color(.25, .20, .15)],
-	[60., 0x3f86d2, 0xc9dbe2, 0xfff6e4, 1., Color(.36, .42, .49), Color(.27, .22, .17)]]
+	[-14., 0x0d1c44, 0x24385f, 0xff8a45, 0., Color(.24, .30, .47), Color(.13, .15, .21)],
+	[-6., 0x20387a, 0x9a6a78, 0xff8a45, 0., Color(.31, .33, .47), Color(.20, .17, .19)],
+	[0., 0x3f69b0, 0xf39a5c, 0xff7a32, .75, Color(.31, .31, .42), Color(.23, .16, .12)],
+	[9., 0x4579c4, 0xf7c283, 0xff9c48, 1.25, Color(.34, .36, .47), Color(.28, .19, .13)],
+	[28., 0x2f7fd4, 0xbfdcec, 0xffe6bf, 1.15, Color(.33, .41, .53), Color(.27, .20, .14)],
+	[60., 0x2475d6, 0xb4d8ee, 0xfff4e0, 1.18, Color(.33, .42, .54), Color(.28, .22, .16)]]
 var g: Node; var hour := -1.; var kind := "" # -1 and "": follow Nsukka
 var cloud := .3; var rain := 0.; var haze := 0.; var storm := 0.; var wet := 0. # what is seen now
 var real := {}; var tried := -1e9; var failed := ""; var rest := 60.; var dust := 0.; var ask_sky: HTTPRequest; var ask_dust: HTTPRequest
@@ -107,9 +107,9 @@ func _process(dt: float):
 	var wait := 600. if fresh() and failed == "" else rest; if unix() - tried > wait: ask()
 	var a := aim(); var s := minf(dt, .1) / 15.; cloud = move_toward(cloud, a[0], s); rain = move_toward(rain, a[1], s); haze = move_toward(haze, a[2], s); storm = a[3]
 	wet = move_toward(wet, 1. if rain > .05 else 0., dt / (30. if rain > .05 else 420.)); thunderclap(dt); since += dt; if since > .5 or flash > 0.: since = 0.; show_sky()
-	drops.visible = rain > .02 and g.hud.stage > 0; if drops.visible: drops.multimesh.visible_instance_count = int(1500. * (.25 + .75 * rain) * (.4 if g.level == 0 else .65 if g.level < 3 else 1.)); RenderingServer.global_shader_parameter_set("eye", g.cam.position)
+	drops.visible = rain > .02 and g.hud.stage > 0 and not g.indoors; if drops.visible: drops.multimesh.visible_instance_count = int(1500. * (.25 + .75 * rain) * (.4 if g.level == 0 else .65 if g.level < 3 else 1.)); RenderingServer.global_shader_parameter_set("eye", g.cam.position)
 	var on: bool = rain > .02 and g.playing and not g.hud.busy(); if on != noise.playing: noise.playing = on
-	noise.volume_db = lerpf(-30., -9., sqrt(rain))
+	noise.volume_db = lerpf(-30., -9., sqrt(rain)) - (9. if g.indoors else 0.)
 func thunderclap(dt: float): # one soft flash, never quick flicker, then the sound some seconds later
 	flash = maxf(0., flash - dt * 2.2)
 	if storm > 0. and rain > .3 and g.playing and not g.hud.busy(): next_flash -= dt; if next_flash < 0.: next_flash = randf_range(9., 28.); flash = 1.; boom = randf_range(.8, 5.)
@@ -139,7 +139,8 @@ func show_sky():
 	put("sky_high", v3(high)); put("sky_low", v3(low)); put("sky_glow", v3(glow)); put("sky_sun", d); put("sky_earth", v3(Color(.36, .27, .19).lerp(Color(.03, .03, .04), dark)))
 	put("sky_mix", Vector3(smoothstep(-4., -13., up) * (1. - thick) * (1. - haze), cloud, flash)); put("wet", Vector3(wet, rain, 1. + minf(1.3, rain + storm * .5 + (float(real.get("wind", 0.)) / 40. if kind == "" and fresh() else 0.))))
 	put("night", clampf(1. - smoothstep(-6., 4., up) + .25 * rain * day, 0., 1.)); put("amb_up", v3(au)); put("amb_down", v3(ad))
-	g.env.fog_light_color = low; g.env.ambient_light_color = Color(.36, .40, .52).lerp(Color(.66, .68, .70), day) * (1. - .2 * rain)
+	if g.fx: g.fx.grade(up, thick, rain, haze)
+	g.env.fog_light_color = low; g.env.ambient_light_color = Color(.62, .70, .95).lerp(Color(.66, .68, .70), day) * (1. - .2 * rain)
 	var h: ShaderMaterial = g.hills.material_override; h.set_shader_parameter("low", low); h.set_shader_parameter("high", low.lerp(Color(.05, .07, .12).lerp(Color(.30, .42, .33), day), .62 * (1. - .7 * maxf(rain, haze))))
 	var clear := (1. - .5 * rain) * (1. - .6 * haze); if absf(clear - g.clear) > .02: g.clear = clear; g.fog()
 	# what windows and cars mirror is drawn again only when the light has really changed, because that is slow

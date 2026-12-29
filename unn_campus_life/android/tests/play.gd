@@ -28,7 +28,7 @@ func run():
 		for type in ["sedan", "suv", "bus", "keke"]:
 			var l: Array = g.parked.filter(func(o): return o.type == type)
 			for i in 12:
-				var o: Dictionary = l[rng.randi() % l.size()]; g.board(o); n += 1; var worst := 0.; var s0 := far
+				var o: Dictionary = l[rng.randi() % l.size()]; g.board(o, true); n += 1; var worst := 0.; var s0 := far
 				for k in 20:
 					g.hud.gas = rng.randf() < .8; g.hud.brake = not g.hud.gas; g.hud.stick = Vector2(rng.randf_range(-1, 1), 0)
 					for j in 24:

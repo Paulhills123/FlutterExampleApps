@@ -24,10 +24,10 @@ func run():
 	var f: Net.Friend = net.list[0]; check("name and look", f.name == ("Paul" if a else "Ada b") and f.look == ([0, 1] if a else [3, 2]), [f.name, f.look]); await until(func(): return false, 1.)
 	if a: # walks, dances, speaks, drives, then goes away
 		var n: int = g.parked.find(car); net.say(2); g.moves.do("dance"); await until(func(): return false, 3.); g.moves.get_up(); await until(func(): return false, 1.)
-		g.hud.stick = Vector2(0, 1); g.hud.run = true; await until(func(): return false, 3.); g.hud.let_go(); g.go(car.p.x - sin(car.a) * 1.7, car.p.y + cos(car.a) * 1.7, car.a); await until(func(): return false, 1.); g.use(); check("sits in the car", g.drive != null)
+		g.hud.stick = Vector2(0, 1); g.hud.run = true; await until(func(): return false, 3.); g.hud.let_go(); g.go(car.p.x - sin(car.a) * 1.7, car.p.y + cos(car.a) * 1.7, car.a); await until(func(): return false, 1.); g.use(); check("sits in the car", await until(func(): return g.drive != null, 8.))
 		g.hud.gas = true; var from: Vector2 = g.pos
 		for i in 90: g.hud.gas = true; await process_frame
-		g.hud.gas = false; g.drive.v = 0.; await until(func(): return false, 2.); print("a drove ", g.pos.distance_to(from), " m, vehicle ", n); g.use(); await until(func(): return false, 3.); net.leave(); check("left", net.state == "off")
+		g.hud.gas = false; g.drive.v = 0.; await until(func(): return false, 2.); print("a drove ", g.pos.distance_to(from), " m, vehicle ", n); g.use(); check("gets out again", await until(func(): return g.drive == null and g.doors.on.is_empty(), 8.)); await until(func(): return false, 3.); net.leave(); check("left", net.state == "off")
 	else:
 		check("reads the words", await until(func(): return f.word == "Follow me", 6.)); check("sees dancing", await until(func(): return f.body.clip == 17, 6.)); var p := f.p; check("sees running", await until(func(): return f.body.clip == 11, 9.)); var worst := 0.; var last := f.p
 		for i in 40:

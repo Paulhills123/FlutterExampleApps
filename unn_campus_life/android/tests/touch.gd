@@ -30,7 +30,15 @@ func run():
 	check("phrases open, none on top of another %s" % [no], h.saying and no.is_empty() and h.pads.has("s:7")); h.saying = false; g.net.state = "off"; await wait(2)
 	h.back(); check("phone back button opens menu", h.menu.visible); h.back(); check("and closes it", not h.menu.visible)
 	for o in g.parked: if o.type == "sedan": g.go(o.p.x - sin(o.a) * 1.6, o.p.y + cos(o.a) * 1.6, o.a); await wait(3); if g.reach() == o: break
-	check("Drive button shows", h.pads.has("use")); await tap(h.pads.use[0]); check("in the car", g.drive != null); await wait(3); p = g.pos; finger(2, h.pads.gas[0], true); await wait(40); check("drives %.1f m, %.0f km/h" % [g.pos.distance_to(p), g.drive.v * 3.6], g.pos.distance_to(p) > 1.); finger(2, h.pads.gas[0], false); await wait(3); check("gas released", not h.gas)
-	await tap(h.pads.use[0]); check("gets out", g.drive == null and not g.campus.inside(g.pos.x, g.pos.y)); var seen := []
+	check("Drive button shows", h.pads.has("use")); await tap(h.pads.use[0]); for i in 260: if g.drive == null: await wait(1)
+	check("in the car", g.drive != null); await wait(3); p = g.pos; finger(2, h.pads.gas[0], true); await wait(40); check("drives %.1f m, %.0f km/h" % [g.pos.distance_to(p), g.drive.v * 3.6], g.pos.distance_to(p) > 1.); finger(2, h.pads.gas[0], false); await wait(3); check("gas released", not h.gas)
+	await tap(h.pads.use[0]); for i in 260: if g.drive or not g.doors.on.is_empty(): await wait(1)
+	check("gets out", g.drive == null and not g.campus.inside(g.pos.x, g.pos.y)); var seen := []
+	var home = null; for hb in g.campus.d.buildings: if hb.n == "Nkrumah": home = hb
+	var door: Array = Rooms.doors_of(home)[1]; var o2 := Vector2(door[1].y, -door[1].x); g.go(door[0].x + o2.x * 1.4, door[0].y + o2.y * 1.4, (-o2).angle()); await wait(20)
+	check("Enter button shows", h.pads.has("use") and h.pads.use[2] == "Enter"); await tap(h.pads.use[0]); for i in 90: if g.indoors == null or g.passing: await wait(1)
+	check("inside the hostel", g.indoors != null and g.campus.room != null); var ip: Vector2 = g.pos; h.stick = Vector2(0, 1); await wait(30); h.let_go(); check("walks inside", g.pos.distance_to(ip) > .5); g.pos = g.indoors.to(0., 1.2); await wait(20)
+	check("Go out button shows", h.pads.has("use") and h.pads.use[2] == "Go out"); await tap(h.pads.use[0]); for i in 60: if g.indoors or g.passing: await wait(1)
+	check("outside again", g.indoors == null and not g.campus.inside(g.pos.x, g.pos.y)); await wait(5)
 	for i in 3: await tap(h.pads.view[0]); seen.append(g.mode)
 	check("view button %s" % [seen], seen == [1, 2, 0]); print("problems: ", bad); quit()

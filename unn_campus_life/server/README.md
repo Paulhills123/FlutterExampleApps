@@ -13,7 +13,7 @@ Passes players' positions between phones. The app's side is `../android/net.gd` 
 - Players can only say the ready phrases (`SAY` in `net.gd`, their number in `SAYINGS`). No free chat, on purpose: nobody is there to moderate it. Nicknames are cut to 14 letters and a short list of rude words is refused.
 - Nothing is stored. Internet addresses are only counted while a player is connected (100 at most from one).
 - Positions are believed, not checked. Do not build scores or money on them.
-- A parked vehicle that a friend drives moves for everybody nearby. Someone who comes later sees it in its old place. Traffic, other students and animals differ on each phone.
+- A parked vehicle that a friend drives moves for everybody nearby. Someone who comes later sees it in its old place. Traffic, other students and birds differ on each phone.
 
 ## Checks
 - `npm test`: the rules, then 80 pretend players.

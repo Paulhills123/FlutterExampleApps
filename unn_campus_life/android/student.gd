@@ -96,8 +96,16 @@ func animate(dt: float, speed: float, airborne: bool, turning: float, crouch := 
 	if absf(gaze) > .02: for q in [["neck", .4], ["head", .6]]: var n := skel.find_bone(q[0]); var g := skel.get_bone_global_pose(skel.get_bone_parent(n)).basis.get_rotation_quaternion(); skel.set_bone_pose_rotation(n, g.inverse() * Quaternion(Vector3.UP, gaze * q[1]) * g * skel.get_bone_pose_rotation(n))
 	lean += (clampf(turning * v * .012, -.16, .16) - lean) * minf(1., dt * 6.); basis = Basis(Vector3.UP, rotation.y) * Basis(Vector3.RIGHT, -lean)
 
-# hands on the handlebar and knees bent, for the open keke
-func sit():
+# an arm goes out to a door handle: 0 to 1
+func reach(w: float):
+	for q in [["armR", -1.15], ["foreR", -.35], ["armL", -.12]]: var n := skel.find_bone(q[0]); var r := skel.get_bone_pose_rotation(n); skel.set_bone_pose_rotation(n, r.slerp(Quaternion(Vector3.RIGHT, q[1]) * r, clampf(w, 0., 1.)))
+
+# hands on the wheel and knees bent. w: how far sitting has got, laid over what the body does now
+func sit(w := 1.):
+	if w < 1.:
+		var was := []; for b in skel.get_bone_count(): was.append(skel.get_bone_pose_rotation(b))
+		var h := skel.get_bone_pose_position(hip_bone); sit(); for b in was.size(): skel.set_bone_pose_rotation(b, was[b].slerp(skel.get_bone_pose_rotation(b), w))
+		skel.set_bone_pose_position(hip_bone, h.lerp(skel.get_bone_pose_position(hip_bone), w)); return
 	full = {}; half = {}; fading.clear(); var a: Animation = anims[0]
 	for t in tracks: if t[1][0] >= 0: skel.set_bone_pose_rotation(t[0], a.rotation_track_interpolate(t[1][0], 0.))
 	skel.set_bone_pose_position(hip_bone, a.position_track_interpolate(hip_tracks[0], 0.))

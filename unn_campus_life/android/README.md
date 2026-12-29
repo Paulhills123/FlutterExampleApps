@@ -2,7 +2,7 @@
 
 The same campus, student and vehicles as the browser game in `../game`, as an app for Android 7 or newer.
 
-- `game.gd` runs the game (moving, driving, camera, time of day, picture quality), `campus.gd` holds heights, walls and names, `student.gd` the body and movement, `hud.gd` the buttons, map, menu, keyboard and gamepad. `moves.gd` is what the player can do besides walking (crouch, roll, climb over hedges and low walls, sit, wave, phone, talk, dance, getting tired). `crowd.gd` is the other students, `traffic.gd` the moving vehicles (they follow the road network `net` in `data.bin`, keep right and stop for people), `life.gd` birds in the air, bats at dusk, butterflies, leaves, dust and the flag, `animals.gd` goats, hens, lizards, egrets and doves on the ground. Colours and light are in `shaders/`.
+- `game.gd` runs the game (moving, driving, camera, time of day, picture quality), `campus.gd` holds heights, walls and names, `student.gd` the body and movement, `hud.gd` the buttons, map, menu, keyboard and gamepad. `moves.gd` is what the player can do besides walking (crouch, roll, climb over hedges and low walls, sit, wave, phone, talk, dance, getting tired). `crowd.gd` is the other students, `traffic.gd` the moving vehicles (they follow the road network `net` in `data.bin`, keep right and stop for people), `life.gd` birds in the air, bats at dusk, butterflies, leaves, dust and the flag, `animals.gd` the birds on the ground (egrets, doves, crows). `doors.gd` is getting in and out of vehicles through the driver's door, `crash.gd` is vehicles hitting things (pushing, turning, dents, glass, smoke), `rooms.gd` the inside of every building, made when its door is opened (**all of it is a guess**: rooms and furniture follow the name and kind of the building), `fx.gd` halos and pools of light round lamps, soft shadows, the mirror on wet roads, sparks and colour grading. Colours and light are in `shaders/`.
 - `world.scn`, `data.bin`, `art/` and `models/*.res` are made from the browser game. Do not edit them by hand.
 
 - `models/crowd_*` and `crowd.dat` are the other students. `../tools/build_student.py` makes them, then `godot --headless --path . -s build_crowd.gd -- <its crowd folder>`. How many people and vehicles show depends on the quality level: `folk` and `cars` in `LEVELS` (`game.gd`).
@@ -14,7 +14,7 @@ The same campus, student and vehicles as the browser game in `../game`, as an ap
 
 ## Checks
 - `godot --headless --path . -s res://tests/play.gd -- walk` (or `drive`): two dead ends are expected when walking, none when driving
-- `-s res://tests/life.gd -- moves` (or `mash`, `crowd`, `traffic`, `animals`): climbing, benches, random button pressing, people and vehicles
+- `-s res://tests/life.gd -- moves` (or `mash`, `crowd`, `traffic`, `animals`, `cars`, `rooms0`, `rooms1`, `rooms2`): climbing, benches, random button pressing, people and vehicles, car doors and crashes, and a walk to every room and up every stair (a third of the buildings each)
 - `-s res://tests/cost.gd`: time taken by each part of the game's own code
 - `-s res://tests/touch.gd` plays with simulated fingers; `-s res://tests/look.gd -- <folder> library,sedan,drive` takes pictures. Both need a screen (`xvfb-run`). Add `--rendering-driver opengl3_es` to use the phone's graphics mode.
 
@@ -34,6 +34,9 @@ Needs the Godot export templates, Java, and an "Android SDK" folder holding `pla
 - None is signed with a paid certificate, so Windows and Mac show a warning the first time. Linux was played here. The Windows installer and game were run in Wine 9 only, which crashes on every Godot 4.6 game (`VirtualProtect` with a null last argument) unless a test copy is patched at file offset 0x432b from `45 31 c9` to `49 89 e1`; never ship that copy. The Mac app has never been opened.
 - Builds with the feature `installed` start in full screen. F11 changes it. Everything runs without internet.
 - To test with a real mouse on a computer without a screen, start a window manager (`openbox`) inside `xvfb-run`. Without one, clicks on buttons are lost.
+
+## Graphics (0.10.0)
+Phones use the compatibility renderer, which has no screen reflections or true volumetric light, so these are done in the game's own shaders and grow with the quality level: lit road grain, cracks and puddles (`lay.gdshader`), a second camera that mirrors wet roads from "level 5 of 6" up (`fx.gd`), clear coat on cars with dents (`car.gdshader`), lamp halos and light cones (`glow.gdshader`), warm and cool grading by the height of the sun (`Fx.grade`), lit windows at night (`world.gdshaderinc`). `room.gdshader` is the inside of buildings; while one is open, `world_open.gdshader` leaves its outer walls out.
 
 ## Good to know
 - In GDScript, do not follow a `;` on one line with `for`, `if` or `while` that has a block below it.

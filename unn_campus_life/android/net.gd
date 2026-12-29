@@ -6,7 +6,7 @@ const SIZE := 16; const SAY := ["Hello!", "How far?", "Follow me", "Wait for me"
 const WHERE := "https://raw.githubusercontent.com/Paulhills123/FlutterExampleApps/claude/great-johnson-5kbi6c/unn_campus_life/server/online.json"
 class Friend: # also stands in for a vehicle in Traffic.close and near_rides
 	var id := 0; var name := ""; var look := [0, 0]; var hidden := false; var body: Crowd.Someone; var log := []; var last := -1e9; var here := false; var word := ""; var word_t := 0.; var far_at = null
-	var ride := 0; var car = null; var p := Vector2.ZERO; var z := 0.; var a := 0.; var v := 0.; var st := 0.; var hl := 2.; var hw := .9; var high := 1.8; var gone := true; var dist := 0.; var type := ""; var moving := true
+	var ride := 0; var car = null; var p := Vector2.ZERO; var z := 0.; var a := 0.; var v := 0.; var st := 0.; var hl := 2.; var hw := .9; var high := 1.8; var gone := true; var dist := 0.; var type := ""; var moving := true; var loose = null; var dents := []; var hurt := 0.; var mat = null; var door := 0.
 var g: Node; var ws: WebSocketPeer; var url := ""; var room := ""; var state := "off" # off, asking, waking, joining, on, waiting
 var id := 0; var friends := {}; var relay: Relay; var ear: PacketPeerUDP; var games := {} # games on this Wi-Fi: address -> {name, n, t}
 var says := ""; var clock := 0.; var sent := 0.; var was := PackedByteArray(); var since := 0.; var tries := 0; var again := 0.; var frozen := PackedByteArray(); var ask: HTTPRequest; var ask_for := ""; var list: Array[Friend] = []; var my_word := ""; var my_word_t := 0.; var waved := 0.; var info := {}
@@ -159,7 +159,8 @@ func get_in(f: Friend, r: int):
 	var o: Dictionary = g.parked[r - 1]; f.ride = r; f.type = o.type; f.hl = o.hl; f.hw = o.hw; f.high = o.high; f.gone = false
 	if not (g.drive and g.drive.o == o): o.gone = true; g.settle(o)
 	if f.car: f.car.g.queue_free()
-	f.car = g.car(o.type, o.c); add_child(f.car.g); f.st = 0.; g.around_at = Vector2(1e9, 0)
+	f.car = g.car(o.type, o.c); add_child(f.car.g); f.door = 1.; if o.mat: Crash.dress(f.car, o.mat)
+	f.st = 0.; g.around_at = Vector2(1e9, 0)
 func get_out(f: Friend): # the vehicle stays where they left it
 	if not f.ride: return
 	var o: Dictionary = g.parked[f.ride - 1]; f.ride = 0; f.gone = true; if f.car: f.car.g.queue_free(); f.car = null
@@ -169,6 +170,7 @@ func get_out(f: Friend): # the vehicle stays where they left it
 func roll(f: Friend, dt: float):
 	var c := Vector2.from_angle(f.a); var i: Dictionary = g.rides[f.type]; var l: float = i.base / 2.; var F: float = g.campus.floor_at(f.p.x + c.x * l, f.p.y + c.y * l); var B: float = g.campus.floor_at(f.p.x - c.x * l, f.p.y - c.y * l); f.z = (F + B) / 2.
 	var t := Transform3D(Basis(Vector3.UP, f.a) * Basis(Vector3.BACK, atan2(F - B, i.base)), Vector3(f.p.x, f.z, -f.p.y)); f.car.g.transform = t; for w in f.car.wheels: w[1].rotation.z -= f.v * dt / w[3]
+	if f.door > 0.: f.door = maxf(0., f.door - dt * .9); Doors.swing(f.car, sin(f.door * PI))
 	f.car.body.material_override.set_shader_parameter("headlights", 1. if g.dim else 0.)
 	if i.open and not f.hidden: var h: float = g.people.info[f.look[0]][10][4]; g.people.riders.append([f.look[0], t * Transform3D(Basis(Vector3.UP, PI / 2), Vector3(i.seat[0], i.seat[2] - h + .07, -i.seat[1])), 10, 0., f.body.shirt])
 func go_to(f: Friend) -> bool:

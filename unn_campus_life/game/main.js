@@ -144,7 +144,7 @@ for(const row of D.b){let[id,name0,cat,lv,known,rf,fr,hs,ks,cone,area,sty]=row;c
  if(seen){lv=seen[0];known=seen[1]||known;sty=seen[2]||sty;rf=seen[3]}
  // white blocks with rounded concrete fins stand on the main road in open photos. Which buildings they are is not known, so this choice is a GUESS.
  else if(!sty&&lv==2&&name0&&area>450&&!/hostel|hall|house|shop|church|chapel|bank/i.test(name0))sty='fins';
- const r=pts(fr),holes=hs.map(pts),n=r.length,cx=r.reduce((a,p)=>a+p[0],0)/n,cy=r.reduce((a,p)=>a+p[1],0)/n,zs=r.map(p=>hz(...p)),z0=Math.max(...zs),zb=Math.min(...zs)-.7,own=Landmarks.own[id],o={id,name,cat,lv,known,area,r,h:holes,x:cx,y:cy};list.push(o);bi++;
+ const r=pts(fr),holes=hs.map(pts),n=r.length,cx=r.reduce((a,p)=>a+p[0],0)/n,cy=r.reduce((a,p)=>a+p[1],0)/n,zs=r.map(p=>hz(...p)),z0=Math.max(...zs),zb=Math.min(...zs)-.7,own=Landmarks.own[id],o={id,name,cat,lv,known,area,r,h:holes,x:cx,y:cy,z0};list.push(o);bi++;
  const F=buf('flat',cx,cy),kind=D.cats[cat];
  if(kind=='amphitheatre'){o.stand=1;amphi(o);continue}
  if(kind=='unfinished'){ // room walls standing, no roof yet

@@ -32,6 +32,7 @@ func jump():
 
 # is there something in front that can be crossed or climbed?
 func ahead(dir: Vector2) -> Dictionary:
+	if g.indoors: return {}
 	var c: Campus = g.campus; var p: Vector2 = g.pos; var z: float = g.z; var sp: float = g.vel.length()
 	for i in 5: # a ledge, such as a stadium step
 		var q := p + dir * (.35 + i * .2); var h := c.floor_at(q.x, q.y); if h - z > .95 and h - z < 2.3 and not c.inside(q.x, q.y): return {n = "climb", t = 0., T = 1.9, a = p, b = q + dir * .35, za = z, zb = h, up = 0.}

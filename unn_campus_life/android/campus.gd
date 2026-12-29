@@ -36,13 +36,17 @@ func height(x: float, y: float) -> float:
 	var c := z[k + hx + 1]; return (c + (1. - u) * (b - c) + (1. - v) * (e - c)) * .1
 
 # 0 bare earth, 1 road or paved, 2 inside a building, 3 grass
+var room = null # the rooms one is in, see rooms.gd
+func solid_at(p: Vector2) -> int: var i := int((p.x - gx0) / rs); var j := int((gy0 - p.y) / rs); return 0 if i < 0 or j < 0 or i >= rw or j >= rh else solid[j * rw + i]
 func kind(x: float, y: float) -> int:
+	if room and room.inside(Vector2(x, y)): return 1
 	var i := int((x - gx0) / rs); var j := int((gy0 - y) / rs)
 	return 0 if i < 0 or j < 0 or i >= rw or j >= rh else solid[j * rw + i]
 
 func inside(x: float, y: float) -> bool: return kind(x, y) == 2
 
 func floor_at(x: float, y: float) -> float:
+	if room and room.inside(Vector2(x, y)): return room.floor_at(Vector2(x, y), room.g.z)
 	var h := height(x, y) + (.14 if kind(x, y) == 1 else 0.); var p := Vector2(x, y)
 	for s in stands: if s.box.has_point(p): h = maxf(h, stand(s, p))
 	return h
@@ -64,6 +68,7 @@ func buildings_near(p: Vector2) -> Array:
 
 # moves a round body out of walls, posts and trunks, and out of parked vehicles (boxes)
 func push(p: Vector2, r: float, boxes: Array) -> Vector2:
+	if room and room.inside(p, .4): return room.push(p, r)
 	var i := int((p.x - gx0) / gs); var j := int((gy0 - p.y) / gs)
 	if i < 0 or j < 0 or i >= gw or j >= gh: return p
 	var c := j * gw + i

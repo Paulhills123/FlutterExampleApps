@@ -29,13 +29,46 @@ func run():
 			await snap(v[0]); g.level = 4; g.set_process(true); g.hud.visible = true; continue
 		if v[0] == "animals": # one of each kind in front of the camera
 			g.set_process(false); g.hud.visible = false; g.beasts.all.clear(); var c := Vector2.from_angle(g.yaw); var s := Vector2(c.y, -c.x)
-			for i in 12:
-				var b := Animals.Beast.new(); b.kind = i % 6; b.p = g.pos + c * (4.2 + 1.5 * (i / 6)) + s * (i % 6 - 2.5) * .75; b.home = b.p; b.z = g.campus.floor_at(b.p.x, b.p.y); b.a = g.yaw + (1.2 if i < 6 else -2.); b.t = 99.; b.size = .42 if b.kind == 2 else 1.
-				b.tone = [Color(.52, .42, .34), Color(.6, .42, .3), Color(.93, .85, .62), Color.WHITE, Color(.97, .97, .94), Color(.62, .5, .46)][b.kind]; b.v = .3 if i > 5 else 0.; b.goal = b.v; b.way = b.a; if i > 9: b.rise = .3; b.fly = .2
+			for i in 6:
+				var b := Animals.Beast.new(); b.kind = i % 3; b.p = g.pos + c * (4.2 + 1.5 * (i / 3)) + s * (i % 3 - 1) * .75; b.home = b.p; b.z = g.campus.floor_at(b.p.x, b.p.y); b.a = g.yaw + (1.2 if i < 3 else -2.); b.t = 99.; b.size = 1.55 if b.kind == 2 else 1.
+				b.tone = [Color(.97, .97, .94), Color(.62, .5, .46), Color.WHITE][b.kind]; b.v = .3 if i > 2 else 0.; b.goal = b.v; b.way = b.a; if i > 3: b.rise = .3; b.fly = .2
 				g.beasts.all.append(b)
 			g.pos -= c * 30.; g.beasts.here = g.pos; g.man.visible = false; g.beasts.step(.03); g.cam.position = Vector3(g.pos.x + c.x * 31.4, g.z + 1., -g.pos.y - c.y * 31.4); g.cam.look_at(Vector3(g.pos.x + c.x * 35., g.z + .25, -g.pos.y - c.y * 35.)); await snap("animals"); g.set_process(true); g.hud.visible = true; g.man.visible = true; g.beasts.reset(); continue
 		if v[0].begins_with("do:"): # a move from the menu, for as many pictures as given: do:dance:30
 			var p := v[0].split(":"); g.hud.let_go(); g.moves.do(p[1]) if p[1] not in ["jump", "crouch"] else g.moves.call(p[1]); await wait(int(p[2])); await snap(q.replace(":", "_")); continue
+		if v[0].begins_with("enter"): # getting into a vehicle, seen from the side: enter:sedan
+			var ty: String = v[0].split(":")[1]; if g.drive: g.leave()
+			await ride(ty); var o = g.reach(); g.use(); g.yaw = o.a - 1.9; g.pitch = .1; g.looked = -99.
+			for i in 7: await wait(14); print(g.doors.on.get("part"), " ", g.drive != null); await snap("%s%d" % [ty, i])
+			g.use(); await wait(20); await snap(ty + "_out"); await wait(70); print("out ", g.drive == null, " ", g.doors.on.is_empty()); continue
+		if v[0].begins_with("door:"): # through the door of a building, seen from outside
+			var home = null; for b in g.campus.d.buildings: if b.n != "" and v[0].substr(5) in b.n: home = b; break
+			var l := Rooms.doors_of(home); var e: Array = l[l.size() / 2]; var o := Vector2(e[1].y, -e[1].x); g.go(e[0].x + o.x * 1.6, e[0].y + o.y * 1.6, (-o).angle() + .5); await wait(20); g.use()
+			for i in 4: await wait(6); await snap("door%d" % i)
+			await wait(30); g.go_out(true); continue
+		if v[0].begins_with("crowd:"): # people close by
+			var home: Array = g.campus.d.places[int(v[0].substr(6))]; g.go(home[1], home[2], home[3]); await wait(60)
+			for s in g.people.folk.slice(0, 5): s.p = g.pos + Vector2.from_angle(g.yaw + [.35, -.3, .15, -.1, .5][g.people.folk.find(s)]) * [2.2, 2.6, 4., 3.4, 3.][g.people.folk.find(s)]; s.a = g.yaw + g.people.folk.find(s) * 1.1; s.job = 1; s.clip = [0, 3, 4, 5][randi() % 4]; s.bag = true; s.hello = 0.
+			await wait(4); await snap("crowd"); continue
+		if v[0].begins_with("in:"): # inside a building by its number or part of its name: in:B0001, in:Nkrumah. With :up on the next floor, with :u:w:turn at a place
+			var w := v[0].split(":"); if g.indoors: g.go_out(true)
+			for b in g.campus.d.buildings: if b.id == w[1] or (b.n != "" and w[1] in b.n):
+				var l := Rooms.doors_of(b); print(b.id, " ", b.n, " doors ", l.size(), " z0 ", b.z0, " H ", b.H); if l.is_empty(): break
+				g.enter([b, l[l.size() / 2]], true); if not g.indoors: print("does not fit"); break
+				var R: Rooms = g.indoors; print("space ", R.u0, " ", R.u1, " ", R.deep, " floors ", R.lv, " ", R.kind, " rooms ", R.floors[0].rooms.size(), " stair ", R.stair); await wait(30); await snap("in_%s_0" % w[1]); g.yaw += PI; await wait(20); await snap("in_%s_back" % w[1])
+				for i in R.floors[0].rooms.size(): # a look into one of each kind of room
+					var r: Array = R.floors[0].rooms[i]; if i and R.floors[0].rooms.slice(0, i).any(func(q): return q[4] == r[4]): continue
+					var e := Vector2(lerpf(r[0], r[2], .85), lerpf(r[1], r[3], .5)); e = R.moved(e, .3, 0); g.pos = R.to(e.x, e.y); g.yaw = R.ux.angle() + PI + .25; g.pitch = .1; await wait(20); await snap("in_%s_%s" % [w[1], r[4]])
+				if R.lv > 1: g.pos = R.to(R.stair[0] + 1., R.stair[1] - .8); g.yaw = R.ux.angle() + .5; await wait(20); await snap("in_%s_stairs" % w[1]); g.z = R.z0 + R.FH; await wait(30); await snap("in_%s_up" % w[1])
+				break
+			continue
+		if v[0].begins_with("crash"): # drives into the next vehicle: crash:sedan:12
+			var w := v[0].split(":"); if g.drive: g.leave()
+			var o = await ride(w[1]); g.board(o, true); g.looked = -99.; var mate = null
+			for e in g.parked: if e != o and e.type != "keke" and (mate == null or e.p.distance_to(o.p) < mate.p.distance_to(o.p)) and e.p.distance_to(o.p) > 5.: mate = e
+			var n: Vector2 = Vector2.from_angle(mate.a + .5); g.pos = mate.p - n * 11. + n.orthogonal() * .7; g.drive.a = n.angle(); g.drive.v = float(w[2]); g.around_at = Vector2(1e9, 0); g.yaw = n.angle() + 1.1; g.pitch = .25
+			for i in 60: await wait(1); if g.drive.hit > 0.: break
+			await wait(4); await snap("%s_hit" % w[1]); await wait(50); await snap("%s_after" % w[1]); g.yaw = g.drive.a + 2.6; await wait(20); await snap("%s_front" % w[1]); print("dents ", g.drive.o.dents, mate.dents, " hurt ", g.drive.o.hurt); continue
 		match v[0]:
 			"list": g.hud.let_go(); g.hud.press("moves", true); await wait(3); await snap("list"); g.hud.press("moves", true); continue
 			"traffic": # beside the nearest moving vehicle

@@ -41,3 +41,8 @@ for _ in range(900):
 save('rain', x)
 n = int(R * 6); t = np.arange(n) / R; x = unit(band(n, 25, 220)) * np.minimum(1, t * 6) * np.exp(-t * .75) * (.6 + .4 * np.sin(2 * np.pi * 1.3 * t) * np.sin(2 * np.pi * .7 * t + 1)) + .5 * unit(band(n, 80, 700)) * np.minimum(1, t * 12) * np.exp(-t * 2.4)
 save('thunder', x * np.minimum(1, (6 - t) * 2))
+# two vehicles meeting: a thud, bending metal, then falling glass
+m = int(R * 1.6); u = np.arange(m) / R; ring = sum(np.sin(2 * np.pi * f * u + i) * np.exp(-u * d) for i, (f, d) in enumerate(((231, 9), (377, 11), (612, 14), (941, 17), (1533, 20))))
+save('crash', unit(band(m, 30, 260)) * np.exp(-u * 11) * 1.5 + unit(band(m, 300, 5200)) * np.exp(-u * 9) * 1.1 + ring * .16 + unit(band(m, 3500, 10000)) * np.exp(-np.abs(u - .22) * 5) * .22 * (u > .08))
+# a car door: a click and a soft thump
+m = int(R * .34); u = np.arange(m) / R; save('door', unit(band(m, 60, 900)) * np.exp(-u * 26) + np.sin(2 * np.pi * 88 * u) * np.exp(-u * 20) * .8 + unit(band(m, 1800, 7000)) * np.exp(-u * 140) * .6)

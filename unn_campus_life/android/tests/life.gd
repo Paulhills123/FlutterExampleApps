@@ -11,7 +11,8 @@ func run():
 	while g.hud.stage == 0: await process_frame
 	g.weather.choose_kind(OS.get_environment("SKY") if OS.has_environment("SKY") else "Sunny"); g.set_time(1)
 	g.hud.play(); g.set_process(false); g.auto = false; var c: Campus = g.campus
-	match OS.get_cmdline_user_args()[0]:
+	var what: String = OS.get_cmdline_user_args()[0]
+	match what:
 		"moves":
 			var low := {}; var tried := {}; for i in c.tops.size(): if c.tops[i] > 0.: var kind := "hedge" if c.tops[i] < 1.2 else "low wall" if c.tops[i] < 1.95 else ""; if kind != "": if not low.has(kind): low[kind] = []
 			for i in c.tops.size(): if c.tops[i] > 0.: var kind := "hedge" if c.tops[i] < 1.2 else "low wall" if c.tops[i] < 1.95 else ""; if kind != "": low[kind].append(i)
@@ -76,7 +77,66 @@ func run():
 					var t := Time.get_ticks_usec(); g.beasts.step(DT); t = Time.get_ticks_usec() - t; if i > 1: sum += t; steps += 1; worst = maxi(worst, t)
 					for b in g.beasts.all: where[g.beasts.KINDS[b.kind]] = true; if b.rise == 0. and c.kind(b.p.x, b.p.y) == 2: deep += 1
 				most = maxi(most, g.beasts.all.size()); print("     ", place[0], ": ", g.beasts.all.size())
-			print("     each step ", sum / steps, " microseconds, worst ", worst); check("every kind is seen", where.size() == 6, where.keys()); check("none inside a building", deep == 0, deep); check("not too many", most <= 38, most)
+			print("     each step ", sum / steps, " microseconds, worst ", worst); check("every kind is seen", where.size() == 3, where.keys()); check("none inside a building", deep == 0, deep); check("not too many", most <= 30, most)
+		"cars": # the driver opens the door, gets in and out, and vehicles that meet push and dent each other
+			g.set_level(3); var din := 0; var dout := 0; var n := 0; var slow := 0; var wrong := []
+			for type in ["sedan", "suv", "bus", "keke"]:
+				var l: Array = g.parked.filter(func(o): return o.type == type)
+				for i in 10:
+					var o: Dictionary = l[(i * 7) % l.size()]; var side := 1. if i % 2 else -1.; g.go(o.p.x - sin(o.a) * side * 2.2, o.p.y + cos(o.a) * side * 2.2, o.a); still(); g.near_rides(); if g.reach() == null: continue
+					n += 1; g.use(); var opened := 0.; var t := 0
+					while g.drive == null and t < 300: tick(); t += 1; if not g.doors.on.is_empty() and g.doors.on.car.door: opened = maxf(opened, -g.doors.on.car.door.rotation.y)
+					if g.drive == null: wrong.append("%s not in" % type); g.doors.cancel(); continue
+					din += 1; slow = maxi(slow, t); if type != "keke" and opened < 1.: wrong.append("%s door shut" % type)
+					g.hud.gas = true; tick(30); g.hud.gas = false; g.use(); t = 0; while (g.drive or not g.doors.on.is_empty()) and t < 300: tick(); t += 1
+					if t >= 300: wrong.append("%s not out" % type); g.leave()
+					elif c.inside(g.pos.x, g.pos.y) or c.push(g.pos, .4, g.near_rides()).distance_to(g.pos) > .3: wrong.append("%s out in a bad place" % type)
+					else: dout += 1
+			check("in through the door", din == n and n > 25 and wrong.is_empty(), "%d of %d, %d out, slowest %.1f s %s" % [din, n, dout, slow * DT, wrong.slice(0, 6)])
+			var hits := 0; var moved := 0; var dents := 0; var through := 0; var tries := 0; var spin := 0; var cost := 0
+			for type in ["sedan", "suv", "bus", "keke"]:
+				for i in 8:
+					var l: Array = g.parked.filter(func(o): return o.type == type); var o: Dictionary = l[(i * 3) % l.size()]; var q = null; g.go(o.p.x, o.p.y); still(); g.board(o, true)
+					for e in g.parked: if e != o and e.p.distance_to(o.p) > 4. and (q == null or e.p.distance_to(o.p) < q.p.distance_to(o.p)): q = e
+					var d := Vector2.from_angle(q.a + [0., 1.57, .6, 2.6][i % 4]); g.pos = q.p - d * 9.; if c.inside(g.pos.x, g.pos.y) or c.push(g.pos, 1.2, []).distance_to(g.pos) > .05 or not c.only_low(g.pos, q.p): g.leave(); continue
+					tries += 1; g.drive.a = d.angle(); g.drive.v = 13.; g.around_at = Vector2(1e9, 0); var was: Vector2 = q.p; var turn: float = q.a; var h := false
+					for k in 90:
+						tick(); var u := Time.get_ticks_usec(); g.crash.step(DT); cost = maxi(cost, Time.get_ticks_usec() - u); if g.drive.hit > 0.: h = true
+						if k > 40 and Crash.meet(g.pos, g.drive.a, o.hl - .25, o.hw - .2, q.p, q.a, q.hl - .25, q.hw - .2).size(): through += 1; break
+					hits += int(h); moved += int(q.p.distance_to(was) > .3); spin += int(absf(wrapf(q.a - turn, -PI, PI)) > .05); dents += int(not q.dents.is_empty() and not o.dents.is_empty()); if c.inside(q.p.x, q.p.y): through += 1
+					g.leave()
+			check("crashes push and dent", tries > 12 and hits > tries * .8 and moved > tries * .7 and dents > tries * .7, "%d tries, %d hit, %d pushed, %d turned, %d dented, step at most %d microseconds" % [tries, hits, moved, spin, dents, cost]); check("not through each other", through == 0, through)
+			var p: Array = c.d.places[6]; g.go(p[1], p[2], p[3]); g.traffic.want = 10; var out := 0; var wrecks := 0; var went := 0 # moving vehicles that are hit
+			for k in 200: tick()
+			for r in g.traffic.rides.slice(0, 6): g.crash.kick(r, Vector2.from_angle(r.a + 1.2) * 7., 1.5); g.crash.stun(r, 7.); g.crash.blow(r, r.p, Vector2(1, 0), 9., null); wrecks += 1
+			for k in 600:
+				tick(); g.crash.step(DT)
+			for r in g.traffic.rides: if c.inside(r.p.x, r.p.y): out += 1
+			for r in g.traffic.rides: if r.v > 1.: went += 1
+			check("traffic goes on after a crash", wrecks > 2 and out == 0 and went > 0, "%d hit, %d of %d drive again" % [wrecks, went, g.traffic.rides.size()])
+		"rooms0", "rooms1", "rooms2": # a third of the buildings each. every door leads into a building one can walk through, and every room can be reached
+			var some := 0; var shut := 0; var none := 0; var lost := []; var stuck := []; var kinds := {}; var out := 0; var up := 0; var worst := 0; g.set_level(3); var n := 0
+			for b in c.d.buildings:
+				var l := Rooms.doors_of(b); n += 1; if l.is_empty(): none += 1; continue
+				if n % 3 != int(what.right(1)) or (b.n == "" and n % 12 > 2): continue
+				var d: Array = l[l.size() / 2]; var t := Time.get_ticks_usec(); g.enter([b, d], true); worst = maxi(worst, Time.get_ticks_usec() - t); if not g.indoors: shut += 1; continue
+				some += 1; var R: Rooms = g.indoors; kinds[R.kind] = kinds.get(R.kind, 0) + 1
+				for f in ([0, R.lv - 1] if R.lv > 1 else [0]):
+					R.ensure(f); var o: Dictionary = R.floors[f]; var from := Vector2(0, 1.3) if f == 0 else Vector2(R.stair[0] + Rooms.LAND + Rooms.RUN + .6, R.stair[1] + .7); var got := {}; var todo := [Vector2i.ZERO]; got[Vector2i.ZERO] = true
+					while not todo.is_empty():
+						var q: Vector2i = todo.pop_back(); var p := from + Vector2(q) * .3
+						for e in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]: var k: Vector2i = q + e; var w := from + Vector2(k) * .3; if not got.has(k) and w.x > R.u0 and w.x < R.u1 and w.y > .25 and w.y < R.deep and R.moved(w, .3, f).distance_to(w) < .12: got[k] = true; todo.append(k)
+					for r in o.rooms:
+						var ok := false; for k in got: var w := from + Vector2(k) * .3; if w.x > r[0] + .2 and w.x < r[2] - .2 and w.y > r[1] + .2 and w.y < r[3] - .2: ok = true; break
+						if not ok: lost.append("%s floor %d %s" % [b.id, f, r[4]])
+				if R.lv > 1: # up the stairs and down again
+					g.pos = R.to(R.stair[0] + .5, R.stair[1] + .7); g.z = R.z0; for i in 90: g.pos = c.push(g.pos + R.ux * .1, .42, []); g.z = c.floor_at(g.pos.x, g.pos.y)
+					if absf(g.z - R.z0 - R.FH) < .1: up += 1
+					else: stuck.append("%s up %.1f %s" % [b.id, g.z - R.z0, R.back(g.pos)])
+					for i in 90: g.pos = c.push(g.pos - R.ux * .1, .42, []); g.z = c.floor_at(g.pos.x, g.pos.y)
+					if absf(g.z - R.z0) > .1: stuck.append("%s down" % b.id)
+				g.go_out(true); await process_frame; if c.inside(g.pos.x, g.pos.y) or g.indoors or c.room: out += 1; print("     badly out: ", b.id, " ", b.n)
+			print("     ", some, " looked into, ", shut, " locked, ", none, " without a door, kinds ", kinds, ". opening takes at most ", worst / 1000, " ms"); check("every room can be reached", lost.is_empty(), "%d %s" % [lost.size(), lost.slice(0, 12)]); check("stairs lead up and down", stuck.is_empty(), "%d good, %s" % [up, stuck.slice(0, 8)]); check("out into the open", out == 0, out)
 		"traffic":
 			var off := 0; var seen := 0; var dist := 0.; var hit := 0; var stop := 0; var sum := 0; var steps := 0; var worst := 0; var gone := 0; g.set_level(5)
 			for place in [0, 3, 6, 9, 13, 17]:

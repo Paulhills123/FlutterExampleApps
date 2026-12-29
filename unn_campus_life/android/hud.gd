@@ -8,7 +8,7 @@ var stick := Vector2.ZERO; var run := false; var jump := false; var sink := fals
 var font: Font; var bold: Font
 var stick_at := Vector2.ZERO; var stick_id := -1; var look_id := -1; var held := {} # finger -> button name
 var pads := {} # button name -> [middle, radius, label]
-var clock := 0.; var place_name := ""; var note := ""; var mini: TextureRect; var menu: Control; var start: Control; var bar := 0.; var quality: Label; var sky_now: Label; var big: Control; var tip := 9.; var bench_by := false; var picking := false; var saying := false; var page: Page # picking: the list of moves is open. saying: the list of phrases. page: playing together
+var clock := 0.; var place_name := ""; var note := ""; var mini: TextureRect; var menu: Control; var start: Control; var bar := 0.; var quality: Label; var sky_now: Label; var big: Control; var tip := 9.; var bench_by := false; var picking := false; var saying := false; var dark := 0.; var said := ""; var said_t := 0.; var house_by = null; var page: Page # picking: the list of moves is open. saying: the list of phrases. page: playing together
 var keyed := false; var down := {} # keys and gamepad buttons being held
 
 func _ready():
@@ -37,6 +37,7 @@ func make_start():
 func busy() -> bool: return menu.visible or page.visible
 func loading(f: float): bar = f; queue_redraw(); start.get_node("v/go").text = "Loading the campus... %d%%" % int(f * 100)
 func ready_to_play(): stage = 1; bar = 1.; queue_redraw(); var b: Button = start.get_node("v/go"); b.disabled = false; b.text = "Start"; start.get_node("v/online").visible = true; start.get_node("shade").color = Color(GREEN, .62); game.apply_reach()
+func say_now(s: String): said = s; said_t = 2.5
 func play(): stage = 2; game.playing = true; start.visible = false; mini.visible = true; game.apply_reach(); game.ambience(); game.cam_d = 4.3; clock = 9.; tip = 0.; game.hold = 4.; game.free_spot(); layout()
 
 func make_menu():
@@ -83,13 +84,16 @@ func layout():
 		if saying: for i in Net.SAY.size(): pads["s:%d" % i] = [Vector2(e.x - 560 + (i % 4) * 118, e.y - 460 + (i / 4) * 112), 50., Net.SAY[i]]
 		if game.moves.rest != "": pads["use"] = [Vector2(e.x - 228, e.y - 222), 62., "Get up" if game.moves.rest in ["bench", "ground"] else "Stop"]
 		elif o: pads["use"] = [Vector2(e.x - 228, e.y - 222), 62., "Drive " + NAMES[o.type]]
+		elif game.indoors and game.indoors.at_door(): pads["use"] = [Vector2(e.x - 228, e.y - 222), 62., "Go out"]
 		elif bench_by: pads["use"] = [Vector2(e.x - 228, e.y - 222), 62., "Sit down"]
+		elif house_by: pads["use"] = [Vector2(e.x - 228, e.y - 222), 62., "Enter"]
 		if picking: for i in Moves.LIST.size(): pads["m:" + Moves.LIST[i][1]] = [Vector2(e.x - 560 + (i % 4) * 118, e.y - 460 + (i / 4) * 112), 50., Moves.LIST[i][0]]
 
 func tick(dt: float):
-	tip += dt; keys(dt)
+	tip += dt; said_t -= dt; if not game.passing: dark = move_toward(dark, 0., dt * 2.5)
+	keys(dt)
 	clock += dt; var m: ShaderMaterial = mini.material; var c: Campus = game.campus; m.set_shader_parameter("centre", Vector2((game.pos.x - c.gx0) / 2884.7, (c.gy0 - game.pos.y) / 2240.4)); m.set_shader_parameter("span", Vector2(340. / 2884.7, 340. / 2240.4))
-	if clock > .3: clock = 0.; where(); bench_by = not game.drive and game.mode != 2 and game.moves.near_bench() >= 0
+	if clock > .3: clock = 0.; where(); house_by = game.house(); bench_by = not game.drive and game.mode != 2 and game.moves.near_bench() >= 0
 	layout()
 func where(): # the name of the place, road or building
 	var p: Vector2 = game.pos; var c: Dictionary = game.campus.d; var best := 1e9; var n := ""; var b = null; var bd := 18.; var look := Vector2.from_angle(game.yaw) * (6. if game.mode != 2 else 0.) # what lies ahead counts as nearer than what is behind
@@ -104,6 +108,7 @@ func where(): # the name of the place, road or building
 		if not r.box.has_point(p): continue
 		var l: PackedFloat32Array = r.p; for i in range(0, l.size() - 2, 2): if p.distance_squared_to(Geometry2D.get_closest_point_to_segment(p, Vector2(l[i], l[i + 1]), Vector2(l[i + 2], l[i + 3]))) < 81.: road = r.n
 	place_name = n if best < 28. else road if road != "" else "Near " + n if best < 140. else "UNN campus"; note = ""
+	if game.indoors: place_name = game.indoors.b.n.get_slice(" (", 0) if game.indoors.b.n != "" else Rooms.title(game.indoors.kind); note = game.indoors.note(); return
 	if game.mode == 2: note = "Drone, %d m up" % roundi(game.high)
 	elif b and not game.drive: note = "%s: %s, %d floor%s%s" % [b.id, "part-built rooms" if b.k == "unfinished" else b.k, b.lv, "s" if b.lv > 1 else "", " (from photo)" if b.known == 2 else "" if b.known else " (estimate)"]
 
@@ -203,7 +208,9 @@ func over(c: Camera3D, p: Vector2, h: float, who: String, word: String, far: flo
 func _draw():
 	if stage == 0: var s := get_viewport_rect().size; draw_rect(Rect2(0, s.y - 8, s.x * bar, 8), GOLD)
 	if stage != 2 or busy(): return
+	if dark > 0.: draw_rect(Rect2(Vector2.ZERO, get_viewport_rect().size), Color(.02, .02, .025, dark))
 	tags()
+	if said_t > 0.: label(Vector2(get_viewport_rect().size.x / 2., get_viewport_rect().size.y * .3), said.replace(" ", " "), 28)
 	var r := safe(); draw_circle(stick_at, 88, Color(CREAM, .13)); draw_arc(stick_at, 88, 0, TAU, 48, Color(CREAM, .5), 3, true); draw_circle(stick_at + Vector2(stick.x, -stick.y) * 54., 36, Color(CREAM, .85))
 	for k in pads:
 		var p: Array = pads[k]; var on: bool = held.values().has(k) or (k == "run" and run) or (k == "crouch" and game.moves.duck) or (k == "moves" and picking) or (k == "say" and saying) or (k == "m:" + game.moves.hand); draw_circle(p[0], p[1], GOLD if on else Color(EARTH, .92) if k == "use" or k.begins_with("m:") or k.begins_with("s:") else Color(GREEN, .72)); draw_arc(p[0], p[1], 0, TAU, 40, Color(CREAM, .45), 2, true)

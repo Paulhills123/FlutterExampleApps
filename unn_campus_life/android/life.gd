@@ -1,5 +1,5 @@
 class_name Life extends Node3D
-# Birds in the air, bats, butterflies, drifting leaves, dust and flags. Animals on the ground are in animals.gd.
+# Birds in the air, bats, butterflies, drifting leaves, dust and flags. Birds on the ground are in animals.gd.
 var g: Node; var fliers: MultiMeshInstance3D; var bats: MultiMeshInstance3D; var dust: MultiMesh; var next := 0; var leaves: MultiMeshInstance3D; var last := 0.
 
 func some(mesh: Mesh, n: int, kind: int) -> MultiMeshInstance3D:
@@ -40,6 +40,9 @@ func puff(p: Vector2, z: float, size: float, strength := .3): # dust only rises 
 	if g.weather.wet > .3: return # no dust from wet ground
 	if g.campus.kind(p.x, p.y) == 1 and strength < .5: strength *= .25
 	next = (next + 1) % 40; dust.set_instance_transform(next, Transform3D(Basis.IDENTITY, Vector3(p.x, z, -p.y))); dust.set_instance_color(next, Color(.72, .5, .36)); dust.set_instance_custom_data(next, Color(g.clock, size, randf_range(.7, 1.3), strength))
+
+func smoke(p: Vector2, z: float, size: float): # from a broken engine
+	next = (next + 1) % 40; dust.set_instance_transform(next, Transform3D(Basis.IDENTITY, Vector3(p.x, z, -p.y))); dust.set_instance_color(next, Color(.5, .5, .52)); dust.set_instance_custom_data(next, Color(g.clock, size, randf_range(1.6, 2.6), .42))
 
 func step(dt: float):
 	leaves.visible = g.level > 0 and g.mode != 2; var b: Node3D = get_node("birds"); var home := Vector3(g.pos.x, g.z, -g.pos.y); b.visible = g.time < 3 and g.weather.rain < .3

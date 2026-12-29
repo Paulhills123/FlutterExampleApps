@@ -20,8 +20,13 @@ Goal: an open-world game about student life at the University of Nigeria, Nsukka
 - Time and weather in the app follow the real Nsukka (`android/weather.gd`, notes in `android/README.md`). Keep the Open-Meteo credit.
 - `android/` is the same campus as a Godot 4.6 app. Read `android/README.md` first: it has the rebuild steps, checks and how to make the APK. The campus itself is still changed in `game/` and `campus.json`, then brought over with `tools/export_android.js` and `android/build_world.gd`.
 - It has only been run on a computer so far, in the phone's graphics mode. Ask Paul how it runs, on which phone, and what the menu shows under Graphics.
-- Walls: `facade()` in `main.js` paints one 3.6 m bay per style. In the app the glass sits 16 cm inside the wall; if a window moves in the picture, change `WIN` in `tools/export_android.js` and `hole` in `android/shaders/world.gdshader` too. A building on a steep slope gets lower floors with windows on its open side (a guess).
+- Walls: `facade()` in `main.js` paints one 3.6 m bay per style. In the app the glass sits 16 cm inside the wall; if a window moves in the picture, change `WIN` in `tools/export_android.js` and `hole` in `android/shaders/world.gdshaderinc` too. A building on a steep slope gets lower floors with windows on its open side (a guess).
 - Keep it light: about 100 draws at "Smoothest", under 300 at level 5 of 6. No single step of the game's own code should take over 1 millisecond here.
+
+## Insides, doors, crashes (version 0.10.0)
+- 1284 of the 1335 buildings can be entered in the app (`android/rooms.gd`); the rest are unfinished, very small or open shelters. EVERY inside is a GUESS made from the building's name and kind, and the game says so on screen. If Paul sends pictures or a plan of a real room, make that building its own plan in `plan()`.
+- Vehicles are entered through the driver's door (`doors.gd`), and push, turn and dent each other (`crash.gd`). Animals on the ground are birds only: Paul asked for that.
+- Run `cars` and `rooms0` to `rooms2` in `android/tests/life.gd` after changing any of these.
 
 ## Playing together (version 0.9.7)
 - `server/README.md` explains it all. `android/net.gd` is the app's side. `server/online.json` holds the address of the internet server; empty means it is not switched on. Playing on one Wi-Fi or hotspot needs no server.
