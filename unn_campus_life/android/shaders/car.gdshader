@@ -38,6 +38,8 @@ void fragment() {
 	bool back = !FRONT_FACING; if (back) { n = -n; k = vec3(0., .9, 0.); own = vec3(.13); } // the lining inside
 	float nv = clamp(dot(n, v), 0., 1.); vec3 c = lin(own) + lin(paint) * k.r * mix(.72, 1.12, nv); // the colour deepens towards the edges
 	float bare = 0.; if (hurt > .12) { bare = step(.62, fract(sin(dot(floor(at.xyz * vec3(26., 60., 26.)), vec3(12.99, 78.23, 37.7))) * 43758.5) * .5 + min(.6, hurt * .5)) * k.r; c = mix(c * mix(1., .6, min(1., hurt)), vec3(.2, .19, .18), bare); }
+	if (dent0.w > .12 && k.r < .1 && k.g < .2 && dot(c, vec3(1.)) < .25) { // cracked glass: lines running out from the blow, and rings between them
+		vec3 q = at - dent0.xyz; float a = atan(q.y, q.x + q.z), r = length(q), w = fwidth(a * 2.4) + .03; float l = smoothstep(w, 0., abs(fract(a * 2.4 + sin(r * 9.) * .16) - .5)) + smoothstep(.09, 0., abs(fract(r * 4.5 + sin(a * 7.) * .16) - .5)) * .7; c = mix(c, vec3(.5, .55, .56), min(1., l) * smoothstep(2.2, .6, r)); }
 	float coat = max(k.r, step(k.g, .2)) * (1. - k.b * .5) * (1. - bare); vec3 r = reflect(-v, n);
 	float line = .1 + .05 * sin(atan(r.z, r.x) * 9.) + .03 * sin(atan(r.z, r.x) * 23.); vec3 low = lin(sky_low), up = lin(sky_high), s = mix(low, up, pow(clamp(r.y, 0., 1.), .6));
 	s = mix(low * vec3(.2, .24, .13), s, smoothstep(line - .03, line + .05, r.y)); s = mix(low * vec3(.3, .22, .16), s, smoothstep(-.12, .02, r.y));

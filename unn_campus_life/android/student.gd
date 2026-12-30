@@ -113,3 +113,37 @@ func sit(w := 1.):
 		var o := .12 if s == "L" else -.12
 		for q in [["thigh", -1.42, o], ["shin", 1.35, 0.], ["foot", .05, 0.]]: skel.set_bone_pose_rotation(skel.find_bone(q[0] + s), Quaternion(Vector3.RIGHT, q[1]) * Quaternion(Vector3.BACK, q[2]))
 		for q in [["arm", -.75], ["fore", -.45]]: var n := skel.find_bone(q[0] + s); skel.set_bone_pose_rotation(n, Quaternion(Vector3.RIGHT, q[1]) * skel.get_bone_pose_rotation(n))
+
+# riding a bicycle: feet on the pedals, bent over the handlebar. foot: one foot is put down while it stands still
+func bones(): # lengths of thigh and shin, measured once
+	var p := {}; for n in ["hips", "thighL", "shinL", "footL"]: p[n] = skel.get_bone_global_rest(skel.find_bone(n)).origin
+	leg = [p.thighL.distance_to(p.shinL), p.shinL.distance_to(p.footL), p.thighL.y - p.hips.y]
+func bend(s: String, x: float, y: float, out := 0.): # brings an ankle to a place x forward and y below the hip joint
+	var t: float = leg[0]; var h: float = leg[1]; var L := clampf(Vector2(x, y).length(), absf(t - h) + .02, t + h - .004); var knee := PI - acos(clampf((t * t + h * h - L * L) / (2. * t * h), -1., 1.)); var up := atan2(x, y) + acos(clampf((t * t + L * L - h * h) / (2. * t * L), -1., 1.))
+	skel.set_bone_pose_rotation(skel.find_bone("thigh" + s), Quaternion(Vector3.BACK, out) * Quaternion(Vector3.RIGHT, -up)); skel.set_bone_pose_rotation(skel.find_bone("shin" + s), Quaternion(Vector3.RIGHT, knee)); skel.set_bone_pose_rotation(skel.find_bone("foot" + s), Quaternion(Vector3.RIGHT, up - knee + .12))
+var leg := []; var ease_feet := Vector2.ZERO
+func cycle(turn: float, bar: float, foot: bool):
+	if leg.is_empty(): bones()
+	var joint := Vector2(Bike.INFO.seat[0], Bike.INFO.seat[2] + .06 + leg[2])
+	for s in ["L", "R"]:
+		var a := turn + (0. if s == "L" else PI); var p := Vector2(Bike.HUB.x + sin(a) * Bike.ARM - .07, Bike.HUB.y + cos(a) * Bike.ARM + .1); if foot and s == "L": p = Vector2(-.02, .11)
+		bend(s, p.x - joint.x, joint.y - p.y, (.1 if foot else -.17) if s == "L" else .17)
+	for q in [["spine", .34], ["chest", .24], ["neck", -.16], ["head", -.3]]: var n := skel.find_bone(q[0]); skel.set_bone_pose_rotation(n, Quaternion(Vector3.RIGHT, q[1]) * skel.get_bone_pose_rotation(n))
+	for s in ["L", "R"]: var o := 1. if s == "L" else -1.; for q in [["arm", -.42 - bar * .25 * o], ["fore", .12]]: var n := skel.find_bone(q[0] + s); skel.set_bone_pose_rotation(n, Quaternion(Vector3.RIGHT, q[1]) * skel.get_bone_pose_rotation(n))
+# arms and legs fall loosely, for somebody who has been knocked over
+func limp(w: float, t: float):
+	for q in [["thighL", -.35, .12], ["thighR", -.12, -.16], ["shinL", .7, 0.], ["shinR", .3, 0.], ["armL", -.25, .9], ["armR", .1, -.7], ["foreL", -.5, 0.], ["foreR", -.3, 0.], ["head", -.15, .1]]:
+		var n := skel.find_bone(q[0]); var r := skel.get_bone_pose_rotation(n); skel.set_bone_pose_rotation(n, r.slerp(Quaternion(Vector3.RIGHT, q[1] + sin(t * 1.3) * .02) * Quaternion(Vector3.BACK, q[2]) * r, w))
+# on steps and slopes each foot finds its own height: the hips come down to the lower foot, the other knee bends
+func stand_on(C: Campus, z: float, dt: float):
+	if leg.is_empty(): bones()
+	var want := Vector2.ZERO; var k := 1. - smoothstep(1.6, 3., v)
+	if k > 0.: for i in 2: var f: Vector3 = skel.global_transform * skel.get_bone_global_pose(skel.find_bone("footL" if i == 0 else "footR")).origin; want[i] = clampf(C.floor_at(f.x, -f.z) - z, -.22, .22) * k
+	ease_feet = ease_feet.lerp(want, minf(1., dt * 14.)); if absf(ease_feet.x) + absf(ease_feet.y) < .012: return
+	var down := minf(0., minf(ease_feet.x, ease_feet.y)); skel.set_bone_pose_position(hip_bone, skel.get_bone_pose_position(hip_bone) + Vector3(0, down, 0))
+	for i in 2:
+		var up: float = ease_feet[i] - down; if up < .008: continue
+		var s := "L" if i == 0 else "R"; var T := skel.find_bone("thigh" + s); var H := skel.find_bone("shin" + s); var F := skel.find_bone("foot" + s); var a := skel.get_bone_global_pose(T).origin; var c := skel.get_bone_global_pose(F).origin; var L0 := a.distance_to(c); var L1 := maxf(.3, L0 - up); var t: float = leg[0]; var h: float = leg[1]
+		var knee := func(L: float) -> float: return PI - acos(clampf((t * t + h * h - L * L) / (2. * t * h), -1., 1.))
+		var hip := func(L: float) -> float: return acos(clampf((t * t + L * L - h * h) / (2. * t * L), -1., 1.))
+		var dk: float = knee.call(L1) - knee.call(L0); var dh: float = hip.call(L1) - hip.call(L0); skel.set_bone_pose_rotation(T, Quaternion(Vector3.RIGHT, -dh) * skel.get_bone_pose_rotation(T)); skel.set_bone_pose_rotation(H, Quaternion(Vector3.RIGHT, dk) * skel.get_bone_pose_rotation(H)); skel.set_bone_pose_rotation(F, Quaternion(Vector3.RIGHT, dh - dk) * skel.get_bone_pose_rotation(F))

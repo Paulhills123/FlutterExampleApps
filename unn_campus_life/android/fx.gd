@@ -4,7 +4,7 @@ class_name Fx extends Node3D
 # The seven steps come from a short film the player sent: many copies, rough surfaces, clear coat, mirrored road, glowing lamps, light in the air, colour balance.
 const LAMPS := 90; const BLOBS := 64; const BITS := 220
 var g: Node; var glow: MultiMesh; var fixed: MultiMesh; var fixed_o: MultiMeshInstance3D; var glow_o: MultiMeshInstance3D; var blob: MultiMesh; var bits: MultiMesh; var bits_o: MultiMeshInstance3D; var next := 0; var last_bit := -99.; var lamps_at := Vector2(1e9, 0)
-var view: SubViewport; var eye: Camera3D; var lay: ShaderMaterial; var shake := 0.; var smoke := [] # smoke: [vehicle, seconds left, wait]
+var view: SubViewport; var eye: Camera3D; var lay: ShaderMaterial; var shake := 0.; var skids: MultiMesh; var skid_n := 0; var skid_at := {}; var lost := []; var lost_n := 0; var smoke := [] # smoke: [vehicle, seconds left, wait]
 var crash: AudioStreamPlayer; var door: AudioStreamPlayer; var rng := RandomNumberGenerator.new()
 
 func many(mesh: Mesh, n: int, file: String, order := 0) -> MultiMeshInstance3D:
@@ -13,8 +13,13 @@ func many(mesh: Mesh, n: int, file: String, order := 0) -> MultiMeshInstance3D:
 func _init(game: Node):
 	g = game; var s := SurfaceTool.new(); s.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for q in [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]: s.set_color(Color.WHITE); s.set_uv(Vector2(q[0] * .5 + .5, q[1] * .5 + .5)); s.set_normal(Vector3.UP); s.add_vertex(Vector3(q[0], 0, q[1]))
-	var quad := s.commit(); blob = many(quad, BLOBS, "blob", -1).multimesh; fixed_o = many(quad, LAMPS * 3, "glow", 2); fixed = fixed_o.multimesh; glow_o = many(quad, 60, "glow", 2); glow = glow_o.multimesh; bits_o = many(quad, BITS, "bits"); bits = bits_o.multimesh; bits.visible_instance_count = BITS; bits_o.visible = false
+	var quad := s.commit(); blob = many(quad, BLOBS, "blob", -1).multimesh; fixed_o = many(quad, LAMPS * 3 + 48, "glow", 2); fixed = fixed_o.multimesh; glow_o = many(quad, 60, "glow", 2); glow = glow_o.multimesh; bits_o = many(quad, BITS, "bits"); bits = bits_o.multimesh; bits.visible_instance_count = BITS; bits_o.visible = false
 	for i in BITS: bits.set_instance_transform(i, Transform3D(Basis.IDENTITY, Vector3(0, -999, 0))); bits.set_instance_custom_data(i, Color(-99, 0, 0, 0))
+	var so := many(quad, 160, "blob", -1); skids = so.multimesh; skids.visible_instance_count = 0
+	for i in 8: # bumpers, mirrors and hub caps that come off in a hard crash
+		var o := MeshInstance3D.new(); var m = BoxMesh.new() if i % 4 != 3 else CylinderMesh.new(); if m is BoxMesh: m.size = [Vector3(.14, .16, 1.45), Vector3(.12, .14, .2), Vector3(.03, .13, .48)][i % 4]
+		else: m.top_radius = .2; m.bottom_radius = .22; m.height = .04; m.radial_segments = 14
+		var s2 := StandardMaterial3D.new(); s2.roughness = .45; s2.metallic = .3; m.material = s2; o.mesh = m; o.visible = false; add_child(o); lost.append({o = o, v = Vector3.ZERO, w = Vector3.ZERO, t = 0.})
 	view = SubViewport.new(); view.size = Vector2i(64, 64); view.transparent_bg = true; view.render_target_update_mode = SubViewport.UPDATE_DISABLED; view.msaa_3d = Viewport.MSAA_DISABLED; view.positional_shadow_atlas_size = 0; add_child(view)
 	eye = Camera3D.new(); eye.near = .3; eye.far = 160.; eye.cull_mask = 1; view.add_child(eye); var e := Environment.new(); e.background_mode = Environment.BG_CLEAR_COLOR; e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(.6, .62, .66); e.ambient_light_energy = .7; eye.environment = e
 	lay = load("res://art/lay.tres")
@@ -42,8 +47,8 @@ func step(dt: float):
 		var c := Vector2.from_angle(r.a); var pit: float = g.drive.pit if g.drive and r == g.traffic.mine else r.get("pit") if r is Traffic.Ride else 0.; var z: float = g.drive.z if g.drive and r == g.traffic.mine else r.z; var B := Basis(Vector3.UP, r.a) * Basis(Vector3.BACK, pit)
 		if b < BLOBS and r.dist < 70.: blob.set_instance_transform(b, Transform3D(B.scaled_local(Vector3(r.hl * 1.12, 1, r.hw * 1.22)), Vector3(r.p.x, z + .03, -r.p.y))); blob.set_instance_color(b, Color(0, 0, 0, .72)); blob.set_instance_custom_data(b, Color(1, 0, 0, 0)); b += 1
 		if g.dim and n < 54 and not (r is Traffic.Ride and r.dead):
-			var face := c.dot((Vector2(g.cam.position.x, -g.cam.position.z) - r.p).normalized()); var up := Vector3(0, .72 if r.type != "keke" else .9, 0)
-			for s in ([-.62, .62] if r.type != "keke" else [0.]):
+			var face := c.dot((Vector2(g.cam.position.x, -g.cam.position.z) - r.p).normalized()); var up := Vector3(0, {"keke": .9, "bike": .93}.get(r.type, .72), 0)
+			for s in ([-.62, .62] if r.type not in ["keke", "bike"] else [0.]):
 				var h: Vector2 = r.p + (c * r.hl * .98) + c.orthogonal() * s; if face > 0.: put(n, Vector3(h.x, z + up.y, -h.y), 0., .5 + face * .6, .25 + face * 1.1, Color(1., .93, .78)); n += 1
 				h = r.p - c * r.hl + c.orthogonal() * s * 1.1; if face < 0.: put(n, Vector3(h.x, z + up.y + .1, -h.y), 0., .38, .7, Color(1., .1, .06)); n += 1
 			if r.dist < 60. and r != g.traffic.mine: var q: Vector2 = r.p + c * (r.hl + 5.5); glow.set_instance_transform(n, Transform3D(B.scaled_local(Vector3(6.5, 1, 2.6)), Vector3(q.x, C.height(q.x, q.y) + .2, -q.y))); glow.set_instance_color(n, Color(1., .93, .78)); glow.set_instance_custom_data(n, Color(2, 1, .3, 0)); n += 1
@@ -58,18 +63,25 @@ func step(dt: float):
 	for q in smoke:
 		q[1] -= dt; q[2] -= dt; if q[2] < 0.: q[2] = .16; var c := Vector2.from_angle(q[0].a); g.life.smoke(q[0].p + c * q[0].hl * .72, (q[0].z if q[0].get("z") != null else g.z) + .85, .9)
 	smoke = smoke.filter(func(q): return q[1] > 0. and q[0] != null)
-	shake = maxf(0., shake - dt * 1.9); mirror()
+	parts(dt); shake = maxf(0., shake - dt * 1.9); mirror()
 func foot(b: int, p: Vector2, z: float, k: float) -> int:
 	if b >= BLOBS: return b
 	blob.set_instance_transform(b, Transform3D(Basis.IDENTITY.scaled(Vector3(.46, 1, .46)), Vector3(p.x, z + .02, -p.y))); blob.set_instance_color(b, Color(0, 0, 0, .75 * k)); blob.set_instance_custom_data(b, Color(0, 0, 0, 0)); return b + 1
 func put(i: int, p: Vector3, kind: float, size: float, k: float, c: Color, auto := 0.): glow.set_instance_transform(i, Transform3D(Basis.IDENTITY, p)); glow.set_instance_color(i, c); glow.set_instance_custom_data(i, Color(kind, size, k, auto))
 func street(): # the nearest street lamps: halo, cone, and a pool of light on the ground
 	lamps_at = g.pos; var p := Vector3(g.pos.x, g.z, -g.pos.y); var l := []; for q in g.campus.d.lamps: var e: float = p.distance_squared_to(q); if e < 62500.: l.append([e, q])
-	l.sort_custom(func(a, b): return a[0] < b[0]); var n := 0; var warm := Color(1., .74, .4)
+	l.sort_custom(func(a, b): return a[0] < b[0]); var n := 0; var warm := Color(1., .66, .3)
 	for i in mini(LAMPS, l.size()):
 		var q: Vector3 = l[i][1]; for k in 3:
-			var at := q; var B := Basis.IDENTITY; if k == 2: at.y = g.campus.height(q.x, -q.z) + .22; B = Basis.IDENTITY.scaled(Vector3(8.5, 1, 8.5))
-			fixed.set_instance_transform(n, Transform3D(B, at)); fixed.set_instance_color(n, warm); fixed.set_instance_custom_data(n, [Color(0, 1.5, 1.1, 1), Color(1, 7.5, .5, 1), Color(2, 1, .0 if i < 5 else .22, 1)][k]); n += 1
+			var at := q; var B := Basis.IDENTITY; if k == 2: at.y = g.campus.height(q.x, -q.z) + .22; B = Basis.IDENTITY.scaled(Vector3(10.5, 1, 10.5))
+			fixed.set_instance_transform(n, Transform3D(B, at)); fixed.set_instance_color(n, warm); fixed.set_instance_custom_data(n, [Color(0, 1.5, 1.1, 1), Color(1, 7.5, .5, 1), Color(2, 1, .09 if i < 5 else .3, 1)][k]); n += 1
+	var shops := 0; for q in g.campus.buildings_near(g.pos): # shops and eating places shine out of their doors
+		if shops > 15 or Rooms.sort_of(q) not in ["shop", "food", "bank"] or Vector2(q.x, q.y).distance_to(g.pos) > 140.: continue
+		var ways := Rooms.doors_of(q); if ways.is_empty(): continue
+		var e: Array = ways[ways.size() / 2]; var o := Vector2(e[1].y, -e[1].x); var c: Color = [Color(1., .32, .16), Color(1., .72, .3), Color(.35, 1., .55), Color(.35, .7, 1.), Color(1., .8, .45)][hash(q.id) % 5]; shops += 1
+		for k in 3:
+			var p2: Vector2 = e[0] + o * [.25, .3, 3.][k]; var at := Vector3(p2.x, q.z0 + [2.75, 1.3, .25][k], -p2.y); var B := Basis.IDENTITY; if k == 2: at.y = g.campus.height(p2.x, p2.y) + .22; B = Basis.IDENTITY.scaled(Vector3(4.6, 1, 4.6))
+			fixed.set_instance_transform(n, Transform3D(B, at)); fixed.set_instance_color(n, c if k == 0 else warm.lerp(c, .3)); fixed.set_instance_custom_data(n, [Color(0, 1.7, .9, 1), Color(0, 1.5, .5, 1), Color(2, 1, .4, 1)][k]); n += 1
 	fixed.visible_instance_count = n
 func mirror(): # a small second picture from below the road, only while it is wet and the phone has room
 	var on: bool = g.weather.wet > .25 and g.level > 3 and g.mode != 2 and not g.indoors and g.playing
@@ -89,5 +101,30 @@ func burst(p: Vector2, z: float, dir: Vector2, hard: float, paint: Color): # har
 	for i in 3 + int(hard * 4.): g.life.puff(p + Vector2.from_angle(i * 1.7) * .5, z, .7 + hard * .9, .22)
 	var far: float = p.distance_to(g.pos); if far < 70.: crash.volume_db = -20. + hard * 15. - far * .35; crash.pitch_scale = rng.randf_range(.86, 1.12); crash.play()
 	if far < 12.: shake = maxf(shake, hard * (1. - far / 14.)); Input.vibrate_handheld(int(40 + hard * 160))
+func thud(hard: float): crash.volume_db = -22. + hard * 9.; crash.pitch_scale = .5; crash.play()
+func lose(p: Vector2, z: float, c: Vector2, hard: float, o): # parts that come off
+	for i in (2 if hard > .55 else 1):
+		lost_n = (lost_n + 1) % 8; var q: Dictionary = lost[lost_n]; var m: Mesh = q.o.mesh; m.material.albedo_color = Color(.09, .09, .1) if lost_n % 4 != 3 else Color(.7, .71, .73); if lost_n % 4 == 0 and o is Dictionary: m.material.albedo_color = Color.hex((int(o.c) << 8) | 255)
+		var out: Vector2 = (p - (o.p if not (g.drive and g.drive.o == o) else g.pos)).normalized(); q.o.visible = true; q.o.position = Vector3(p.x, z + .5, -p.y); q.o.rotation = Vector3(0, c.angle(), 0); q.v = Vector3(out.x, 0, -out.y) * (1.5 + hard * 4.) + Vector3(rng.randf_range(-1, 1), 2. + hard * 2.5, rng.randf_range(-1, 1)); q.w = Vector3(rng.randf_range(-7, 7), rng.randf_range(-5, 5), rng.randf_range(-7, 7)); q.t = 40.
+func parts(dt: float):
+	for q in lost:
+		if q.t <= 0.: continue
+		q.t -= dt; if q.t <= 0.: q.o.visible = false; continue
+		if q.v == Vector3.ZERO: continue
+		q.v.y -= 11. * dt; var at: Vector3 = q.o.position + q.v * dt; var fl: float = g.campus.floor_at(at.x, -at.z) + .07; q.o.basis = (Basis.from_euler(q.w * dt) * q.o.basis).orthonormalized()
+		if at.y < fl: at.y = fl; if q.v.y < -1.2: q.v = Vector3(q.v.x * .55, -q.v.y * .32, q.v.z * .55); q.w *= .5
+		else: if at.y <= fl + .001: q.v = Vector3.ZERO; q.o.rotation = Vector3(0. if q.o.mesh is BoxMesh else .05, q.o.rotation.y, 0)
+		q.o.position = at
+func skid(d: Dictionary, k: Dictionary, f: float, dt: float): # rubber on the road: hard braking, or the tail slides
+	if d.o.type == "bike": return
+	var side: float = d.v * d.v * tan(d.st) / k.base; var c := Vector2.from_angle(d.a); var on: bool = g.campus.kind(g.pos.x, g.pos.y) == 1 and ((f * signf(d.v) < 0. and absf(d.v) > 6.) or d.slip.length() > 1.4 or absf(side) > 8.5)
+	if not on: skid_at.clear(); return
+	for s in [-1., 1.]:
+		var p: Vector2 = g.pos - c * k.base * .5 + c.orthogonal() * s * k.wide * .42; if skid_at.has(s):
+			var a: Vector2 = skid_at[s]; var L := a.distance_to(p); if L < .3: continue
+			if L < 3.: var m := a.lerp(p, .5); skids.set_instance_transform(skid_n, Transform3D(Basis(Vector3.UP, (p - a).angle()).scaled_local(Vector3(L * .72, 1, .13)), Vector3(m.x, g.campus.floor_at(m.x, m.y) + .025, -m.y))); skids.set_instance_color(skid_n, Color(0, 0, 0, .55)); skids.set_instance_custom_data(skid_n, Color(1, 0, 0, 0)); skid_n = (skid_n + 1) % 160; skids.visible_instance_count = maxi(skids.visible_instance_count, skid_n)
+		skid_at[s] = p
 func jolt() -> Vector3: var k := shake * shake; return Vector3(sin(g.clock * 71.), sin(g.clock * 83. + 1.), sin(g.clock * 67. + 2.)) * .14 * k
-func reset(): smoke.clear(); lamps_at = Vector2(1e9, 0)
+func reset():
+	skid_at.clear(); skids.visible_instance_count = 0; skid_n = 0; for q in lost: q.t = 0.; q.o.visible = false
+	smoke.clear(); lamps_at = Vector2(1e9, 0)

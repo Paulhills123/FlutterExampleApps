@@ -35,8 +35,8 @@ Needs the Godot export templates, Java, and an "Android SDK" folder holding `pla
 - Builds with the feature `installed` start in full screen. F11 changes it. Everything runs without internet.
 - To test with a real mouse on a computer without a screen, start a window manager (`openbox`) inside `xvfb-run`. Without one, clicks on buttons are lost.
 
-## Graphics (0.10.0)
-Phones use the compatibility renderer, which has no screen reflections or true volumetric light, so these are done in the game's own shaders and grow with the quality level: lit road grain, cracks and puddles (`lay.gdshader`), a second camera that mirrors wet roads from "level 5 of 6" up (`fx.gd`), clear coat on cars with dents (`car.gdshader`), lamp halos and light cones (`glow.gdshader`), warm and cool grading by the height of the sun (`Fx.grade`), lit windows at night (`world.gdshaderinc`). `room.gdshader` is the inside of buildings; while one is open, `world_open.gdshader` leaves its outer walls out.
+## Graphics (0.11.0)
+Phones use the compatibility renderer, which has no screen reflections or true volumetric light, so these are done in the game's own shaders and grow with the quality level: lit road grain, cracks and puddles (`lay.gdshader`), a second camera that mirrors wet roads from "level 5 of 6" up (`fx.gd`), clear coat on cars with dents (`car.gdshader`), lamp halos and light cones (`glow.gdshader`), warm and cool grading by the height of the sun (`Fx.grade`), lit windows at night (`world.gdshaderinc`). `room.gdshader` is the inside of buildings; while one is open, `world_open.gdshader` leaves its outer walls out. Room surfaces (plaster, terrazzo, tiles, wood) are layers of `art/room.png`, read by `room.gdshaderinc`. Night has a real moon disc in `sky.gdshader` and lit shop doors in `Fx.street`.
 
 ## Good to know
 - In GDScript, do not follow a `;` on one line with `for`, `if` or `while` that has a block below it.

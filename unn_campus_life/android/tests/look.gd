@@ -36,6 +36,15 @@ func run():
 			g.pos -= c * 30.; g.beasts.here = g.pos; g.man.visible = false; g.beasts.step(.03); g.cam.position = Vector3(g.pos.x + c.x * 31.4, g.z + 1., -g.pos.y - c.y * 31.4); g.cam.look_at(Vector3(g.pos.x + c.x * 35., g.z + .25, -g.pos.y - c.y * 35.)); await snap("animals"); g.set_process(true); g.hud.visible = true; g.man.visible = true; g.beasts.reset(); continue
 		if v[0].begins_with("do:"): # a move from the menu, for as many pictures as given: do:dance:30
 			var p := v[0].split(":"); g.hud.let_go(); g.moves.do(p[1]) if p[1] not in ["jump", "crouch"] else g.moves.call(p[1]); await wait(int(p[2])); await snap(q.replace(":", "_")); continue
+		if v[0].begins_with("bike"): # riding: bike0 from the side, bike1 from behind while moving
+			await ride("bike"); g.go(-1100, -612, 0.); var B: Dictionary = g.parked.filter(func(o): return o.type == "bike")[0]; B.p = g.pos + Vector2(0, -1.1); B.a = 0.; B.z = g.campus.floor_at(B.p.x, B.p.y); g.settle(B); g.around_at = Vector2(1e9, 0); g.use(); await wait(260); if v[0] == "bike1": g.hud.held[9] = "gas"; await wait(75); g.hud.stick.x = .5; await wait(14)
+			else: g.yaw = g.drive.a + PI / 2.; g.pitch = .1; g.looked = -99.; await wait(6)
+			await snap(v[0]); g.hud.let_go(); if v[0] == "bike0": g.drive.pedal = 1.6; g.hud.gas = true; g.yaw = g.drive.a + PI / 2.; await wait(2); await snap("bike0b"); g.hud.gas = false
+			continue
+		if v[0] == "moon": var md := Weather.moon_at(g.weather.moment()); g.set_mode(1); g.yaw = Vector2(md.x, -md.z).angle(); g.pitch = -asin(md.y) * .7; g.cam_d = 1.; await wait(6); await snap("moon"); g.set_mode(0); continue
+		if v[0].begins_with("knock"): # thrown over, seen from the side: knock:<pictures>
+			g.set_level(3); g.moves.knock(Vector2.from_angle(g.yaw + PI / 2.) * 7.); for i in 5: await wait([8, 14, 40, 22, 16][i]); await snap("knock%d" % i)
+			continue
 		if v[0].begins_with("enter"): # getting into a vehicle, seen from the side: enter:sedan
 			var ty: String = v[0].split(":")[1]; if g.drive: g.leave()
 			await ride(ty); var o = g.reach(); g.use(); g.yaw = o.a - 1.9; g.pitch = .1; g.looked = -99.
@@ -50,6 +59,16 @@ func run():
 			var home: Array = g.campus.d.places[int(v[0].substr(6))]; g.go(home[1], home[2], home[3]); await wait(60)
 			for s in g.people.folk.slice(0, 5): s.p = g.pos + Vector2.from_angle(g.yaw + [.35, -.3, .15, -.1, .5][g.people.folk.find(s)]) * [2.2, 2.6, 4., 3.4, 3.][g.people.folk.find(s)]; s.a = g.yaw + g.people.folk.find(s) * 1.1; s.job = 1; s.clip = [0, 3, 4, 5][randi() % 4]; s.bag = true; s.hello = 0.
 			await wait(4); await snap("crowd"); continue
+		if v[0].begins_with("kinds:"): # one picture from the door of each kind of room, four from the given number on: kinds:B0489:0:0 (building, first kind, which door)
+			var w := v[0].split(":"); g.hud.visible = false; g.man.visible = false
+			for b in g.campus.d.buildings: if b.id == w[1]:
+				var l := Rooms.doors_of(b); g.enter([b, l[int(w[3])]], true); var R: Rooms = g.indoors; var got := []
+				for f in R.lv: R.ensure(f); for r in R.floors[f].rooms: if r[4] not in ["hall", "corridor"] and not got.any(func(e): return e[1][4] == r[4]): got.append([f, r])
+				for e in got.slice(int(w[2]) * 4, int(w[2]) * 4 + 4):
+					var r: Array = e[1]; var far: bool = r[1] > .3; R.show_floor(e[0]); g.pos = R.to(r[0] + .5, r[1] + .6 if far else r[3] - .6); g.z = R.z0 + e[0] * R.FH; await wait(4); g.set_process(false)
+					var c := R.P(r[0] + .45 if false else r[2] - .4, r[1] + .5 if far else r[3] - .4, e[0] * R.FH + 1.9); g.cam.position = c; g.cam.look_at(R.P(r[0] + .5, lerpf(r[1], r[3], .62 if far else .38), e[0] * R.FH + .7)); g.cam.fov = 78.; await snap("k_%s_%d_%s" % [w[1], int(w[3]), r[4]]); g.set_process(true)
+				break
+			g.hud.visible = true; g.man.visible = true; continue
 		if v[0].begins_with("in:"): # inside a building by its number or part of its name: in:B0001, in:Nkrumah. With :up on the next floor, with :u:w:turn at a place
 			var w := v[0].split(":"); if g.indoors: g.go_out(true)
 			for b in g.campus.d.buildings: if b.id == w[1] or (b.n != "" and w[1] in b.n):
@@ -58,7 +77,7 @@ func run():
 				var R: Rooms = g.indoors; print("space ", R.u0, " ", R.u1, " ", R.deep, " floors ", R.lv, " ", R.kind, " rooms ", R.floors[0].rooms.size(), " stair ", R.stair); await wait(30); await snap("in_%s_0" % w[1]); g.yaw += PI; await wait(20); await snap("in_%s_back" % w[1])
 				for i in R.floors[0].rooms.size(): # a look into one of each kind of room
 					var r: Array = R.floors[0].rooms[i]; if i and R.floors[0].rooms.slice(0, i).any(func(q): return q[4] == r[4]): continue
-					var e := Vector2(lerpf(r[0], r[2], .85), lerpf(r[1], r[3], .5)); e = R.moved(e, .3, 0); g.pos = R.to(e.x, e.y); g.yaw = R.ux.angle() + PI + .25; g.pitch = .1; await wait(20); await snap("in_%s_%s" % [w[1], r[4]])
+					var e := Vector2(lerpf(r[0], r[2], .85), lerpf(r[1], r[3], .5)); e = R.moved(e, .3, 0); g.pos = R.to(e.x, e.y); g.yaw = R.ux.angle() + PI + .25; g.pitch = .1; await wait(20); await snap("in_%s_%s_%d" % [w[1], r[4], R.floors[0].rooms.find(r)])
 				if R.lv > 1: g.pos = R.to(R.stair[0] + 1., R.stair[1] - .8); g.yaw = R.ux.angle() + .5; await wait(20); await snap("in_%s_stairs" % w[1]); g.z = R.z0 + R.FH; await wait(30); await snap("in_%s_up" % w[1])
 				break
 			continue

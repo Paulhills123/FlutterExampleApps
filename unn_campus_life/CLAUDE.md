@@ -28,6 +28,12 @@ Goal: an open-world game about student life at the University of Nigeria, Nsukka
 - Vehicles are entered through the driver's door (`doors.gd`), and push, turn and dent each other (`crash.gd`). Animals on the ground are birds only: Paul asked for that.
 - Run `cars` and `rooms0` to `rooms2` in `android/tests/life.gd` after changing any of these.
 
+## Rooms with names, bicycle, falls (version 0.11.0)
+- `android/plans.gd` says which rooms a building has, on each floor: `ENG` for the engineering buildings by ID, `LIKE` for other faculties by words in the name. ALL of it is a GUESS. Correct it there when Paul describes a real room. People in rooms have a job, never a real person's name.
+- `android/kit.gd` draws the machines and lab things. `tools/build_kit.py` and `android/build_kit.gd` make the room surfaces and soft furniture from Poly Haven models (CC0, npm package `fitout-assets`): keep the credit in the menu.
+- `android/bike.gd` is the bicycle; `moves.gd` has falling down, getting up and going over low walls while running.
+- Run `fall`, `moves`, `cars` and `rooms0` to `rooms2` in `android/tests/life.gd` after changing these. In GDScript an `else` line belongs to the LAST `if` on the line above it.
+
 ## Playing together (version 0.9.7)
 - `server/README.md` explains it all. `android/net.gd` is the app's side. `server/online.json` holds the address of the internet server; empty means it is not switched on. Playing on one Wi-Fi or hotspot needs no server.
 - Words are ready phrases only. Do not add free chat without a way to report and moderate, as students of any age may play.

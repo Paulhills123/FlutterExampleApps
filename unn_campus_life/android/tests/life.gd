@@ -21,11 +21,12 @@ func run():
 				for i in low[kind]:
 					var a := Vector2(c.segs[i * 5], c.segs[i * 5 + 1]); var b := Vector2(c.segs[i * 5 + 2], c.segs[i * 5 + 3]); if a.distance_to(b) < 2.4: continue
 					var d := (b - a).normalized().orthogonal(); var m := a.lerp(b, .5); var p := m - d * 5.
-					still(); if c.inside(p.x, p.y) or c.push(p, .42, []).distance_to(p) > .01 or c.push(m + d * 2., .42, []).distance_to(m + d * 2.) > .01 or not c.only_low(p, m) or c.floor_at(m.x + d.x * 2., m.y + d.y * 2.) - c.floor_at(p.x, p.y) > .8 or c.kind(m.x + d.x * 2., m.y + d.y * 2.) == 2: continue
+					still(); if c.push(p, .42, g.parked.filter(func(o): return o.p.distance_to(p) < 12.)).distance_to(p) > .01 or c.push(m + d * 2., .42, g.parked.filter(func(o): return o.p.distance_to(p) < 12.)).distance_to(m + d * 2.) > .01 or c.inside(p.x, p.y) or c.push(p, .42, []).distance_to(p) > .01 or c.push(m + d * 2., .42, []).distance_to(m + d * 2.) > .01 or not c.only_low(p, m) or c.floor_at(m.x + d.x * 2., m.y + d.y * 2.) - c.floor_at(p.x, p.y) > .8 or c.kind(m.x + d.x * 2., m.y + d.y * 2.) == 2: continue
 					g.pos = p; g.z = c.floor_at(p.x, p.y); g.yaw = d.angle(); g.face = g.yaw; g.around_at = Vector2(1e9, 0); g.hud.stick = Vector2(0, 1); g.hud.run = speed == "run"; n += 1
 					var t := 0; while t < 200 and (g.pos - m).dot(d) < (-.9 if speed == "still" else -1.7): tick(); t += 1
 					if speed == "still": g.hud.stick = Vector2.ZERO; tick(20)
-					g.hud.jump = true; tick(); g.hud.jump = false; g.hud.stick = Vector2.ZERO; tick(90); if (g.pos - m).dot(d) > .3 and absf(g.z - c.floor_at(g.pos.x, g.pos.y)) < .2: done += 1
+					g.hud.jump = true; tick(); g.hud.jump = false; var did: String = g.moves.act.get("n", "air" if g.air else "-"); var gap: float = (g.pos - m).dot(d); g.hud.stick = Vector2.ZERO; tick(90); if (g.pos - m).dot(d) <= .3 and n - done < 5: print("     ", i, " ", c.tops[i], " ", p, " at ", snappedf(gap, .1), " did ", did, " came to ", snappedf((g.pos - m).dot(d), .1), " z ", snappedf(g.z - c.floor_at(g.pos.x, g.pos.y), .1))
+					if (g.pos - m).dot(d) > .3 and absf(g.z - c.floor_at(g.pos.x, g.pos.y)) < .2: done += 1
 				check("%s, %s" % [kind, speed], done > n * .85, "%d of %d" % [done, n])
 			var bn: Array = c.d.benches; var sat := 0; var up := 0
 			for i in range(0, bn.size(), maxi(1, bn.size() / 40)):
@@ -37,6 +38,27 @@ func run():
 				var a := i * TAU / 24.; g.pos = Vector2(s[0], s[1]) + Vector2.from_angle(a) * 20.; g.z = c.floor_at(g.pos.x, g.pos.y); g.yaw = a; g.face = a; g.hud.stick = Vector2(0, 1); var z0: float = g.z; for k in 500: g.hud.jump = k % 25 == 0; tick()
 				if g.z > z0 + 2.: climbed += 1
 			print("     reached the stadium steps from ", climbed, " of 24 sides")
+		"fall": # the bicycle, being knocked over, getting up, jumping over things while running
+			still(); g.set_level(3); var bikes: Array = g.parked.filter(func(o): return o.type == "bike"); check("bicycles stand about", bikes.size() >= 12, bikes.size()); var rode := 0; var off := 0; var stood := 0
+			for o in bikes:
+				still(); g.go(o.p.x, o.p.y, o.a); var e: Vector2 = o.p + Vector2(0, o.hw + .5).rotated(o.a); g.pos = e; g.z = c.floor_at(e.x, e.y); g.around_at = Vector2(1e9, 0); g.use(); tick(240); if g.drive == null: print("     no ride ", o.p, " ", g.doors.on.get("part")); continue
+				g.hud.gas = true; var was: Vector2 = g.pos; tick(80); g.hud.gas = false; if g.pos.distance_to(was) > 3.: rode += 1
+				if g.drive: g.use(); tick(160); if g.drive == null: off += 1
+				else: off += 1
+				tick(140); if not g.drive and g.moves.act.is_empty() and g.moves.tilt == 0. and not c.inside(g.pos.x, g.pos.y): stood += 1
+			check("ride a bicycle", rode >= bikes.size() * .7, "%d of %d" % [rode, bikes.size()]); check("get off", off >= bikes.size() * .9, off); check("stand again", stood >= bikes.size() * .9, stood)
+			var up := 0; for i in 12: # knocked over in many places, in all directions
+				var p: Array = c.d.places[(i * 3) % c.d.places.size()]; still(); g.go(p[1], p[2], p[3]); tick(3); g.moves.knock(Vector2.from_angle(i) * 9.); tick(20); var lay: bool = g.moves.tilt > .5; tick(130); if lay and g.moves.act.is_empty() and g.moves.tilt == 0. and absf(g.z - c.floor_at(g.pos.x, g.pos.y)) < .1 and not c.inside(g.pos.x, g.pos.y): up += 1
+			check("knocked down and up again", up == 12, up)
+			var hit := 0; var fine := 0; still(); g.go(-1100, -612); g.set_level(4); tick(60)
+			for s in g.people.folk.slice(0, 6): if s.job != 2: s.leap = -9.; var a := {p = s.p, a = 0., v = 9., hl = 2.3, hw = .9, z = s.z, dist = s.p.distance_to(g.pos), type = "sedan"}; if g.people.knocked(s, [a]): hit += 1; var k: Crowd.Someone = s; for i in 170: k.far = 5.; if k.down > 0.: g.people.tumble(k, DT); if k.down <= 0. and k.clip in [0, 9]: fine += 1
+			check("walkers fall and get up", hit > 0 and hit == fine, "%d fell, %d up" % [hit, fine])
+			still(); var over := 0; var n2 := 0; for i in c.tops.size():
+				if c.tops[i] <= 0. or c.tops[i] > 1.2 or n2 > 40: continue
+				var a := Vector2(c.segs[i * 5], c.segs[i * 5 + 1]); var b := Vector2(c.segs[i * 5 + 2], c.segs[i * 5 + 3]); if a.distance_to(b) < 2.4: continue
+				var d := (b - a).normalized().orthogonal(); var m := a.lerp(b, .5); var p := m - d * 5.; still(); if c.push(p, .42, g.parked.filter(func(o): return o.p.distance_to(p) < 12.)).distance_to(p) > .01 or c.push(m + d * 2., .42, []).distance_to(m + d * 2.) > .01 or not c.only_low(p, m) or c.kind(m.x + d.x * 2., m.y + d.y * 2.) == 2 or c.floor_at(m.x + d.x * 2., m.y + d.y * 2.) - c.floor_at(p.x, p.y) > .8: continue
+				g.pos = p; g.z = c.floor_at(p.x, p.y); g.yaw = d.angle(); g.face = g.yaw; g.vel = Vector2.ZERO; g.around_at = Vector2(1e9, 0); g.hud.stick = Vector2(0, 1); g.hud.run = true; n2 += 1; g.moves.wind = 1.; tick(75); if (g.pos - m).dot(d) > .3: over += 1
+			check("runs over hedges without a tap", over > n2 * .7, "%d of %d" % [over, n2])
 		"mash":
 			var rng := RandomNumberGenerator.new(); rng.seed = 11; var t0 := Time.get_ticks_msec(); var n := 0
 			for place in c.d.places:

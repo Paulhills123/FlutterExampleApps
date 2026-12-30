@@ -1,7 +1,7 @@
 class_name Crash extends RefCounted
 # What happens when vehicles meet: they push, turn and pass the blow on to the next one, metal bends where it was hit, glass flies, engines smoke.
 # Works on the player's vehicle (game.drive), parked ones (Dictionary) and moving ones (Traffic.Ride). A friend's vehicle only gives way on the friend's own phone.
-const HEAVY := {keke = .45, sedan = 1., suv = 1.35, bus = 2.1}
+const HEAVY := {keke = .45, sedan = 1., suv = 1.35, bus = 2.1, bike = .1}
 var g: Node; var sliding := [] # vehicles that were pushed. Each keeps [speed, turning] in "loose"
 
 func _init(game: Node): g = game
@@ -42,8 +42,15 @@ func mine(d: Dictionary, box: Array) -> bool:
 		var J := close * 1.18 / (1. / a + (0. if stiff else 1. / b)); var change := -n * J / a; d.v += change.dot(c); d.slip += (change - c * change.dot(c)) * .8
 		var arm: Vector2 = m[2] - g.pos; d.w = clampf(d.w + arm.cross(change) * .22, -2.4, 2.4)
 		if not stiff: kick(q, n * J / b, (m[2] - q.p).cross(n * J / b) * .32); stun(q, close)
+		rock(d, change); if q is Dictionary: q.tip = clampf(q.get("tip", 0.) + (n * J / b).rotated(-q.a).y * .03, -.3, .3)
+		if off_bike(d, n * -close, close): return true
 		blow(q, m[2], n, close, d)
 	return hit
+func rock(d: Dictionary, change: Vector2): # the body on its springs
+	var e := change.rotated(-d.a); d.sway[1] += clampf(e.y * .16, -1.3, 1.3); d.sway[3] += clampf(e.x * .11, -1.1, 1.1); d.sway[5] += clampf(change.length() * .06, 0., .8)
+func off_bike(d: Dictionary, back: Vector2, close: float) -> bool: # a hard knock throws the rider over the handlebar
+	if d.o.type != "bike" or close < 5.: return false
+	var v: Vector2 = Vector2.from_angle(d.a) * maxf(3., close * .7); g.leave(); g.moves.knock(v); return true
 func blow(q, at: Vector2, n: Vector2, close: float, d): # looks and sound
 	if close < 1.6: return
 	var hard := clampf((close - 1.) / 15., .04, 1.); dent(q, at, hard)
@@ -51,7 +58,7 @@ func blow(q, at: Vector2, n: Vector2, close: float, d): # looks and sound
 	g.fx.burst(at, (d.z if d else q.z) + .1, n, hard, Color.hex((int(q.get("c") if q is Dictionary else 0xcccccc) << 8) | 255)); if hard > .12: g.people.gawk(at, hard)
 func wall(d: Dictionary, close: float, away: Vector2): # the player's vehicle against a wall, a post or a tree
 	if close < 2.5 or d.hit > 0.: return
-	var at: Vector2 = g.pos - away.normalized() * minf(d.o.hl, maxf(d.o.hw, absf(away.normalized().dot(Vector2.from_angle(d.a))) * d.o.hl)); var hard := clampf((close - 1.5) / 15., .04, 1.); dent(d.o, at, hard, d); d.hit = .35; g.fx.burst(at, d.z + .1, away, hard, Color(.7, .68, .62)); if hard > .15: g.people.gawk(at, hard)
+	var at: Vector2 = g.pos - away.normalized() * minf(d.o.hl, maxf(d.o.hw, absf(away.normalized().dot(Vector2.from_angle(d.a))) * d.o.hl)); var hard := clampf((close - 1.5) / 15., .04, 1.); dent(d.o, at, hard, d); d.hit = .35; rock(d, away.normalized() * close); g.fx.burst(at, d.z + .1, away, hard, Color(.7, .68, .62)); if hard > .15: g.people.gawk(at, hard)
 func stun(q, close: float): if q is Traffic.Ride: q.stun = maxf(q.stun, 3. + close * .8)
 
 # bends the metal. Vehicles share their paint until they are damaged, then each gets its own
@@ -62,7 +69,9 @@ func dent(o, at: Vector2, hard: float, d = null):
 	if best >= 0: l[best].w = minf(.42, l[best].w + deep * .5)
 	elif l.size() < 4: l.append(Vector4(p.x, p.y, p.z, deep))
 	else: var i := randi() % 4; l[i].w = minf(.42, l[i].w + deep * .3)
-	var was: float = o.hurt; o.hurt += hard; show(o, d)
+	if o.type == "bike": return
+	var was: float = o.hurt; o.hurt += hard; if hard > .3: g.fx.lose(at, (d.z if d else o.z), Vector2.from_angle(d.a if d else o.a), hard, o)
+	show(o, d)
 	if was < .9 and o.hurt >= .9: g.fx.smoke.append([o, 45., 0.])
 func show(o, d = null):
 	if o.dents.is_empty(): return
@@ -93,7 +102,7 @@ func step(dt: float):
 			if close > .1: var J: float = close * 1.15 / (1. / a + 1. / b); kick(q, n * J / b, (m[2] - q.p).cross(n * J / b) * .3); stun(q, close); blow(q, m[2], n, close, null)
 			if q is Dictionary: g.settle(q)
 		if o.p.distance_to(was) > 1.5: o.p = was
-		o.z = g.campus.floor_at(o.p.x, o.p.y); if o is Dictionary: var f: Vector2 = Vector2.from_angle(o.a) * o.hl * .6; o.pitch = atan2(g.campus.floor_at(o.p.x + f.x, o.p.y + f.y) - g.campus.floor_at(o.p.x - f.x, o.p.y - f.y), o.hl * 1.2); o.z = (g.campus.floor_at(o.p.x + f.x, o.p.y + f.y) + g.campus.floor_at(o.p.x - f.x, o.p.y - f.y)) / 2.; g.settle(o)
+		o.z = g.campus.floor_at(o.p.x, o.p.y); if o is Dictionary: o.tip = lerpf(o.get("tip", 0.), 0., minf(1., dt * 5.)); var f: Vector2 = Vector2.from_angle(o.a) * o.hl * .6; o.pitch = atan2(g.campus.floor_at(o.p.x + f.x, o.p.y + f.y) - g.campus.floor_at(o.p.x - f.x, o.p.y - f.y), o.hl * 1.2); o.z = (g.campus.floor_at(o.p.x + f.x, o.p.y + f.y) + g.campus.floor_at(o.p.x - f.x, o.p.y - f.y)) / 2.; g.settle(o)
 		else: o.v = l[0].dot(Vector2.from_angle(o.a))
 		if l[0].length() < .05 and absf(l[1]) < .05: o.loose = null; sliding.remove_at(i); g.around_at = Vector2(1e9, 0)
 func reset(): # travelling: what moves is forgotten, dents stay

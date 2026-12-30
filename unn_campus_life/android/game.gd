@@ -15,7 +15,7 @@ var people: Crowd
 var traffic: Traffic
 var life: Life; var beasts: Animals
 var weather: Weather; var dim := false; var clear := 1.; var heard := -1 # dim: vehicles use their lights. clear: how far one sees through rain or dust
-var clock := 0.; var squeeze := 1. # squeeze: below 1 on phones that struggle even at the lowest level
+var clock := 0.; var blockade := 0.; var squeeze := 1. # squeeze: below 1 on phones that struggle even at the lowest level
 var world: Node3D
 var hud: Hud
 var net: Net # playing together
@@ -71,6 +71,7 @@ func setup():
 	campus.d.erase("trees")
 	man = Student.new(); add_child(man); moves = Moves.new(self)
 	for r in campus.d.rides: r.open = r.get("open") == true; rides[r.type] = r; for part in ["near", "far", "body", "wheel", "shell", "door"]: var file := "res://models/%s_%s.res" % [r.type, part]; r[part + "_mesh"] = load(file) if ResourceLoader.exists(file) else null
+	Bike.add(self)
 	for q in campus.d.parked:
 		var r: Dictionary = rides[q[0]]; var o := {type = q[0], p = Vector2(q[1], q[2]), z = q[3], a = q[4], pitch = 0., c = int(q[5]), hl = r.long / 2., hw = r.wide / 2., high = r.high, gone = false, loose = null, dents = [], hurt = 0., mat = null}
 		for k in ["near", "far"]:
@@ -106,11 +107,12 @@ func warm_up():
 
 func paint(type: String, c: int, own := false) -> ShaderMaterial:
 	var k := "%s%d%s" % [type, c, own]; if paints.has(k): return paints[k]
-	var m := ShaderMaterial.new(); m.shader = load("res://shaders/car.gdshader"); m.set_shader_parameter("look", load("res://models/%s.jpg" % type)); m.set_shader_parameter("kind", load("res://models/%s_mat.jpg" % type)); m.set_shader_parameter("paint", Color.hex((c << 8) | 255))
+	var two := Bike.pictures() if type == "bike" else [load("res://models/%s.jpg" % type), load("res://models/%s_mat.jpg" % type)]
+	var m := ShaderMaterial.new(); m.shader = load("res://shaders/car.gdshader"); m.set_shader_parameter("look", two[0]); m.set_shader_parameter("kind", two[1]); m.set_shader_parameter("paint", Color.hex((c << 8) | 255))
 	paints[k] = m; return m
 
 func settle(o: Dictionary): # stand a parked vehicle in its place
-	for k in ["near", "far"]: var m: MeshInstance3D = o[k]; m.basis = Basis(Vector3.UP, o.a) * Basis(Vector3.BACK, o.pitch); m.position = Vector3(o.p.x, o.z, -o.p.y); m.visible = not o.gone
+	for k in ["near", "far"]: var m: MeshInstance3D = o[k]; m.basis = Basis(Vector3.UP, o.a) * Basis(Vector3.BACK, o.pitch) * Basis(Vector3.RIGHT, o.get("tip", 0.) + (.13 if o.type == "bike" else 0.)); m.position = Vector3(o.p.x, o.z, -o.p.y); m.visible = not o.gone
 
 func car(type: String, c: int) -> Dictionary: # one that can be driven, with wheels that turn
 	var r: Dictionary = rides[type]; var g := Node3D.new(); var body := MeshInstance3D.new(); body.mesh = r.shell_mesh if r.shell_mesh else r.body_mesh; body.material_override = paint(type, c, true); g.add_child(body); var wheels := []; var door = null
@@ -119,7 +121,9 @@ func car(type: String, c: int) -> Dictionary: # one that can be driven, with whe
 		var hub := Node3D.new(); var spin := Node3D.new(); var m := MeshInstance3D.new(); m.mesh = r.wheel_mesh; m.material_override = body.material_override; hub.position = Vector3(w[0], w[1], w[2])
 		if w[2] > 0.: m.rotation.y = PI
 		spin.add_child(m); hub.add_child(spin); g.add_child(hub); wheels.append([hub, spin, w[0] > 0., w[1]])
-	return {g = g, body = body, wheels = wheels, door = door}
+	var turns = null # what the legs turn
+	if r.has("fork_mesh"): var f := MeshInstance3D.new(); f.mesh = r.fork_mesh; f.material_override = body.material_override; wheels[0][0].add_child(f); turns = MeshInstance3D.new(); turns.mesh = r.crank_mesh; turns.material_override = body.material_override; turns.position = Bike.HUB; g.add_child(turns)
+	return {g = g, body = body, wheels = wheels, door = door, crank = turns}
 
 # ---------- time of day
 func set_time(i: int): weather.choose_hour(Weather.HOURS[i]) # Morning, Noon, Evening, Night. The light itself is made in weather.gd
@@ -158,7 +162,7 @@ func _process(dt: float):
 		return
 	if hud.busy(): return
 	dt = minf(dt, .06); watch(dt); clock += dt; RenderingServer.global_shader_parameter_set("clock", clock); var mv := step(dt); traffic.step(dt); crash.step(dt); net.step(dt); people.step(dt); life.step(dt); beasts.step(dt); murmur(dt); aim(dt, true); show_man(dt, mv); grass(); lamps(); fx.step(dt); hud.tick(dt)
-	if drive:
+	if drive and drive.o.type != "bike":
 		var a: AudioStreamPlayer = sound.engine; if not a.playing: a.play()
 		a.pitch_scale = .7 + absf(drive.v) / rides[drive.o.type].top * 1.25 + (.12 if hud.gas else 0.); a.volume_db = -19. + (3. if hud.gas else 0.)
 	elif sound.engine.playing: sound.engine.stop()
@@ -183,6 +187,7 @@ func keep_in(): pos.x = clampf(pos.x, campus.gx0 + 30., campus.gx0 + 2824.); pos
 func step(dt: float) -> float:
 	var f := hud.stick.y; var s := hud.stick.x; looked += dt
 	if passing: return 0.
+	if not drive and mode != 2 and not indoors and doors.on.is_empty(): moves.struck()
 	if indoors: indoors.step(dt)
 	if doors.step(dt): return 0.
 	if drive and mode != 2: steer(dt); return 0.
@@ -194,9 +199,9 @@ func step(dt: float) -> float:
 	if moves.step(dt): moves.breathe(dt, false, 0.); turning = 0.; return 0.
 	if moves.rest != "": moves.breathe(dt, false, 0.); return 0.
 	var running: bool = hud.run and not moves.tired and not moves.duck
-	var v := 0. if p < .08 else 6.2 if running else (.9 if p < .6 else 1.5) if moves.duck else 1.45 if p < .6 else 1.45 + (p - .6) / .4 * 1.95
+	var v := 0. if p < .08 else 6.2 if running else (.6 + p * .9) if moves.duck else lerpf(.7, 1.75, p / .6) if p < .6 else lerpf(1.75, 3.7, (p - .6) / .4)
 	if v > 0.: v *= clampf(1. - (campus.height(pos.x + dir.x, pos.y + dir.y) - campus.height(pos.x, pos.y)) * .8, .6, 1.08) # slower uphill
-	vel = vel.lerp(Vector2.ZERO if p < .08 else dir / p * v, minf(1., dt * (1.5 if air else 7. if v > 0. else 10.))); var sp := vel.length(); if sp < .04 and v == 0.: sp = 0.; vel = Vector2.ZERO
+	vel = vel.lerp(Vector2.ZERO if p < .08 else dir / p * v, minf(1., dt * (2.2 if air else 9. if v > 0. else 12.))); var sp := vel.length(); if sp < .04 and v == 0.: sp = 0.; vel = Vector2.ZERO
 	moves.breathe(dt, running, sp); var from := pos; var box := near_rides()
 	if sp > 0. or box.size() > around.size():
 		var k := maxi(1, ceili(sp * dt / .2))
@@ -210,7 +215,11 @@ func step(dt: float) -> float:
 	elif z - g > 1.: air = true
 	else: z += (g - z) * minf(1., dt * 14.)
 	turning = 0.
-	if sp > .1: var q := wrapf(vel.angle() - face, -PI, PI) * minf(1., dt * 9.); face += q; turning = q / dt
+	if sp > .1: var q := wrapf(vel.angle() - face, -PI, PI) * minf(1., dt * (11. if sp < 4. else 9.)); face += q; turning = q / dt
+	if running and sp > 4. and not air and pos.distance_to(from) < sp * dt * .45 and moves.act.is_empty():
+		blockade += dt
+		if blockade > .08: blockade = -.5; moves.over()
+	else: blockade = minf(blockade + dt, 0.) if blockade < 0. else 0.
 	return minf(sp, pos.distance_to(from) / dt + .3) # legs slow down against a wall
 
 # ---------- driving
@@ -226,7 +235,7 @@ func board(o: Dictionary, quick := false): # quick: without walking to the door
 	o.gone = true; settle(o); var c := car(o.type, o.c); add_child(c.g); if o.mat: Crash.dress(c, o.mat)
 	start_drive(o, c)
 func start_drive(o: Dictionary, c: Dictionary):
-	drive = {o = o, car = c, slip = Vector2.ZERO, w = 0., stop = false, v = 0., a = o.a, st = 0., z = o.z, pit = 0., rol = 0., hit = 0.}; pos = o.p; yaw = o.a; pitch = .2; looked = 9.; vel = Vector2.ZERO; air = false; moves.clear(); Doors.swing(c, 0.); place_car(0., 0.)
+	drive = {o = o, car = c, slip = Vector2.ZERO, w = 0., stop = false, v = 0., a = o.a, st = 0., z = o.z, pit = 0., rol = 0., hit = 0., sway = [0., 0., 0., 0., 0., 0.], pedal = 0., hung = 0.}; pos = o.p; yaw = o.a; pitch = .2; looked = 9.; vel = Vector2.ZERO; air = false; moves.clear(); Doors.swing(c, 0.); place_car(0., 0.)
 func leave(quick := true):
 	if not quick:
 		if absf(drive.v) > .8 or drive.slip.length() > .8: drive.stop = true; return # brakes first
@@ -249,13 +258,15 @@ func enter(h: Array, quick := false):
 		var p: Vector2 = h[1][0] + o * .27 - h[1][1] * .5; leaf.position = Vector3(p.x, h[0].z0 + .47, -p.y); leaf.rotation.y = h[1][1].angle(); p = h[1][0] + o * .23; dark.position = Vector3(p.x, h[0].z0 + .47 + 1.04, -p.y); dark.rotation.y = h[1][1].angle(); doors.sound(1.1); var c := 0.; var a := pos; var b: Vector2 = h[1][0] + o * .75; var z1: float = z
 		while c < 1.: c = minf(1., c + get_process_delta_time() / .75); await get_tree().process_frame; leaf.rotation.y = h[1][1].angle() + 1.5 * smoothstep(.1, .8, c); pos = a.lerp(b, smoothstep(.3, 1., c)); z = lerpf(z1, h[0].z0 + .47, smoothstep(0., .5, c)); face = lerp_angle(face, (-o).angle(), .2); man.animate(get_process_delta_time(), 1.3, false, 0.); man.reach(sin(minf(1., c * 1.6) * PI)); hud.dark = smoothstep(.7, 1., c)
 		leaf.queue_free(); dark.queue_free(); passing = false
-	cam.far = 130.; life.visible = false; beasts.visible = false; indoors = r; campus.room = r; add_child(r); out_benches = campus.d.benches; people.folk.clear(); r.show_floor(0); r.ensure(1); moves.bench = -1; pos = r.to(0., 1.3); z = r.z0; face = r.iw.angle(); yaw = face; pitch = .12; cam_d = 1.6; air = false; vel = Vector2.ZERO; around_at = Vector2(1e9, 0)
+	cam.far = 130.; life.visible = false; beasts.visible = false; indoors = r; campus.room = r; add_child(r); out_benches = campus.d.benches; people.folk.clear(); r.show_floor(0); r.ensure(1); moves.bench = -1; pos = r.to(r.entry, 1.3); z = r.z0; face = r.iw.angle(); yaw = face; pitch = .12; cam_d = 1.6; air = false; vel = Vector2.ZERO; around_at = Vector2(1e9, 0)
 	walls_mat.shader = load("res://shaders/world_open.gdshader"); walls_mat.set_shader_parameter("room_at", Vector2(r.at.x, -r.at.y)); walls_mat.set_shader_parameter("room_x", Vector2(r.ux.x, -r.ux.y)); walls_mat.set_shader_parameter("room", Vector4(r.u0 - .7, r.u1 + .7, -r.deep - .7, .4)); walls_mat.set_shader_parameter("room_h", Vector2(r.z0 - .6, r.z0 + r.lv * r.FH - .02)); room_light(); hud.clock = 9.; RenderingServer.global_shader_parameter_set("inner_at", Vector4(r.at.x, -r.at.y, r.ux.x, -r.ux.y)); RenderingServer.global_shader_parameter_set("inner_box", Vector4(r.u0 - .1, r.u1 + .1, -r.deep - .1, 0.))
-func room_light(): var m: ShaderMaterial = Rooms.material(); m.set_shader_parameter("sunny", 1. if sun.shadow_enabled else 0.); var on := clampf(1. - smoothstep(2., 14., weather.up) + weather.rain * .5 + .12, 0., 1.); m.set_shader_parameter("lamps_on", on); env.ambient_light_energy = .9 + 1.7 * on
+func room_light(): Rooms.tell("fine", 1. if level > 1 else 0.); Rooms.tell("sunny", 1. if sun.shadow_enabled else 0.); var on := clampf(1. - smoothstep(2., 14., weather.up) + weather.rain * .5 + .12, 0., 1.); Rooms.tell("lamps_on", on); env.ambient_light_energy = .9 + 1.7 * on
 func go_out(quick := false):
 	var r: Rooms = indoors; if not r: return
 	if not quick: passing = true; doors.sound(1.); var c := 0.; while c < 1.: c = minf(1., c + get_process_delta_time() / .3); await get_tree().process_frame; hud.dark = c
-	env.ambient_light_energy = .9; cam.far = 1500.; life.visible = true; beasts.visible = true; passing = false; indoors = null; RenderingServer.global_shader_parameter_set("inner_box", Vector4.ZERO); campus.room = null; campus.d.benches = out_benches; people.taken.clear(); walls_mat.shader = load("res://shaders/world.gdshader"); var o := -r.iw; pos = r.at + o * 1.5; r.queue_free(); moves.clear(); around_at = Vector2(1e9, 0)
+	env.ambient_light_energy = .9; cam.far = 1500.; life.visible = true; beasts.visible = true; passing = false; indoors = null; RenderingServer.global_shader_parameter_set("inner_box", Vector4.ZERO); campus.room = null; campus.d.benches = out_benches; people.taken.clear(); walls_mat.shader = load("res://shaders/world.gdshader"); var o := -r.iw; var way: float = r.ways[0]; for x in r.ways: if absf(x - r.back(pos).x) < absf(way - r.back(pos).x): way = x
+	if quick and not r.at_door(): way = r.entry
+	pos = r.to(way, -1.5); r.queue_free(); moves.clear(); around_at = Vector2(1e9, 0)
 	z = campus.floor_at(pos.x, pos.y); if campus.inside(pos.x, pos.y) or campus.push(pos, .42, near_rides()).distance_to(pos) > .5: free_spot()
 	z = campus.floor_at(pos.x, pos.y); face = o.angle(); yaw = face; cam_d = 1.2; air = false; vel = Vector2.ZERO; people.reset(); hud.clock = 9.
 
@@ -271,7 +282,7 @@ func use():
 func steer(dt: float):
 	var d: Dictionary = drive; var k: Dictionary = rides[d.o.type]; var f := float(hud.gas) - float(hud.brake); var v: float = d.v; if d.stop: f = -signf(v) if absf(v) > .5 else 0.
 	if d.stop and absf(v) <= .8 and d.slip.length() < .8: d.stop = false; d.v = 0.; leave(false); return
-	var top: float = k.top * (1. if campus.kind(pos.x, pos.y) == 1 else .5) * (.45 if d.o.hurt > 2.2 else .8 if d.o.hurt > .9 else 1.); var a := 0.
+	var top: float = k.top * (1. if campus.kind(pos.x, pos.y) == 1 else .5 if d.o.type != "bike" else .75) * (.45 if d.o.hurt > 2.2 else .8 if d.o.hurt > .9 else 1.); var a := 0.
 	if f > 0.: a = 11. if v < -.3 else k.pull * maxf(0., 1. - v / top)
 	elif f < 0.: a = -11. if v > .3 else -2.6 * maxf(0., 1. + v / 5.)
 	a -= signf(v) * minf(absf(v) / dt, (.9 if f == 0. else 0.) + (4. if absf(v) > top else 0.)); v += a * dt
@@ -282,7 +293,7 @@ func steer(dt: float):
 		for e in [E, 0., -E]:
 			var h: Vector2 = pos + c * e + b; var m := campus.push(h, R, []) - h; if m != Vector2.ZERO: b += m; if e != 0.: d.a += c.cross(m) / e * .35
 		if b.length() > 1e-2:
-			pos += b; var hard := minf(1., absf(b.dot(c)) / absf(go)); if hard > .25 and absf(v) > 2. and d.hit <= 0.: sound.bump.volume_db = -14. + absf(v) * .5; sound.bump.play(); crash.wall(d, absf(v) * hard, b); d.w += c.cross(b.normalized()) * absf(v) * .08 * signf(v)
+			pos += b; var hard := minf(1., absf(b.dot(c)) / absf(go)); if hard > .25 and absf(v) > 2. and d.hit <= 0.: sound.bump.volume_db = -14. + absf(v) * .5; sound.bump.play(); crash.wall(d, absf(v) * hard, b); d.w += c.cross(b.normalized()) * absf(v) * .08 * signf(v); if crash.off_bike(d, b, absf(v) * hard): return
 			if hard > .5 and absf(v) > 4.: v *= -.16
 			else: v *= 1. - .85 * hard
 		var q: Vector2 = pos + Vector2.from_angle(d.a) * signf(go) * k.long * .45; if campus.floor_at(q.x, q.y) > d.z + .35 * k.long: pos = was; d.a = was_a; v = 0.
@@ -291,7 +302,8 @@ func steer(dt: float):
 		var was := pos; pos += d.slip * dt; d.a = wrapf(d.a + d.w * dt, -PI, PI); for e in [E, -E]: var h: Vector2 = pos + Vector2.from_angle(d.a) * e; pos += campus.push(h, R, []) - h
 		if pos.distance_to(was) > 1.: pos = was
 		d.slip = d.slip.move_toward(Vector2.ZERO, dt * 9.); d.w = move_toward(d.w, 0., dt * 3.6)
-	crash.mine(d, box)
+	crash.mine(d, box); if drive == null: return
+	fx.skid(d, k, f, dt)
 	for q in d.car.wheels.slice(0, 1): d.car.body.material_override.set_shader_parameter("braking", 1. if f * signf(d.v) < 0. or (f < 0. and d.v > .3) or d.stop else 0.)
 	keep_in(); place_car(dt, a)
 	if looked > 1.1 and absf(v) > .8: yaw += wrapf(d.a - yaw, -PI, PI) * minf(1., dt * (1.6 + absf(v) * .12)); if mode == 0: pitch += (.17 - pitch) * minf(1., dt * 1.5)
@@ -302,7 +314,12 @@ func place_car(dt: float, a: float):
 	var F: float = (h[0] + h[1]) / 2.; var B: float = (h[2] + h[3]) / 2.; var e := minf(1., dt * 12.) if dt > 0. else 1.
 	d.z += ((F + B) / 2. - d.z) * e; d.pit += (atan2(F - B, k.base) - d.pit) * e; d.rol += (atan2((h[1] + h[3] - h[0] - h[2]) / 2., 2. * w) - d.rol) * e; z = d.z; face = d.a
 	var g: Node3D = d.car.g; g.position = Vector3(pos.x, d.z, -pos.y); g.basis = Basis(Vector3.UP, d.a) * Basis(Vector3.BACK, d.pit) * Basis(Vector3.RIGHT, d.rol)
-	d.car.body.basis = Basis(Vector3.RIGHT, clampf(d.v * d.v * tan(d.st) / k.base * .006, -.05, .05)) * Basis(Vector3.BACK, clampf(a * .004, -.03, .03))
+	if d.o.type == "bike": # leans into the bend, and the legs turn the crank
+		d.hung = lerpf(d.hung, clampf(atan(d.v * absf(d.v) * tan(d.st) / k.base / 9.8), -.5, .5), minf(1., dt * 6.)); g.basis *= Basis(Vector3.RIGHT, -d.hung); if a > .2 or (absf(d.v) > .4 and hud.gas): d.pedal += d.v * dt / .33 / 2.1
+		d.car.crank.rotation.z = -d.pedal
+	else: # the body sits on springs: it leans out of a bend, dips when braking, and rocks after a blow
+		var s: Array = d.sway; var goal := [clampf(d.v * d.v * tan(d.st) / k.base * .0085, -.075, .075), clampf(a * .0055, -.05, .04), 0.]; var n := 2; for i in n: for j in 3: var h2 := minf(dt, .06) / n; s[j * 2 + 1] += ((goal[j] - s[j * 2]) * 95. - s[j * 2 + 1] * 6.5) * h2; s[j * 2] = clampf(s[j * 2] + s[j * 2 + 1] * h2, -.16, .16)
+		d.car.body.basis = Basis(Vector3.RIGHT, s[0]) * Basis(Vector3.BACK, s[2 * 1]); d.car.body.position.y = s[4]
 	for q in d.car.wheels: q[1].rotation.z -= d.v * dt / q[3]; if q[2]: q[0].rotation.y = d.st
 	d.car.body.material_override.set_shader_parameter("headlights", 1. if dim else 0.)
 
@@ -321,7 +338,7 @@ func aim(dt: float, ease: bool):
 		to = at + Vector3(c.x * q, -s, -c.y * q)
 	else:
 		low += ((.45 if moves.duck else .5 if moves.rest in ["bench", "ground"] else 0.) - low) * minf(1., dt * 5.); var top: float = z + 1.55 - low; var d := 2.7 if indoors else 4.3 if moves.rest != "dance" else 5.; var side := Vector2(c.y, -c.x) * (.45 if not indoors else .28); var ahead := 3.
-		if drive: var k: Dictionary = rides[drive.o.type]; top = drive.z + k.high + .1; d = k.long + 3.4; side = Vector2.ZERO; ahead = 4.; cam.fov = 58. + minf(9., absf(drive.v) * .45)
+		if drive: var k: Dictionary = rides[drive.o.type]; top = drive.z + k.high + .1; d = k.long + 3.4 + minf(1.2, absf(drive.v) * .06) - (1.6 if drive.o.type == "bike" else 0.); side = Vector2.ZERO; ahead = 4.; cam.fov = 58. + minf(9., absf(drive.v) * .45)
 		var t := .6 if not drive else 2.; var full := d
 		while t <= full:
 			if blocked(pos - c * q * t + side, top + s * t): d = maxf((.9 if not indoors else .5) if not drive else 2.6, t - .4); break
@@ -336,10 +353,11 @@ func show_man(dt: float, mv: float):
 	if not doors.on.is_empty(): man.position = Vector3(pos.x, z, -pos.y); man.rotation = Vector3(0, face, 0); return
 	if drive:
 		if mode == 0 and rides[drive.o.type].open: var e: Array = rides[drive.o.type].seat; var p := pos + Vector2(e[0], e[1]).rotated(drive.a); man.sit(); man.basis = Basis(Vector3.UP, drive.a); man.position = Vector3(p.x, drive.z + e[2] - man.hips() + .07, -p.y)
+		if mode == 0 and drive.o.type == "bike": man.cycle(drive.pedal, -drive.st, absf(drive.v) < .3 and not hud.gas); var G: Transform3D = drive.car.g.transform; man.transform = G * Transform3D(Basis.IDENTITY, Vector3(Bike.INFO.seat[0], Bike.INFO.seat[2] + .06 - man.hips(), 0.))
 		return
 	if mode == 2: return
 	var pull := (vel - vel_was) / maxf(dt, .005); vel_was = vel; pull = pull.rotated(-face); lean = lean.lerp(Vector2(clampf(pull.x * .016 + mv * .006, -.13, .17), clampf(pull.y * .018, -.16, .16)) * (0. if air or not moves.idle() else 1.), minf(1., dt * 7.)) # the body leans forward when starting, back when stopping, and into a turn
-	man.position = Vector3(pos.x, z, -pos.y); man.basis = Basis(Vector3.UP, face) * Basis(Vector3.BACK, -lean.x) * Basis(Vector3.RIGHT, -lean.y); man.look = clampf(wrapf(yaw - face, -PI, PI), -1.1, 1.1) * float(mv < 4.); man.animate(dt, mv, air, turning, moves.duck)
+	man.position = Vector3(pos.x, z, -pos.y); man.basis = Basis(Vector3.UP, face); man.position.y += moves.lift; man.look = clampf(wrapf(yaw - face, -PI, PI), -1.1, 1.1) * float(mv < 4.); man.animate(dt, mv, air, turning, moves.duck); man.basis = man.basis * Basis(Vector3.BACK, -lean.x) * Basis(Vector3.RIGHT, -lean.y) * moves.lie(); moves.pose(); if not indoors and moves.idle() and not air and mode == 0: man.stand_on(campus, z, dt)
 func set_mode(m: int):
 	if not doors.on.is_empty() or (indoors and m == 2): m = 0 if mode else 1
 	if drive and mode == 2: pos = Vector2(drive.car.g.position.x, -drive.car.g.position.z)

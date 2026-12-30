@@ -18,7 +18,11 @@ void sky() {
 	vec3 bright = mix(low, vec3(1.), .6 * (1. - stars)) * mix(.72, 1.12, k.g);
 	float full = smoothstep(.45, 1., cover); bright = mix(bright, low * mix(.62, 1.08, k.g), full);
 	float thick = clamp(k.r * mix(.25, 1.2, smoothstep(0., .5, cover)) + full, 0., 1.); c = mix(c, bright, thick * .92);
-	c += glow * (pow(m, 900.) * 5. * (1. - thick) + pow(m, 14.) * .26);
+	if (stars > .3) { // the moon: a pale disc with dark seas, a wide shine round it, and light on the edges of the clouds
+		vec3 side = normalize(cross(sun, vec3(0., 1., .01))), high2 = cross(side, sun); vec2 f = vec2(dot(d, side), dot(d, high2)) / .034; float l = length(f), disc = smoothstep(1., .93, l) * step(0., dot(d, sun)); float seas = textureLod(clouds, f * .11 + .37, 0.).g;
+		c = mix(c, vec3(.98, .96, .86) * mix(.62, 1.08, smoothstep(.25, .75, seas)) * (1. - .25 * l * l), disc * (1. - thick * .85) * smoothstep(.0, .06, sun.y)); c += glow * (pow(m, 260.) * 1.1 * (1. - disc) + pow(m, 24.) * .5) + glow * thick * (1. - full) * pow(m, 7.) * 1.5;
+	}
+	else c += glow * (pow(m, 900.) * 5. * (1. - thick) + pow(m, 14.) * .26);
 	if (d.y < 0.) c = mix(low, earth, smoothstep(0., .12, -d.y));
 	c += vec3(.5, .56, .75) * sky_mix.z * .45 * (.4 + k.g) + again * 0.;
 	COLOR = c;

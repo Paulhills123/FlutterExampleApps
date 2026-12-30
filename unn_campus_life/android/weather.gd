@@ -8,7 +8,7 @@ const HOURS := [8., 12.6, 17.7, 21.5] # Morning, Noon, Evening, Night
 const KINDS := {"Sunny": [.12, 0., 0., 0.], "Cloudy": [.9, 0., 0., 0.], "Rain": [1., .65, 0., 0.], "Storm": [1., 1., 0., 1.], "Harmattan": [.15, 0., .8, 0.]} # cloud, rain, haze, thunder
 # How the sky looks at each height of the sun, in degrees: sky above, sky at the horizon, sun colour, sun strength, light from the sky, light from the ground
 const LOOKS := [
-	[-14., 0x0d1c44, 0x24385f, 0xff8a45, 0., Color(.24, .30, .47), Color(.13, .15, .21)],
+	[-14., 0x0d1d4a, 0x2c4272, 0xff8a45, 0., Color(.24, .30, .47), Color(.13, .15, .21)],
 	[-6., 0x20387a, 0x9a6a78, 0xff8a45, 0., Color(.31, .33, .47), Color(.20, .17, .19)],
 	[0., 0x3f69b0, 0xf39a5c, 0xff7a32, .75, Color(.31, .31, .42), Color(.23, .16, .12)],
 	[9., 0x4579c4, 0xf7c283, 0xff9c48, 1.25, Color(.34, .36, .47), Color(.28, .19, .13)],

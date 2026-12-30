@@ -9,7 +9,7 @@ class Someone:
 	var p := Vector2.ZERO; var z := 0.; var a := 0.; var v := 0.; var want := 1.4
 	var clip := 0; var t := 0.; var old := 0; var ot := 0.; var mixed := 1.
 	var job := 0 # 0 walking, 1 standing, 2 on a bench, 3 on the ground
-	var edge := 0; var to := 0; var side := 1.; var stray := 0.; var stuck := 0.; var hurry := 0.; var away := Vector2.ZERO; var turn := 0; var hello := 0.; var leap := 0.; var mark := Vector2.ZERO; var bag := false; var was := 0.; var lean := 0.; var stare = null
+	var edge := 0; var to := 0; var side := 1.; var stray := 0.; var stuck := 0.; var hurry := 0.; var away := Vector2.ZERO; var turn := 0; var hello := 0.; var leap := 0.; var mark := Vector2.ZERO; var bag := false; var was := 0.; var lean := 0.; var stare = null; var down := 0.; var fly := Vector2.ZERO; var up := 0.
 	var base := 0; var seat := -1; var team := []; var talks := 0.; var far := 0.
 var g: Node; var campus: Campus
 var folk: Array[Someone] = []; var guests: Array[Someone] = [] # guests: real players, see net.gd
@@ -126,6 +126,8 @@ func step(dt: float):
 			s.hello -= dt; if s.job < 2: s.a = lerp_angle(s.a, ((here if s.stare == null else s.stare) - s.p).angle(), minf(1., dt * 5.))
 			if s.hello <= 0.: change(s, s.base); s.stare = null
 			s.v = 0.; continue
+		if s.down > 0.: tumble(s, dt); continue
+		if s.far < 40. and s.job != 2 and knocked(s, cars): continue
 		if s.job < 2 and s.far < 40. and dodge(s, cars, dt): continue
 		match s.job:
 			0: walk(s, dt, i, here, cars)
@@ -135,6 +137,20 @@ func step(dt: float):
 					var q: Someone = s.team[rng.randi() % s.team.size()]; change(q, 3); q.base = 3
 	if gone: folk = folk.filter(func(s): return s.far < 1e8)
 	show_all()
+
+# somebody who did not get away in time: thrown, lies for a moment, sits up, stands up again and stares after the car
+func knocked(s: Someone, cars: Array) -> bool:
+	for c in cars:
+		if absf(c.v) < 3.2 or c.dist > 60.: continue
+		var r: Vector2 = (s.p - c.p).rotated(-c.a); if absf(r.x) > c.hl + .3 or absf(r.y) > c.hw + .24 or r.x * signf(c.v) < 0. or absf(c.z - s.z) > 1.4: continue
+		s.fly = Vector2.from_angle(c.a) * c.v * .75 + Vector2(0, signf(r.y) * 1.2).rotated(c.a); s.up = 1.4 + absf(c.v) * .16; s.down = 5.; s.a = (-s.fly).angle(); s.v = 0.; change(s, 14); s.t = .45; s.leap = 0.; s.hello = 0.; g.fx.thud(.4 if c.dist < 12. else .15); gawk(s.p, .4); return true
+	return false
+func tumble(s: Someone, dt: float):
+	s.down -= dt; s.p = campus.push(s.p + s.fly * dt, .3, []); var fl := campus.floor_at(s.p.x, s.p.y); s.up -= 12. * dt; s.z += s.up * dt; if s.z <= fl: s.z = fl; s.up = maxf(0., -s.up * .2) if s.up < -2. else 0.; s.fly = s.fly.move_toward(Vector2.ZERO, dt * (8. + s.fly.length()))
+	if s.down > 1.6: s.t = .45
+	elif s.down > .8: change(s, 8)
+	else: change(s, 0)
+	if s.down <= 0.: s.stare = g.pos; s.hello = 3.; s.leap = -3.; s.down = 0.; change(s, 9 if rng.randf() < .5 else 0)
 
 # a jump out of the way when something comes too fast to walk aside
 func dodge(s: Someone, cars: Array, dt: float) -> bool:
@@ -180,7 +196,8 @@ func show_all():
 		var k: Array = info[s.who]; var c: Array = k[s.clip]; var M: MultiMesh = draw[s.who][i % 2]; var j: int = n[i]; n[i] += 1; var row: float = c[0] + fmod(s.t / c[2], 1.) * c[1]; var two := row; var part := 0.
 		if s.mixed < 1.: var o: Array = k[s.old]; two = o[0] + fmod(s.ot / o[2], 1.) * o[1]; part = 1. - s.mixed
 		var bend := wrapf(s.a - s.was, -PI, PI); s.was = s.a; s.lean = lerpf(s.lean, clampf(bend * s.v * 3., -.16, .16), .12); s.shirt.a = 1. if s.bag and s.clip < 7 else 0. # leaning into a turn
-		M.set_instance_transform(j, Transform3D((Basis(Vector3.UP, s.a + PI / 2) * Basis(Vector3.BACK, -s.lean)).scaled(Vector3.ONE * s.size), Vector3(s.p.x, s.z, -s.p.y))); M.set_instance_color(j, s.shirt); M.set_instance_custom_data(j, Color(row, two, part, s.bright))
+		var flat := 0. if s.down <= 0. else smoothstep(5., 4.65, s.down) * smoothstep(1.1, 1.8, s.down)
+		M.set_instance_transform(j, Transform3D((Basis(Vector3.UP, s.a + PI / 2) * Basis(Vector3.BACK, -s.lean) * Basis(Vector3.RIGHT, -PI / 2. * flat)).scaled(Vector3.ONE * s.size), Vector3(s.p.x, s.z + .13 * flat, -s.p.y))); M.set_instance_color(j, s.shirt); M.set_instance_custom_data(j, Color(row, two, part, s.bright))
 	for r in riders:
 		var m: float = Vector2(r[1].origin.x, -r[1].origin.z).distance_to(eye); if m > reach: continue
 		var i: int = r[0] * 2 + int(m > lim); if n[i] >= 24: continue
