@@ -112,8 +112,8 @@ func bring_keke(): # one waits at the road near by, so that the work can begin
 	if g.drive and g.drive.o.type == "keke": return
 	var l: Array = g.parked.filter(func(q): return q.type == "keke" and not q.gone and float(q.get("hurt", 0.)) < .5); if l.is_empty() or l.any(func(q): return q.p.distance_to(g.pos) < 130.): return
 	l.sort_custom(func(x, y): return x.p.distance_to(g.pos) > y.p.distance_to(g.pos)); var o: Dictionary = l[0]
-	for tries in 12:
-		var q = spot(g.pos, 10., 30. + tries * 12.); if q == null: continue
+	for tries in 40:
+		var q = spot(g.pos, 10., 30. + tries * 4.); if q == null: continue
 		if g.parked.any(func(e): return e.p.distance_to(q.p) < 5.) or g.campus.push(q.p, 1.6, []).distance_to(q.p) > .1: continue
 		o.p = q.p; o.a = q.a + PI / 2.; o.z = g.campus.floor_at(o.p.x, o.p.y); o.pitch = 0.; g.settle(o); g.around_at = Vector2(1e9, 0); return
 func work_keke():
@@ -217,7 +217,7 @@ func seek(s: Dictionary): # show the room one looks for
 
 # ---------- what one can do here: [words on the button, what happens]
 func offer() -> Array:
-	if g.passing or g.mode == 2 or not g.doors.on.is_empty(): return []
+	if g.passing or g.mode == 2 or not g.doors.on.is_empty() or g.ballgame.on(): return []
 	if not now.is_empty() and now.i < now.steps.size():
 		var s: Dictionary = now.steps[now.i]
 		if s.t == "room" and g.indoors and g.indoors.b.id == s.b and room_now()[0] == s.kind: return [s.do, perform.bind(s)]
@@ -229,7 +229,7 @@ func offer() -> Array:
 		if k == "shop": return ["Buy", func(): desk.food("Shop", Tasks.SNACKS)]
 		if k == "hostel" and energy < .95: return ["Sleep", sleep]
 	elif stall_by != null: return ["Buy food", func(): desk.food("Food stall", Tasks.STALL)]
-	return []
+	return g.ballgame.offers()
 func act(): var o := offer(); if not o.is_empty() and g.moves.act.is_empty(): g.hud.let_go(); o[1].call()
 func perform(s: Dictionary):
 	now.left = -1.
@@ -295,6 +295,7 @@ func going(dt: float):
 
 # ---------- one or two lines for the picture
 func lines() -> Array:
+	if g.ballgame.on(): return g.ballgame.lines()
 	var a := ""; var b := ""
 	if not goal.is_empty(): a = "To " + goal.name
 	elif not now.is_empty(): a = now.name; b = hint

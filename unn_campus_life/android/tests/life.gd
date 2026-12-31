@@ -87,6 +87,41 @@ func run():
 			s.keep(); var twin := Study.new(g); check("kept for next time", twin.level == s.level and twin.naira == s.naira and twin.marks.size() == s.marks.size()); twin.free()
 			s.energy = 0.; still(); g.go(-1100, -612); g.hud.stick = Vector2(0, 1); g.hud.run = true; for i in 60: tick(); s.step(DT)
 			check("too hungry to run, but can walk", g.vel.length() > .5 and g.vel.length() < 4.2, g.vel.length()); s.energy = 1.; still()
+		"football": # whole matches without a player's help, with a simple player, penalties, and free kicking
+			still(); var F: Football = g.ballgame; g.set_level(3); g.go(F.C.x, F.C.y, 0.); F.step(DT); check("offered at the pitch", g.study.offer().size() == 2 and g.study.offer()[0] == "Play football"); var tally := []; var most := 0; var total := 0; var all := 0; var bad := []; var held_by := [0, 0]
+			for game in 6:
+				F.begin("match", game % 3); if not F.on(): check("starts", false); break
+				var idle := 0.; var was := F.p; var purse: int = g.study.naira; var steps := 0; var last := []
+				while F.on() and steps < 14000:
+					steps += 1; g.people.guests.clear(); last = F.goals
+					if game > 2: # runs after the ball and shoots near the goal
+						var to: Vector2 = F.p - F.me.p if F.owner_ != F.me else Vector2(-F.me.p.x * .5, F.L - F.me.p.y); g.yaw = to.angle(); g.hud.stick = Vector2(0, 1) if to.length() > .4 else Vector2.ZERO; g.hud.run = true
+						if F.owner_ == F.me and F.L - F.me.p.y < 20. and F.hold < 0.: F.press("kick", true)
+						if F.hold > .35: F.press("kick", false)
+						if F.owner_ and F.owner_.team == 1 and F.cool <= 0. and F.owner_.p.distance_to(F.me.p) < 2.: F.press("kick", true)
+						g.step(DT)
+					else: g.pos = F.C + Vector2(-F.W - 6., 0)
+					var t0 := Time.get_ticks_usec(); F.step(DT); var used := Time.get_ticks_usec() - t0; most = maxi(most, used); total += used; all += 1
+					if F.owner_: held_by[F.owner_.team] += 1
+					idle = idle + DT if F.p.distance_to(was) < .02 and F.state == "play" else 0.; was = F.p
+					if idle > 6.: bad.append("ball lies still at %s, state %s give %d owner %s" % [F.p, F.state, F.give, F.owner_]); F.stop(); break
+					if absf(F.p.x) > F.W + 3. or absf(F.p.y) > F.L + 4. or F.h > 30. or not is_finite(F.p.x): bad.append("ball lost %s" % F.p); F.stop(); break
+					for m in F.men: if absf(m.p.x) > F.W + 4. or absf(m.p.y) > F.L + 4.: bad.append("man lost %s" % m.p); F.stop(); break
+				tally.append("%d:%d%s" % [last[0], last[1], " +%d" % (g.study.naira - purse)]); check("match ended", not F.on() and steps < 14000, steps)
+			check("nothing lost or stuck", bad.is_empty(), bad); print("     results ", tally, " ball held ", held_by, " a step takes ", total / maxi(1, all), " microseconds, slowest ", most)
+			g.hud.stick = Vector2.ZERO; var made := []
+			for w in [.15, .3, .5, .7, 1.]:
+				var n := 0; for r in 4:
+					F.begin("pens"); var guard := 0; var sh := []
+					while F.on() and guard < 5000:
+						guard += 1; g.people.guests.clear(); if F.state == "aim": F.aim_x = [-3., 3., -2.8, 2.8, 0.][F.shots.size()]; F.press("kick", true); F.hold = .9 * w; F.press("kick", false)
+						F.step(DT); if F.on(): sh = F.shots
+					n += sh.count(true)
+				made.append(n)
+			print("     penalties made of 20 at power .15 .3 .5 .7 1: ", made); check("penalties fair", made[1] + made[2] > 12 and made[4] < 8 and made.max() < 20)
+			g.go(F.C.x, F.C.y - 5., PI / 2.); F.step(DT); F.p = Vector2(0, 0); F.v = Vector2.ZERO; g.hud.stick = Vector2(0, 1); for i in 90: g.step(DT); F.step(DT)
+			check("the feet push the ball", F.p.y > .6, F.p); g.hud.stick = Vector2.ZERO; F.p = F.me.p + Vector2(0, .8); F.press("kick", true); F.hold = .5; F.press("kick", false); check("free kick", F.v.length() > 10. and not F.on(), F.v)
+			g.go(F.C.x + 200., F.C.y); F.step(DT); check("away from the pitch", not F.visible and g.study.offer().is_empty())
 		"work": # keke rides, parcels, races
 			still(); var s: Study = g.study; s.restart(); g.set_level(3); var ok := 0; var n := 0; var near := 0
 			for q in c.d.places:

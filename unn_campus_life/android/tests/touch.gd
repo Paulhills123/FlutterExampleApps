@@ -28,13 +28,9 @@ func run():
 	g.net.state = "on"; await wait(2); await tap(h.pads.say[0]); await wait(2); var no := []
 	for a in h.pads: for q in h.pads: if a < q and h.pads[a][0].distance_to(h.pads[q][0]) < h.pads[a][1] + h.pads[q][1]: no.append(a + "/" + q)
 	check("phrases open, none on top of another %s" % [no], h.saying and no.is_empty() and h.pads.has("s:7")); h.saying = false; g.net.state = "off"; await wait(2)
-	await tap(h.pads.tasks[0]); await wait(3); check("tasks open", h.desk.visible and h.busy()); var sb: Button; for q in h.desk.box.find_children("*", "Button", true, false): if q.text == "Start" and sb == null: sb = q
-	await tap(sb.get_global_rect().get_center()); await wait(8); check("a task starts and shows the way", not h.desk.visible and not g.study.now.is_empty() and g.study.way.size() > 1); await tap(h.mini.position + h.mini.size / 2.); await wait(3); check("small map opens the large one", h.desk.visible and h.desk.chart.visible)
-	await tap(h.desk.chart.global_position + h.desk.chart.at(Vector2(124, -112))); check("a tap chooses a place: " + str(g.study.goal.get("name", "")), g.study.goal.get("name", "") == "Library"); await tap(h.desk.shut_b.get_global_rect().get_center()); check("and back to the campus", not h.desk.visible)
-	g.study.stop(); g.study.goal = {}; var st = g.campus.d.stalls[0]; g.go(st[0] + 1.5, st[1] + 1.5); await wait(40); check("food button at a stall", h.pads.has("act")); var over := []
-	for a in h.pads: for q in h.pads: if a < q and h.pads[a][0].distance_to(h.pads[q][0]) < h.pads[a][1] + h.pads[q][1]: over.append(a + "/" + q)
-	check("buttons apart %s" % [over], over.is_empty()); var bb: Button; await tap(h.pads.act[0]); await wait(3); for q in h.desk.box.find_children("*", "Button", true, false): if q.text == "Buy" and bb == null: bb = q
-	var purse: int = g.study.naira; await tap(bb.get_global_rect().get_center()); await wait(2); check("buys food", g.study.naira < purse and not h.desk.visible)
+	var only: PackedStringArray = OS.get_cmdline_user_args()
+	if not "main" in only: await life_of_study(g, h)
+	if "study" in only: print("problems: ", bad); quit(bad); return
 	h.back(); check("phone back button opens menu", h.menu.visible); h.back(); check("and closes it", not h.menu.visible)
 	for o in g.parked: if o.type == "sedan": g.go(o.p.x - sin(o.a) * 1.6, o.p.y + cos(o.a) * 1.6, o.a); await wait(3); if g.reach() == o: break
 	check("Drive button shows", h.pads.has("use")); await tap(h.pads.use[0]); for i in 260: if g.drive == null: await wait(1)
@@ -49,3 +45,16 @@ func run():
 	check("outside again", g.indoors == null and not g.campus.inside(g.pos.x, g.pos.y)); await wait(5)
 	for i in 3: await tap(h.pads.view[0]); seen.append(g.mode)
 	check("view button %s" % [seen], seen == [1, 2, 0]); print("problems: ", bad); quit()
+func life_of_study(g, h): # tasks, map, food, football
+	await tap(h.pads.tasks[0]); await wait(3); check("tasks open", h.desk.visible and h.busy()); var sb: Button; for q in h.desk.box.find_children("*", "Button", true, false): if q.text == "Start" and sb == null: sb = q
+	await tap(sb.get_global_rect().get_center()); await wait(8); check("a task starts and shows the way", not h.desk.visible and not g.study.now.is_empty() and g.study.way.size() > 1); await tap(h.mini.position + h.mini.size / 2.); await wait(3); check("small map opens the large one", h.desk.visible and h.desk.chart.visible)
+	await tap(h.desk.chart.global_position + h.desk.chart.at(Vector2(124, -112))); check("a tap chooses a place: " + str(g.study.goal.get("name", "")), g.study.goal.get("name", "") == "Library"); await tap(h.desk.shut_b.get_global_rect().get_center()); check("and back to the campus", not h.desk.visible)
+	g.study.stop(); g.study.goal = {}; var st = g.campus.d.stalls[0]; g.go(st[0] + 1.5, st[1] + 1.5); await wait(40); check("food button at a stall", h.pads.has("act")); var over := []
+	for a in h.pads: for q in h.pads: if a < q and h.pads[a][0].distance_to(h.pads[q][0]) < h.pads[a][1] + h.pads[q][1]: over.append(a + "/" + q)
+	check("buttons apart %s" % [over], over.is_empty()); var bb: Button; await tap(h.pads.act[0]); await wait(3); for q in h.desk.box.find_children("*", "Button", true, false): if q.text == "Buy" and bb == null: bb = q
+	var purse: int = g.study.naira; await tap(bb.get_global_rect().get_center()); await wait(2); check("buys food", g.study.naira < purse and not h.desk.visible)
+	var F: Football = g.ballgame; g.go(F.C.x, F.C.y - 20., PI / 2.); await wait(24); check("football offered", h.pads.has("act") and h.pads.act[2] == "Play football"); await tap(h.pads.act[0]); await wait(3); var play: Button; for q in h.desk.box.find_children("*", "Button", true, false): if q.text == "Play" and play == null: play = q
+	await tap(play.get_global_rect().get_center()); await wait(8); check("a match begins", F.mode == "match" and F.men.size() == 13); over = []
+	for a in h.pads: for q in h.pads: if a < q and h.pads[a][0].distance_to(h.pads[q][0]) < h.pads[a][1] + h.pads[q][1]: over.append(a + "/" + q)
+	check("football buttons apart %s" % [over], over.is_empty()); F.owner_ = F.me; F.state = "play"; finger(3, h.pads.kick[0], true); await wait(6); check("holding Shoot gathers power", F.hold > 0.)
+	finger(3, h.pads.kick[0], false); await wait(2); check("letting go shoots", F.hold < 0. and F.v.length() > 5.); await tap(h.pads.quit[0]); await wait(3); check("leave asks first", h.desk.visible and F.on()); F.stop(""); h.desk.shut()

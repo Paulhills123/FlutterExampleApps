@@ -39,6 +39,11 @@ Goal: an open-world game about student life at the University of Nigeria, Nsukka
 - ALL tasks, courses and prices are MADE UP and the pages say so. Replace them when Paul gives real ones. The questions must have one right answer, written first.
 - Run `study` (plays every level to the end) and `work` in `android/tests/life.gd` after changing tasks, room plans or roads: a task whose room is missing cannot be finished.
 
+## Football (version 0.13.0)
+- `android/football.gd`: seven against seven, five penalties, or kicking the ball about on the stadium pitch. The two teams, Green and Gold, are made up. Friends online do not see the match yet.
+- The two end canopies in `campus.json` (`stad.tents`, first and third) stood on the goal lines in the satellite picture. They were moved 5 m outwards to free the goals: a choice for the game, not a correction.
+- Run `football` in `android/tests/life.gd` after changing it: it plays six matches and 100 penalties. In GDScript `if a: if b: ...` on one line takes the next `elif` or `else` for itself.
+
 ## Playing together (version 0.9.7)
 - `server/README.md` explains it all. `android/net.gd` is the app's side. `server/online.json` holds the address of the internet server; empty means it is not switched on. Playing on one Wi-Fi or hotspot needs no server.
 - Words are ready phrases only. Do not add free chat without a way to report and moderate, as students of any age may play.
@@ -123,4 +128,4 @@ Finish and test one stage before starting the next: (1) correct buildings from p
 1. Replace the Main Gate, library, a hostel and a staff house with models based on Paul's photos.
 2. Add interiors for a hostel room and a lecture hall.
 3. Online play works (see above). Next: ride along in a friend's car, races, the chosen look for the player's own body.
-4. Lectures, food, money and energy exist (`study.gd`). Next: football at the stadium, races against friends online, real timetable and prices from Paul.
+4. Lectures, food, money and energy exist (`study.gd`). Football exists (`football.gd`). Next: races and football against friends online, real timetable and prices from Paul.

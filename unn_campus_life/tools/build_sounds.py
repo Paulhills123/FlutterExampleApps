@@ -46,3 +46,12 @@ m = int(R * 1.6); u = np.arange(m) / R; ring = sum(np.sin(2 * np.pi * f * u + i)
 save('crash', unit(band(m, 30, 260)) * np.exp(-u * 11) * 1.5 + unit(band(m, 300, 5200)) * np.exp(-u * 9) * 1.1 + ring * .16 + unit(band(m, 3500, 10000)) * np.exp(-np.abs(u - .22) * 5) * .22 * (u > .08))
 # a car door: a click and a soft thump
 m = int(R * .34); u = np.arange(m) / R; save('door', unit(band(m, 60, 900)) * np.exp(-u * 26) + np.sin(2 * np.pi * 88 * u) * np.exp(-u * 20) * .8 + unit(band(m, 1800, 7000)) * np.exp(-u * 140) * .6)
+
+# football: a kick, the referee's whistle, and the people round the pitch when a goal falls
+m = int(R * .22); u = np.arange(m) / R; save('kick', np.sin(2 * np.pi * (150 * u - 160 * u * u)) * np.exp(-u * 26) * 1.2 + unit(band(m, 200, 2600)) * np.exp(-u * 75) * .8)
+m = int(R * .75); u = np.arange(m) / R; pea = .5 + .5 * np.sin(2 * np.pi * 34 * u); save('whistle', (np.sin(2 * np.pi * 2750 * u + 5 * np.sin(2 * np.pi * 34 * u)) + .5 * np.sin(2 * np.pi * 3120 * u)) * (.45 + .55 * pea) * np.minimum(1, np.minimum(u * 70, (m / R - u) * 14)))
+n = int(R * 4.2); t = np.arange(n) / R; v = np.zeros(n)
+for _ in range(34):
+    f0 = r.choice([170, 200, 230, 290, 330]) * r.uniform(.9, 1.12); s = r.uniform(0, .5); d = r.uniform(1.4, 3.4); e = np.clip((t - s) * 9, 0, 1) * np.clip((s + d - t) * 1.6, 0, 1); tune = f0 * (1 + .16 * np.exp(-((t - s - .3) / .35) ** 2) + .012 * np.sin(2 * np.pi * r.uniform(4, 7) * t)); ph = 2 * np.pi * np.cumsum(tune) / R
+    F1 = r.uniform(600, 820); v += e * r.uniform(.4, 1) * sum(np.sin(k * ph + k) * (np.exp(-((k * tune - F1) / 190) ** 2) + .5 * np.exp(-((k * tune - 1250) / 260) ** 2) + .02) for k in range(1, 12))
+save('cheer', v + unit(band(n, 500, 4500)) * np.abs(v).max() * .16 * np.clip(t * 4, 0, 1) * np.clip((4.2 - t) * .7, 0, 1))

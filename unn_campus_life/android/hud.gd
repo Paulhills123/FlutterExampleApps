@@ -37,7 +37,7 @@ func make_start():
 func busy() -> bool: return menu.visible or page.visible or desk.visible
 func loading(f: float): bar = f; queue_redraw(); start.get_node("v/go").text = "Loading the campus... %d%%" % int(f * 100)
 func ready_to_play(): stage = 1; bar = 1.; queue_redraw(); var b: Button = start.get_node("v/go"); b.disabled = false; b.text = "Start"; start.get_node("v/online").visible = true; start.get_node("shade").color = Color(GREEN, .62); game.apply_reach()
-func say_now(s: String): said = s; said_t = 2.5
+func say_now(s: String, secs := 2.5): said = s; said_t = secs
 func play(): stage = 2; game.playing = true; start.visible = false; mini.visible = true; game.apply_reach(); game.ambience(); game.cam_d = 4.3; clock = 9.; tip = 0.; game.hold = 4.; game.free_spot(); layout()
 
 func make_menu():
@@ -59,7 +59,7 @@ func open_menu():
 	if g.get_child_count() == 0: for p in game.campus.d.places: g.add_child(button(p[0], travel.bind(p)))
 	menu.visible = true; game.sound.engine.stop(); queue_redraw()
 func travel(p: Array):
-	if not game.study.now.is_empty(): close_menu(); game.study.goal = {}; say_now("Finish or give up your task first,\nor use Map to see the way"); return
+	game.ballgame.stop(""); if not game.study.now.is_empty(): close_menu(); game.study.goal = {}; say_now("Finish or give up your task first,\nor use Map to see the way"); return
 	if game.mode == 2: game.set_mode(0)
 	game.go(p[1], p[2], p[3]); close_menu()
 func close_menu(): menu.visible = false; clock = 9.; game.hold = 3.; game.save(); queue_redraw()
@@ -80,7 +80,11 @@ func layout():
 	var e := r.end; var o = game.reach(); pads["menu"] = [Vector2(r.position.x + 52, r.position.y + 50), 32., ""]; pads["tasks"] = [Vector2(r.position.x + 52, r.position.y + 140), 38., "Tasks"]; pads["view"] = [Vector2(e.x - 232, r.position.y + 58), 38., ["Eye", "Drone", "Back"][game.mode]]
 	if game.mode == 2: pads["run"] = [Vector2(e.x - 90, e.y - 210), 52., "Fast"]; pads["jump"] = [Vector2(e.x - 215, e.y - 90), 52., "Up"]; pads["sink"] = [Vector2(e.x - 90, e.y - 80), 52., "Down"]
 	elif game.drive: pads["gas"] = [Vector2(e.x - 100, e.y - 118), 74., "Gas"]; pads["brake"] = [Vector2(e.x - 262, e.y - 90), 58., "Brake"]; pads["use"] = [Vector2(e.x - 90, e.y - 268), 48., "Get out"]
+	elif game.ballgame.on():
+		var B: Football = game.ballgame; pads["kick"] = [Vector2(e.x - 262, e.y - 96), 62., "Tackle" if B.owner_ and B.owner_ != B.me and B.owner_.team == 1 else "Shoot"]; pads["quit"] = [Vector2(e.x - 232, r.position.y + 58), 38., "Leave"]; pads.erase("view")
+		if B.mode == "match": pads["run"] = [Vector2(e.x - 100, e.y - 112), 66., "Run"]; pads["pass"] = [Vector2(e.x - 118, e.y - 266), 54., "Call" if B.owner_ and B.owner_ != B.me and B.owner_.team == 0 else "Pass"]
 	else:
+		if game.ballgame.near and game.ballgame.here() and game.ballgame.reach(): pads["kick"] = [Vector2(e.x - 228, e.y - 222), 62., "Kick"]
 		pads["run"] = [Vector2(e.x - 100, e.y - 112), 66., "Run"]; pads["jump"] = [Vector2(e.x - 245, e.y - 86), 52., "Jump"]; pads["crouch"] = [Vector2(e.x - 366, e.y - 66), 46., "Roll" if game.vel.length() > 2.2 else "Crouch"]; pads["moves"] = [Vector2(e.x - 88, e.y - 256), 46., "Moves"]
 		var do: Array = game.study.offer() if not picking and not saying else []; if do: pads["act"] = [Vector2(e.x - 228, e.y - 354), 60., do[0]]
 		if game.net.on(): pads["say"] = [Vector2(e.x - 88, e.y - 358), 38., "Say"]
@@ -88,6 +92,7 @@ func layout():
 		if game.moves.rest != "": pads["use"] = [Vector2(e.x - 228, e.y - 222), 62., "Get up" if game.moves.rest in ["bench", "ground"] else "Stop"]
 		elif o: pads["use"] = [Vector2(e.x - 228, e.y - 222), 62., "Drive " + NAMES[o.type]]
 		elif game.indoors and game.indoors.at_door(): pads["use"] = [Vector2(e.x - 228, e.y - 222), 62., "Go out"]
+		elif pads.has("kick"): pass
 		elif bench_by: pads["use"] = [Vector2(e.x - 228, e.y - 222), 62., "Sit down"]
 		elif house_by: pads["use"] = [Vector2(e.x - 228, e.y - 222), 62., "Enter"]
 		if picking: for i in Moves.LIST.size(): pads["m:" + Moves.LIST[i][1]] = [Vector2(e.x - 560 + (i % 4) * 118, e.y - 460 + (i / 4) * 112), 50., Moves.LIST[i][0]]
@@ -127,6 +132,8 @@ func keys(dt: float): # keyboard and gamepad
 	if game.drive: gas = down.has("gas") or (keyed and on([KEY_W, KEY_UP])) or held.values().has("gas"); brake = down.has("brake") or (keyed and on([KEY_S, KEY_DOWN])) or held.values().has("brake")
 func on(l: Array) -> bool: return l.any(func(q): return Input.is_physical_key_pressed(q))
 func press(k: String, now: bool): # one place for every key, gamepad button and pad
+	if game.ballgame.on(): k = {"jump": "kick", "crouch": "pass", "moves": "pass", "act": "", "view": "", "use": ""}.get(k, k)
+	if k in ["kick", "pass"]: game.ballgame.press(k, now); return
 	match k:
 		"jump", "sink":
 			if now: down[k] = true
@@ -139,6 +146,7 @@ func press(k: String, now: bool): # one place for every key, gamepad button and 
 		"view": game.set_mode((game.mode + 1) % 3)
 		"menu": back()
 		"tasks": desk.show_tasks()
+		"quit": desk.show_football()
 		"map": desk.show_map()
 		"act": game.study.act()
 		"crouch": game.moves.crouch()
@@ -195,6 +203,7 @@ func _input(e: InputEvent):
 			if stick_id < 0 and e.position.x < get_viewport_rect().size.x * .42: stick_id = e.index; push_stick(e.position)
 			elif look_id < 0: look_id = e.index
 		else:
+			if held.get(e.index, "") == "kick": press("kick", false)
 			held.erase(e.index); hold_all()
 			if e.index == stick_id:
 				stick_id = -1; stick = Vector2.ZERO
@@ -221,6 +230,17 @@ func banner(t: String, a: float): # words in the middle, in a box, up to three l
 	var wide := 0.; for q in l: wide = maxf(wide, font.get_string_size(q, 0, -1, 26).x)
 	var v := get_viewport_rect().size; var b := StyleBoxFlat.new(); b.bg_color = Color(GREEN, .82 * a); b.set_corner_radius_all(14); var at := Vector2(v.x / 2. - wide / 2. - 20., v.y * .25); draw_style_box(b, Rect2(at, Vector2(wide + 40., l.size() * 34. + 20.)))
 	for i in l.size(): draw_string(font, at + Vector2(0, 36. + i * 34.), l[i], HORIZONTAL_ALIGNMENT_CENTER, wide + 40., 26, Color(CREAM, a))
+func score(): # the score, the time, and the pitch from above
+	var B: Football = game.ballgame; var v := get_viewport_rect().size; var x := v.x / 2.; var y := safe().position.y + 14.; var b := StyleBoxFlat.new(); b.bg_color = Color(GREEN, .85); b.set_corner_radius_all(12)
+	if B.mode == "pens":
+		draw_style_box(b, Rect2(x - 120, y, 240, 52)); for i in 5: draw_circle(Vector2(x + (i - 2) * 42., y + 26), 13., Color(CREAM, .25) if i >= B.shots.size() else Color(.3, .85, .45) if B.shots[i] else Color(.9, .3, .2))
+	else:
+		draw_style_box(b, Rect2(x - 170, y, 340, 78)); draw_circle(Vector2(x - 146, y + 27), 9., Color(.15, .62, .3)); draw_circle(Vector2(x + 146, y + 27), 9., GOLD); draw_string(font, Vector2(x - 130, y + 35), "Green", 0, -1, 24, CREAM); draw_string(font, Vector2(x + 30, y + 35), "Gold", HORIZONTAL_ALIGNMENT_RIGHT, 100, 24, CREAM); draw_string(font, Vector2(x - 60, y + 37), "%d : %d" % B.goals, HORIZONTAL_ALIGNMENT_CENTER, 120, 32, CREAM)
+		var s := maxi(0, ceili(B.clock)); draw_string(font, Vector2(x - 60, y + 67), "%d:%02d" % [s / 60, s % 60], HORIZONTAL_ALIGNMENT_CENTER, 120, 20, GOLD)
+		var k := 1.55; var m := Vector2(x, v.y - 92.); var R := Rect2(m - Vector2(B.L, B.W) * k, Vector2(B.L, B.W) * k * 2.); draw_rect(R, Color(GREEN, .5)); draw_rect(R, Color(CREAM, .6), false, 2.); draw_line(m - Vector2(0, B.W * k), m + Vector2(0, B.W * k), Color(CREAM, .4), 2.)
+		for q in B.men: draw_circle(m + Vector2(q.p.y, q.p.x) * k, 4.5, Color(.2, .8, .4) if q.team == 0 else GOLD)
+		draw_circle(m + Vector2(B.me.p.y, B.me.p.x) * k, 7., CREAM); draw_circle(m + Vector2(B.me.p.y, B.me.p.x) * k, 5., Color(.1, .55, .28)); draw_circle(m + Vector2(B.p.y, B.p.x) * k, 3.5, Color.WHITE)
+	if B.hold >= 0. and pads.has("kick"): draw_arc(pads.kick[0], pads.kick[1] + 8., -PI / 2., -PI / 2. + TAU * clampf(B.hold / .9, 0., 1.), 40, GOLD if B.hold < .72 else Color(.95, .35, .2), 9, true) # how hard
 func life_lines(): # what to do now, money and energy
 	var s: Study = game.study; var r := safe(); var l := s.lines(); var x := r.position.x + 104; var y := r.position.y + 92; var m := Study.money(s.naira); var mw := font.get_string_size(m, 0, -1, 21).x; var w := maxf(mw + 130., maxf(font.get_string_size(l[0], 0, -1, 22).x, font.get_string_size(l[1], 0, -1, 18).x) + 28.)
 	var h := 36. + (28. if l[0] != "" else 0.) + (24. if l[1] != "" else 0.); var b := StyleBoxFlat.new(); b.bg_color = Color(GREEN, .78); b.set_corner_radius_all(12); draw_style_box(b, Rect2(x, y, w, h)); draw_string(font, Vector2(x + 14, y + 26), m, 0, -1, 21, GOLD)
@@ -262,7 +282,7 @@ func _draw():
 	if dark > 0.: draw_rect(Rect2(Vector2.ZERO, get_viewport_rect().size), Color(.02, .02, .025, dark))
 	tags()
 	if said_t > 0.: banner(said, minf(1., said_t * 2.))
-	life_lines()
+	life_lines(); if game.ballgame.on(): score()
 	var r := safe(); draw_circle(stick_at, 88, Color(CREAM, .13)); draw_arc(stick_at, 88, 0, TAU, 48, Color(CREAM, .5), 3, true); draw_circle(stick_at + Vector2(stick.x, -stick.y) * 54., 36, Color(CREAM, .85))
 	for k in pads:
 		var p: Array = pads[k]; var on: bool = held.values().has(k) or (k == "run" and run) or (k == "crouch" and game.moves.duck) or (k == "moves" and picking) or (k == "say" and saying) or (k == "m:" + game.moves.hand); draw_circle(p[0], p[1], GOLD if on else Color(EARTH, .92) if k in ["use", "act"] or k.begins_with("m:") or k.begins_with("s:") else Color(GREEN, .72)); draw_arc(p[0], p[1], 0, TAU, 40, Color(CREAM, .45), 2, true)

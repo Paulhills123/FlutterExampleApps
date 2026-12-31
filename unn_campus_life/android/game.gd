@@ -35,7 +35,7 @@ var tar_layer := {}; var tufts := {}; var tuft_mesh: Mesh; var tuft_mat: Materia
 var level := 3; var auto := true; var frames := 0; var spent := 0.; var good := 0; var hold := 0.; var lamp_at := Vector2(1e9, 0)
 var cfg := ConfigFile.new(); var sound := {}
 
-var study: Study; var fx: Fx; var crash: Crash; var doors: Doors; var passing := false; var vel_was := Vector2.ZERO; var lean := Vector2.ZERO; var walls_mat: ShaderMaterial; var out_benches := []; var indoors = null # indoors: the rooms of the building one is in, see rooms.gd
+var study: Study; var ballgame: Football; var fx: Fx; var crash: Crash; var doors: Doors; var passing := false; var vel_was := Vector2.ZERO; var lean := Vector2.ZERO; var walls_mat: ShaderMaterial; var out_benches := []; var indoors = null # indoors: the rooms of the building one is in, see rooms.gd
 func _ready():
 	hud = Hud.new(); hud.game = self; var layer := CanvasLayer.new(); layer.add_child(hud); add_child(layer)
 	cfg.load("user://settings.cfg"); Engine.max_fps = 60
@@ -86,7 +86,7 @@ func setup():
 	for n in ["engine", "birds", "night", "step1", "step2", "bump", "cloth", "voices"]: var a := AudioStreamPlayer.new(); a.stream = load("res://sound/%s.wav" % n); add_child(a); sound[n] = a
 	man.step_down.connect(func(): var a: AudioStreamPlayer = sound["step1" if randf() < .5 else "step2"]; a.volume_db = -20. + man.v * 1.4; a.pitch_scale = randf_range(.88, 1.1); a.play())
 	net = Net.new(self); add_child(net); people = Crowd.new(self); traffic = Traffic.new(self, people); life = Life.new(self); weather = Weather.new(self); fx = Fx.new(self); crash = Crash.new(self); doors = Doors.new(self); beasts = Animals.new(self); for n in [people, traffic, life, weather, beasts, fx]: add_child(n)
-	study = Study.new(self); add_child(study); study.desk = hud.desk; hud.desk.s = study
+	study = Study.new(self); add_child(study); study.desk = hud.desk; ballgame = Football.new(self); add_child(ballgame); hud.desk.s = study
 	var g: Array = campus.d.places[0]; pos = Vector2(g[1], g[2]); yaw = g[3]; face = yaw; z = campus.floor_at(pos.x, pos.y)
 	auto = cfg.get_value("s", "auto", true); set_level(cfg.get_value("s", "level", first_level()))
 
@@ -162,7 +162,8 @@ func _process(dt: float):
 		if hud.stage == 1: orbit(dt); return
 		return
 	if hud.busy(): return
-	dt = minf(dt, .06); watch(dt); clock += dt; RenderingServer.global_shader_parameter_set("clock", clock); var mv := step(dt); traffic.step(dt); crash.step(dt); net.step(dt); study.step(dt); people.step(dt); life.step(dt); beasts.step(dt); murmur(dt); aim(dt, true); show_man(dt, mv); grass(); lamps(); fx.step(dt); hud.tick(dt)
+	dt = minf(dt, .06); watch(dt); clock += dt; RenderingServer.global_shader_parameter_set("clock", clock); var mv := step(dt); traffic.step(dt); crash.step(dt); net.step(dt); study.step(dt); ballgame.step(dt); people.step(dt); life.step(dt); beasts.step(dt); murmur(dt); aim(dt, true); show_man(dt, mv); if ballgame.swing < .45: man.kick(ballgame.swing / .45)
+	grass(); lamps(); fx.step(dt); hud.tick(dt)
 	if drive and drive.o.type != "bike":
 		var a: AudioStreamPlayer = sound.engine; if not a.playing: a.play()
 		a.pitch_scale = .7 + absf(drive.v) / rides[drive.o.type].top * 1.25 + (.12 if hud.gas else 0.); a.volume_db = -19. + (3. if hud.gas else 0.)
@@ -186,7 +187,7 @@ func near_rides() -> Array:
 func keep_in(): pos.x = clampf(pos.x, campus.gx0 + 30., campus.gx0 + 2824.); pos.y = clampf(pos.y, campus.gy0 - 2180., campus.gy0 - 30.)
 
 func step(dt: float) -> float:
-	var f := hud.stick.y; var s := hud.stick.x; looked += dt
+	var f := hud.stick.y; var s := hud.stick.x; looked += dt; if ballgame.still(): f = 0.; s = 0.
 	if passing: return 0.
 	if not drive and mode != 2 and not indoors and doors.on.is_empty(): moves.struck()
 	if indoors: indoors.step(dt)

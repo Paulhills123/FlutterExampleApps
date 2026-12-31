@@ -54,6 +54,15 @@ func run():
 				"race": s.begin_race(Tasks.RACES[2])
 				"keke": g.go(-100, -230, 0.); s.work_keke(); g.go(s.guest.p.x + cos(s.guest.a) * 5., s.guest.p.y + sin(s.guest.a) * 5., s.guest.a + PI); s.now = s.now
 			await wait(14); await snap("study_" + w); d.shut(); s.stop(); s.goal = {}; continue
+		if v[0].begins_with("ball"): # ball:match|goal|pens|save|page
+			var B: Football = g.ballgame; var w: String = v[0].get_slice(":", 1); g.go(B.C.x, B.C.y, PI / 2.)
+			match w:
+				"match": B.begin("match", 1); await wait(110)
+				"goal": B.begin("match", 1); await wait(70); B.owner_ = B.me; B.state = "play"; B.give = -1; g.pos = B.C + Vector2(2, 32); await wait(6); B.men[5].p = Vector2(30, -10); B.shoot(B.me, 2.8, .5); await wait(26)
+				"pens": B.begin("pens"); await wait(8); B.aim_x = 2.2; B.press("kick", true); B.hold = .5; await wait(3)
+				"save": B.begin("pens"); await wait(8); B.aim_x = 1.4; B.press("kick", true); B.hold = .4; B.press("kick", false); B.men[0].side = 1.; await wait(11)
+				"page": g.hud.desk.show_football(); await wait(5)
+			await snap("ball_" + w); g.hud.desk.shut(); B.stop(""); continue
 		if v[0] == "moon": var md := Weather.moon_at(g.weather.moment()); g.set_mode(1); g.yaw = Vector2(md.x, -md.z).angle(); g.pitch = -asin(md.y) * .7; g.cam_d = 1.; await wait(6); await snap("moon"); g.set_mode(0); continue
 		if v[0].begins_with("knock"): # thrown over, seen from the side: knock:<pictures>
 			g.set_level(3); g.moves.knock(Vector2.from_angle(g.yaw + PI / 2.) * 7.); for i in 5: await wait([8, 14, 40, 22, 16][i]); await snap("knock%d" % i)

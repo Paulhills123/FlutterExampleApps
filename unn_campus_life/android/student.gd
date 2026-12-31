@@ -100,6 +100,11 @@ func animate(dt: float, speed: float, airborne: bool, turning: float, crouch := 
 func reach(w: float):
 	for q in [["armR", -1.15], ["foreR", -.35], ["armL", -.12]]: var n := skel.find_bone(q[0]); var r := skel.get_bone_pose_rotation(n); skel.set_bone_pose_rotation(n, r.slerp(Quaternion(Vector3.RIGHT, q[1]) * r, clampf(w, 0., 1.)))
 
+# the right leg swings through a ball. k: 0 to 1
+func kick(k: float):
+	var w := sin(minf(1., k * 1.15) * PI); var back := 1. - smoothstep(.1, .42, k)
+	for q in [["thighR", lerpf(-1.05, .55, back)], ["shinR", lerpf(.1, 1.2, back)], ["armL", -.7], ["armR", .5]]: var n := skel.find_bone(q[0]); skel.set_bone_pose_rotation(n, Quaternion.IDENTITY.slerp(Quaternion(Vector3.RIGHT, q[1]), w) * skel.get_bone_pose_rotation(n))
+
 # hands on the wheel and knees bent. w: how far sitting has got, laid over what the body does now
 func sit(w := 1.):
 	if w < 1.:

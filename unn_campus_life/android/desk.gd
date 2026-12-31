@@ -60,8 +60,18 @@ func anew(b: Button):
 		sure = true; b.text = "Really? Everything is lost. Tap again"
 func show_work():
 	open("Work and races"); row("Keke ride", "Fetch a passenger and drive gently to their place. The fare grows with the way.", "Start", func(): then(s.work_keke)); row("Delivery", "Carry a parcel from one building to another before the time is up.", "Start", func(): then(s.work_parcel))
+	row("Football", "At the stadium: a match of seven against seven, or penalties.", "Play", func(): show_football())
 	for r in Tasks.RACES: row(r[1], "%s   Best: %s" % [" - ".join(r[3]), Study.clock(s.best[r[0]]) if s.best.has(r[0]) else "none yet"], "Race", func(): then(func(): s.begin_race(r)))
 	words("Medals pay %s for gold, %s for silver and %s for bronze." % [Study.money(3000), Study.money(1500), Study.money(700)], 18)
+func show_football():
+	open("Football"); var b: Football = h.game.ballgame
+	if b.on(): row("You are playing", "Leave the game now? Nothing is won or lost.", "Leave", func(): then(func(): b.stop("You left the game")))
+	elif not b.here():
+		row("Akanu Ibiam Stadium", "The pitch is there. Follow the yellow arrows, then tap Play football.", "Show way", func(): then(func(): s.goal = {p = b.C, name = "Stadium"}; s.way_to = Vector2(1e9, 0); s.find_way()))
+	else:
+		for i in 3: row("Match, " + Football.LEVELS[i][0].to_lower(), "Seven against seven, two halves of two minutes. A win pays %s, each goal of yours %s." % [Study.money(Football.LEVELS[i][2]), Study.money(200)], "Play", func(): then(func(): b.begin("match", i)))
+		row("Penalties", "Five shots at the keeper. Each goal pays %s." % Study.money(300), "Play", func(): then(func(): b.begin("pens")))
+	words("The two teams are made up. Close to the ball you can also just kick it about.", 18)
 func show_map():
 	open("Tap where you want to go", true); s.way_to = Vector2(1e9, 0); s.find_way(); if not s.goal.is_empty(): shut_b.text = "Start walking" if not h.game.drive else "Start driving"
 	chart.queue_redraw()
