@@ -6,6 +6,34 @@ func _init(): run()
 func tick(n := 1): for i in n: g.pos = g.pos; var mv: float = g.step(DT); g.traffic.step(DT); g.people.step(DT); g.show_man(DT, mv)
 func check(n: String, ok: bool, more = ""): print("ok   " if ok else "FAIL ", n, "  ", more); if not ok: bad.append(n)
 func still(): g.hud.let_go(); g.moves.clear(); g.vel = Vector2.ZERO; g.air = false; g.people.want = 0; g.traffic.want = 0; g.people.reset(); g.traffic.reset()
+func step_of(s: Study): # does one step of a task like a player who knows the way
+	var q: Dictionary = s.now.steps[s.now.i]; s.asked = 0.; s.step(DT)
+	match q.t:
+		"ride": var l: Array = g.parked.filter(func(o): return not o.gone and (q.type == "" or o.type == q.type)); g.board(l[0], true); s.step(DT)
+		"eat": s.eat(Tasks.FOOD[1])
+		"room":
+			if g.drive: g.leave()
+			var b: Dictionary = s.building(q.b); var D := Rooms.doors_of(b)
+			if g.indoors == null: g.go(s.aim_at.x, s.aim_at.y); var near = g.house(); if near == null or near[0].id != q.b: print("     no door at ", q.b)
+			if g.indoors == null: g.enter([b, D[mini(q.get("door", 1), D.size() - 1)]], true)
+			if g.indoors == null: print("     locked ", q.b); return
+			var r = g.indoors; var hit := false
+			for n in r.lv:
+				r.ensure(n)
+				for e in r.floors[n].rooms: if e[4] == q.kind and not hit: hit = true; r.show_floor(n); g.pos = r.to((e[0] + e[2]) / 2., (e[1] + e[3]) / 2.); g.z = r.z0 + n * r.FH
+				if hit: break
+			if not hit: print("     no room ", q.kind, " in ", q.b); return
+			s.seek(q); var f := s.offer(); if f.is_empty() or f[0] != q.do: print("     no button in ", q.b, " ", f); return
+			s.act(); var d: Desk = g.hud.desk
+			if q.has("quiz"):
+				while d.visible and not d.asking.is_empty():
+					for k in d.box.get_children(): if k is Button and k.has_meta("a") and k.get_meta("a") == d.asking.l[d.asking.i][1]: d.answer(k); break
+					d.next()
+			if q.has("work"):
+				for i in 4000:
+					if d.test.is_empty(): break
+					if d.test.rest <= 0. and absf(d.needle() - d.test.mid) < .03: d.stop_needle()
+					d._process(.01)
 func run():
 	await process_frame; change_scene_to_file("res://main.tscn"); await process_frame; await process_frame; g = current_scene
 	while g.hud.stage == 0: await process_frame
@@ -38,6 +66,51 @@ func run():
 				var a := i * TAU / 24.; g.pos = Vector2(s[0], s[1]) + Vector2.from_angle(a) * 20.; g.z = c.floor_at(g.pos.x, g.pos.y); g.yaw = a; g.face = a; g.hud.stick = Vector2(0, 1); var z0: float = g.z; for k in 500: g.hud.jump = k % 25 == 0; tick()
 				if g.z > z0 + 2.: climbed += 1
 			print("     reached the stadium steps from ", climbed, " of 24 sides")
+		"study": # plays all five levels, step by step, through the same buttons a player has
+			still(); var s: Study = g.study; s.restart(); g.set_level(3); var lost := []; var t0 := 0; var worst := 0
+			for a in c.d.places: for b in [c.d.places[0], c.d.places[18]]: t0 = Time.get_ticks_usec(); var w := s.path(Vector2(a[1], a[2]), Vector2(b[1], b[2]), false); worst = maxi(worst, Time.get_ticks_usec() - t0); if w.size() > 3 and w[w.size() - 2].distance_to(w[w.size() - 1]) > 90.: lost.append(a[0])
+			check("a way to every place", lost.is_empty(), "%s, slowest %d microseconds" % [lost, worst])
+			for lv in Tasks.LEVELS.size():
+				for t in Tasks.LEVELS[lv].tasks:
+					if s.done.has(t.id): continue
+					if t.has("count"): s.counts[t.count] = t.n; s.check_counts()
+					else:
+						s.begin_task(t); if s.now.is_empty(): print("     cannot start ", t.id); continue
+						for guard in 6:
+							if s.now.is_empty(): break
+							await step_of(s)
+						if g.indoors: g.go_out(true)
+						if g.drive: g.leave()
+					if not s.done.has(t.id): print("     not finished: ", t.id, " ", s.hint)
+				check("level %d" % lv, s.level == lv + 1, "%s, results %.2f" % [Study.money(s.naira), s.gpa()])
+			var before: int = s.naira; s.energy = .3; check("eating costs and helps", s.eat(Tasks.FOOD[0]) and s.naira == before - 500 and s.energy > .6); s.naira = 10; check("no food without money", not s.eat(Tasks.FOOD[0]) and s.naira == 10)
+			s.keep(); var twin := Study.new(g); check("kept for next time", twin.level == s.level and twin.naira == s.naira and twin.marks.size() == s.marks.size()); twin.free()
+			s.energy = 0.; still(); g.go(-1100, -612); g.hud.stick = Vector2(0, 1); g.hud.run = true; for i in 60: tick(); s.step(DT)
+			check("too hungry to run, but can walk", g.vel.length() > .5 and g.vel.length() < 4.2, g.vel.length()); s.energy = 1.; still()
+		"work": # keke rides, parcels, races
+			still(); var s: Study = g.study; s.restart(); g.set_level(3); var ok := 0; var n := 0; var near := 0
+			for q in c.d.places:
+				if g.drive: g.leave()
+				still(); g.go(q[1], q[2], q[3]); s.work_keke(); if s.now.is_empty(): print("     no passenger at ", q[0]); continue
+				n += 1; if g.parked.any(func(w): return w.type == "keke" and not w.gone and w.p.distance_to(g.pos) < 190.): near += 1
+				var l: Array = g.parked.filter(func(o): return o.type == "keke" and not o.gone); var o: Dictionary = l[0]; o.p = s.now.a.m; o.a = 0.; o.z = c.floor_at(o.p.x, o.p.y); g.settle(o); g.pos = o.p; g.around_at = Vector2(1e9, 0); g.board(o, true); s.step(DT); s.step(DT)
+				g.pos = s.now.a.p + Vector2(0, 2); g.drive.v = 0.; s.step(DT); var with: bool = s.guest != null and not s.guest.has("p"); var purse: int = s.naira; if s.now.is_empty() or s.now.i != 2: print("     not picked up at ", q[0]); continue
+				g.people.riders.clear(); s.step(DT); var sits: bool = g.people.riders.size() == 1; g.pos = s.now.b.p; g.drive.v = 0.; s.was_v = 0.; s.step(DT); if with and sits and s.now.is_empty() and s.naira > purse: ok += 1
+			check("a keke waits near", near == n, "%d of %d" % [near, n])
+			check("keke rides", ok == n and n > 20, "%d of %d" % [ok, n]); if g.drive: g.leave()
+			ok = 0; n = 0; for q in c.d.places:
+				still(); g.go(q[1], q[2], q[3]); s.work_parcel(); if s.now.is_empty(): print("     no parcel at ", q[0]); continue
+				n += 1; for i in 2: if not s.now.is_empty(): g.pos = s.now.steps[s.now.i].p; var f := s.offer(); if f: s.act()
+				if s.now.is_empty(): ok += 1
+				else: print("     parcel stuck from ", q[0])
+			check("parcels", ok == n and n > 20, "%d of %d" % [ok, n])
+			for r in Tasks.RACES:
+				still(); s.begin_race(r); var long: float = s.now.long; var gates: int = s.now.gates.size(); var bad_gate := 0
+				for q in s.now.gates: if c.inside(q[0].x, q[0].y) or c.push(q[0], 1., []).distance_to(q[0]) > 6.: bad_gate += 1
+				var t0: float = s.now.t; for i in gates + 3: if not s.now.is_empty(): s.now.going = true; g.pos = s.now.gates[s.now.gate][0]; s.step(DT); s.find_way()
+				check(r[1], s.now.is_empty() and int(s.counts.get(r[0], 0)) == 1 and bad_gate == 0, "%d m, %d gates, gold in %s, %d blocked" % [long, gates, Study.clock(r[4][0] * long / 100.), bad_gate]); if g.drive: g.leave()
+			still(); s.goal = {p = Vector2(c.d.places[18][1], c.d.places[18][2]), name = "x"}; g.go(c.d.places[11][1], c.d.places[11][2]); var most := 0; for i in 60: g.pos += Vector2(1, 0); var t1 := Time.get_ticks_usec(); s.step(DT); most = maxi(most, Time.get_ticks_usec() - t1)
+			check("light enough", most < 2500, "slowest step %d microseconds" % most)
 		"fall": # the bicycle, being knocked over, getting up, jumping over things while running
 			still(); g.set_level(3); var bikes: Array = g.parked.filter(func(o): return o.type == "bike"); check("bicycles stand about", bikes.size() >= 12, bikes.size()); var rode := 0; var off := 0; var stood := 0
 			for o in bikes:

@@ -41,6 +41,19 @@ func run():
 			else: g.yaw = g.drive.a + PI / 2.; g.pitch = .1; g.looked = -99.; await wait(6)
 			await snap(v[0]); g.hud.let_go(); if v[0] == "bike0": g.drive.pedal = 1.6; g.hud.gas = true; g.yaw = g.drive.a + PI / 2.; await wait(2); await snap("bike0b"); g.hud.gas = false
 			continue
+		if v[0].begins_with("study"): # study:tasks|work|map|quiz|gauge|food, study:way, study:keke
+			var d: Desk = g.hud.desk; var s: Study = g.study; var w: String = v[0].get_slice(":", 1); s.restart()
+			match w:
+				"tasks": d.show_tasks()
+				"work": d.show_work()
+				"map": g.go(-100, -230, 0.); d.show_map(); d.choose(Vector2(259, 270))
+				"quiz": d.quiz("maths", func(_p): pass)
+				"gauge": d.work("Turning a shaft", func(_p): pass)
+				"food": d.food("Restaurant", Tasks.FOOD)
+				"way": g.go(-100, -230, 0.); s.goal = {p = Vector2(124, -80), name = "Library"}; s.step(.01); s.step(.3); g.yaw = (s.way[1] - s.way[0]).angle(); await wait(12); g.yaw = (s.way[2] - s.way[1]).angle()
+				"race": s.begin_race(Tasks.RACES[2])
+				"keke": g.go(-100, -230, 0.); s.work_keke(); g.go(s.guest.p.x + cos(s.guest.a) * 5., s.guest.p.y + sin(s.guest.a) * 5., s.guest.a + PI); s.now = s.now
+			await wait(14); await snap("study_" + w); d.shut(); s.stop(); s.goal = {}; continue
 		if v[0] == "moon": var md := Weather.moon_at(g.weather.moment()); g.set_mode(1); g.yaw = Vector2(md.x, -md.z).angle(); g.pitch = -asin(md.y) * .7; g.cam_d = 1.; await wait(6); await snap("moon"); g.set_mode(0); continue
 		if v[0].begins_with("knock"): # thrown over, seen from the side: knock:<pictures>
 			g.set_level(3); g.moves.knock(Vector2.from_angle(g.yaw + PI / 2.) * 7.); for i in 5: await wait([8, 14, 40, 22, 16][i]); await snap("knock%d" % i)

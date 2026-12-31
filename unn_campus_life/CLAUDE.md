@@ -34,6 +34,11 @@ Goal: an open-world game about student life at the University of Nigeria, Nsukka
 - `android/bike.gd` is the bicycle; `moves.gd` has falling down, getting up and going over low walls while running.
 - Run `fall`, `moves`, `cars` and `rooms0` to `rooms2` in `android/tests/life.gd` after changing these. In GDScript an `else` line belongs to the LAST `if` on the line above it.
 
+## Student life (version 0.12.0)
+- `android/tasks.gd` holds what there is to do: five levels of tasks, questions, races, food. `study.gd` holds the rules (naira, energy, levels, keke rides, parcels, races, the way to a place), `desk.gd` the pages. Money and progress are kept in `user://settings.cfg` under `study`, never changed by online play.
+- ALL tasks, courses and prices are MADE UP and the pages say so. Replace them when Paul gives real ones. The questions must have one right answer, written first.
+- Run `study` (plays every level to the end) and `work` in `android/tests/life.gd` after changing tasks, room plans or roads: a task whose room is missing cannot be finished.
+
 ## Playing together (version 0.9.7)
 - `server/README.md` explains it all. `android/net.gd` is the app's side. `server/online.json` holds the address of the internet server; empty means it is not switched on. Playing on one Wi-Fi or hotspot needs no server.
 - Words are ready phrases only. Do not add free chat without a way to report and moderate, as students of any age may play.
@@ -118,4 +123,4 @@ Finish and test one stage before starting the next: (1) correct buildings from p
 1. Replace the Main Gate, library, a hostel and a staff house with models based on Paul's photos.
 2. Add interiors for a hostel room and a lecture hall.
 3. Online play works (see above). Next: ride along in a friend's car, races, the chosen look for the player's own body.
-4. Students and traffic exist in the app (`crowd.gd`, `traffic.gd`). Next: a day clock and simple daily goals (lectures, food, money, energy).
+4. Lectures, food, money and energy exist (`study.gd`). Next: football at the stadium, races against friends online, real timetable and prices from Paul.

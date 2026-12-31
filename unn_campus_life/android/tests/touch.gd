@@ -28,6 +28,13 @@ func run():
 	g.net.state = "on"; await wait(2); await tap(h.pads.say[0]); await wait(2); var no := []
 	for a in h.pads: for q in h.pads: if a < q and h.pads[a][0].distance_to(h.pads[q][0]) < h.pads[a][1] + h.pads[q][1]: no.append(a + "/" + q)
 	check("phrases open, none on top of another %s" % [no], h.saying and no.is_empty() and h.pads.has("s:7")); h.saying = false; g.net.state = "off"; await wait(2)
+	await tap(h.pads.tasks[0]); await wait(3); check("tasks open", h.desk.visible and h.busy()); var sb: Button; for q in h.desk.box.find_children("*", "Button", true, false): if q.text == "Start" and sb == null: sb = q
+	await tap(sb.get_global_rect().get_center()); await wait(8); check("a task starts and shows the way", not h.desk.visible and not g.study.now.is_empty() and g.study.way.size() > 1); await tap(h.mini.position + h.mini.size / 2.); await wait(3); check("small map opens the large one", h.desk.visible and h.desk.chart.visible)
+	await tap(h.desk.chart.global_position + h.desk.chart.at(Vector2(124, -112))); check("a tap chooses a place: " + str(g.study.goal.get("name", "")), g.study.goal.get("name", "") == "Library"); await tap(h.desk.shut_b.get_global_rect().get_center()); check("and back to the campus", not h.desk.visible)
+	g.study.stop(); g.study.goal = {}; var st = g.campus.d.stalls[0]; g.go(st[0] + 1.5, st[1] + 1.5); await wait(40); check("food button at a stall", h.pads.has("act")); var over := []
+	for a in h.pads: for q in h.pads: if a < q and h.pads[a][0].distance_to(h.pads[q][0]) < h.pads[a][1] + h.pads[q][1]: over.append(a + "/" + q)
+	check("buttons apart %s" % [over], over.is_empty()); var bb: Button; await tap(h.pads.act[0]); await wait(3); for q in h.desk.box.find_children("*", "Button", true, false): if q.text == "Buy" and bb == null: bb = q
+	var purse: int = g.study.naira; await tap(bb.get_global_rect().get_center()); await wait(2); check("buys food", g.study.naira < purse and not h.desk.visible)
 	h.back(); check("phone back button opens menu", h.menu.visible); h.back(); check("and closes it", not h.menu.visible)
 	for o in g.parked: if o.type == "sedan": g.go(o.p.x - sin(o.a) * 1.6, o.p.y + cos(o.a) * 1.6, o.a); await wait(3); if g.reach() == o: break
 	check("Drive button shows", h.pads.has("use")); await tap(h.pads.use[0]); for i in 260: if g.drive == null: await wait(1)
