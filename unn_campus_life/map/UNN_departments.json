@@ -1,0 +1,386 @@
+[
+ {
+  "faculty": "Faculty of Agriculture",
+  "department": "Animal Science",
+  "building": null,
+  "status": "location unknown"
+ },
+ {
+  "faculty": "Faculty of Agriculture",
+  "department": "Soil Science",
+  "building": null,
+  "status": "location unknown"
+ },
+ {
+  "faculty": "Faculty of Agriculture",
+  "department": "Agricultural Economics",
+  "building": null,
+  "status": "location unknown"
+ },
+ {
+  "faculty": "Faculty of Agriculture",
+  "department": "Agricultural Extension",
+  "building": null,
+  "status": "location unknown"
+ },
+ {
+  "faculty": "Faculty of Arts",
+  "department": "Mass Communication",
+  "building": "B0797",
+  "status": "faculty building only, exact rooms unknown"
+ },
+ {
+  "faculty": "Faculty of Arts",
+  "department": "Archaeology & Tourism",
+  "building": "B0797",
+  "status": "faculty building only, exact rooms unknown"
+ },
+ {
+  "faculty": "Faculty of Arts",
+  "department": "History & International Studies",
+  "building": "B0797",
+  "status": "faculty building only, exact rooms unknown"
+ },
+ {
+  "faculty": "Faculty of Arts",
+  "department": "Fine & Applied Arts",
+  "building": "B0797",
+  "status": "faculty building only, exact rooms unknown"
+ },
+ {
+  "faculty": "Faculty of Arts",
+  "department": "Performing Arts",
+  "building": "B0797",
+  "status": "faculty building only, exact rooms unknown"
+ },
+ {
+  "faculty": "Faculty of Arts",
+  "department": "Music",
+  "building": "B0797",
+  "status": "faculty building only, exact rooms unknown"
+ },
+ {
+  "faculty": "Faculty of Arts",
+  "department": "English & Literary Studies",
+  "building": "B0797",
+  "status": "faculty building only, exact rooms unknown"
+ },
+ {
+  "faculty": "Faculty of Arts",
+  "department": "Foreign Languages",
+  "building": "B0797",
+  "status": "faculty building only, exact rooms unknown"
+ },
+ {
+  "faculty": "Faculty of Arts",
+  "department": "Linguistics & Nigerian Languages",
+  "building": "B0797",
+  "status": "faculty building only, exact rooms unknown"
+ },
+ {
+  "faculty": "Faculty of Biological Sciences",
+  "department": "Microbiology",
+  "building": "B0614",
+  "status": "faculty building only, exact rooms unknown"
+ },
+ {
+  "faculty": "Faculty of Biological Sciences",
+  "department": "Biochemistry",
+  "building": "B0614",
+  "status": "faculty building only, exact rooms unknown"
+ },
+ {
+  "faculty": "Faculty of Biological Sciences",
+  "department": "Plant Sciences",
+  "building": "B0614",
+  "status": "faculty building only, exact rooms unknown"
+ },
+ {
+  "faculty": "Faculty of Biological Sciences",
+  "department": "Zoology",
+  "building": "B0624",
+  "status": "building named on map"
+ },
+ {
+  "faculty": "Faculty of Education",
+  "department": "Arts Education",
+  "building": "B0969",
+  "status": "faculty building only, exact rooms unknown"
+ },
+ {
+  "faculty": "Faculty of Education",
+  "department": "Science Education",
+  "building": "B0969",
+  "status": "faculty building only, exact rooms unknown"
+ },
+ {
+  "faculty": "Faculty of Education",
+  "department": "Adult Education",
+  "building": "B0969",
+  "status": "faculty building only, exact rooms unknown"
+ },
+ {
+  "faculty": "Faculty of Education",
+  "department": "Education Foundation",
+  "building": "B0969",
+  "status": "faculty building only, exact rooms unknown"
+ },
+ {
+  "faculty": "Faculty of Education",
+  "department": "Health & Physical Education",
+  "building": "B0969",
+  "status": "faculty building only, exact rooms unknown"
+ },
+ {
+  "faculty": "Faculty of Education",
+  "department": "Library Sciences Education",
+  "building": "B0972",
+  "status": "building named on map"
+ },
+ {
+  "faculty": "Faculty of Education",
+  "department": "Social Science Education",
+  "building": "B0969",
+  "status": "faculty building only, exact rooms unknown"
+ },
+ {
+  "faculty": "Faculty of Vocational Technical Education",
+  "department": "Computer Education",
+  "building": "B0984",
+  "status": "faculty building only, exact rooms unknown"
+ },
+ {
+  "faculty": "Faculty of Vocational Technical Education",
+  "department": "Home Economics",
+  "building": "B0984",
+  "status": "faculty building only, exact rooms unknown"
+ },
+ {
+  "faculty": "Faculty of Vocational Technical Education",
+  "department": "Vocational Teacher Education",
+  "building": "B0984",
+  "status": "faculty building only, exact rooms unknown"
+ },
+ {
+  "faculty": "Faculty of Engineering",
+  "department": "Civil Engineering",
+  "building": "B0544",
+  "status": "building named on map"
+ },
+ {
+  "faculty": "Faculty of Engineering",
+  "department": "Electronic Engineering",
+  "building": null,
+  "status": "location unknown"
+ },
+ {
+  "faculty": "Faculty of Engineering",
+  "department": "Electrical Engineering",
+  "building": null,
+  "status": "location unknown"
+ },
+ {
+  "faculty": "Faculty of Engineering",
+  "department": "Mechanical Engineering",
+  "building": "B0489",
+  "status": "building named on map"
+ },
+ {
+  "faculty": "Faculty of Engineering",
+  "department": "Agricultural & Bioresources Engineering",
+  "building": null,
+  "status": "location unknown"
+ },
+ {
+  "faculty": "Faculty of Engineering",
+  "department": "Materials & Metallurgical Engineering",
+  "building": null,
+  "status": "location unknown"
+ },
+ {
+  "faculty": "Faculty of Pharmaceutical Sciences",
+  "department": "Clinical Pharmacy",
+  "building": "B0726",
+  "status": "faculty building only, exact rooms unknown"
+ },
+ {
+  "faculty": "Faculty of Pharmaceutical Sciences",
+  "department": "Pharmaceutical & Medicinal Chemistry",
+  "building": "B0726",
+  "status": "faculty building only, exact rooms unknown"
+ },
+ {
+  "faculty": "Faculty of Pharmaceutical Sciences",
+  "department": "Pharmacology & Toxicology",
+  "building": "B0726",
+  "status": "faculty building only, exact rooms unknown"
+ },
+ {
+  "faculty": "Faculty of Pharmaceutical Sciences",
+  "department": "Pharmaceutics",
+  "building": "B0726",
+  "status": "faculty building only, exact rooms unknown"
+ },
+ {
+  "faculty": "Faculty of Pharmaceutical Sciences",
+  "department": "Pharmaceutical Technology",
+  "building": "B0726",
+  "status": "faculty building only, exact rooms unknown"
+ },
+ {
+  "faculty": "Faculty of Pharmaceutical Sciences",
+  "department": "Pharmacognosy & Environmental Medicines",
+  "building": "B0726",
+  "status": "faculty building only, exact rooms unknown"
+ },
+ {
+  "faculty": "Faculty of Physical Sciences",
+  "department": "Statistics",
+  "building": null,
+  "status": "location unknown"
+ },
+ {
+  "faculty": "Faculty of Physical Sciences",
+  "department": "Physics & Astronomy",
+  "building": null,
+  "status": "location unknown"
+ },
+ {
+  "faculty": "Faculty of Physical Sciences",
+  "department": "Computer Science",
+  "building": null,
+  "status": "location unknown"
+ },
+ {
+  "faculty": "Faculty of Physical Sciences",
+  "department": "Geology",
+  "building": null,
+  "status": "location unknown"
+ },
+ {
+  "faculty": "Faculty of Physical Sciences",
+  "department": "Pure & Industrial Chemistry",
+  "building": null,
+  "status": "location unknown"
+ },
+ {
+  "faculty": "Faculty of Physical Sciences",
+  "department": "Mathematics",
+  "building": null,
+  "status": "location unknown"
+ },
+ {
+  "faculty": "Faculty of Social Sciences",
+  "department": "Philosophy",
+  "building": "B0970",
+  "status": "faculty building only, exact rooms unknown"
+ },
+ {
+  "faculty": "Faculty of Social Sciences",
+  "department": "Public Administration",
+  "building": "B0908",
+  "status": "building named on map"
+ },
+ {
+  "faculty": "Faculty of Social Sciences",
+  "department": "Psychology",
+  "building": "B0970",
+  "status": "faculty building only, exact rooms unknown"
+ },
+ {
+  "faculty": "Faculty of Social Sciences",
+  "department": "Economics",
+  "building": "B0853",
+  "status": "building named on map"
+ },
+ {
+  "faculty": "Faculty of Social Sciences",
+  "department": "Geography",
+  "building": "B0970",
+  "status": "faculty building only, exact rooms unknown"
+ },
+ {
+  "faculty": "Faculty of Social Sciences",
+  "department": "Sociology & Anthropology",
+  "building": "B0970",
+  "status": "faculty building only, exact rooms unknown"
+ },
+ {
+  "faculty": "Faculty of Social Sciences",
+  "department": "Religious & Cultural Studies",
+  "building": "B0970",
+  "status": "faculty building only, exact rooms unknown"
+ },
+ {
+  "faculty": "Faculty of Social Sciences",
+  "department": "Social Work",
+  "building": "B0970",
+  "status": "faculty building only, exact rooms unknown"
+ },
+ {
+  "faculty": "Faculty of Social Sciences",
+  "department": "Political Science",
+  "building": "B0967",
+  "status": "building named on map"
+ },
+ {
+  "faculty": "Faculty of Veterinary Medicine",
+  "department": "Veterinary Pathology & Microbiology",
+  "building": "B0629",
+  "status": "faculty building only, exact rooms unknown"
+ },
+ {
+  "faculty": "Faculty of Veterinary Medicine",
+  "department": "Veterinary Obstetrics & Reproductive Diseases",
+  "building": "B0629",
+  "status": "faculty building only, exact rooms unknown"
+ },
+ {
+  "faculty": "Faculty of Veterinary Medicine",
+  "department": "Veterinary Physiology & Pharmacology",
+  "building": "B0629",
+  "status": "faculty building only, exact rooms unknown"
+ },
+ {
+  "faculty": "Faculty of Veterinary Medicine",
+  "department": "Veterinary Anatomy",
+  "building": "B0629",
+  "status": "faculty building only, exact rooms unknown"
+ },
+ {
+  "faculty": "Faculty of Veterinary Medicine",
+  "department": "Veterinary Medicine",
+  "building": "B0629",
+  "status": "faculty building only, exact rooms unknown"
+ },
+ {
+  "faculty": "Faculty of Veterinary Medicine",
+  "department": "Veterinary Surgery",
+  "building": "B0629",
+  "status": "faculty building only, exact rooms unknown"
+ },
+ {
+  "faculty": "Faculty of Veterinary Medicine",
+  "department": "Veterinary Parasitology & Entomology",
+  "building": "B0629",
+  "status": "faculty building only, exact rooms unknown"
+ },
+ {
+  "faculty": "Faculty of Veterinary Medicine",
+  "department": "Animal Health & Production",
+  "building": "B0629",
+  "status": "faculty building only, exact rooms unknown"
+ },
+ {
+  "faculty": "Faculty of Veterinary Medicine",
+  "department": "Veterinary Public Health & Preventive Medicine",
+  "building": "B0629",
+  "status": "faculty building only, exact rooms unknown"
+ },
+ {
+  "faculty": "Faculty of Veterinary Medicine",
+  "department": "Veterinary Teaching Hospital",
+  "building": "B0629",
+  "status": "faculty building only, exact rooms unknown"
+ }
+]

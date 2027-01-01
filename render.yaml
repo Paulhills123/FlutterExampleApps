@@ -1,0 +1,12 @@
+# Lets Render (render.com) run the online server of UNN Campus Life for free. See unn_campus_life/server/README.md
+services:
+  - type: web
+    name: unn-campus-life
+    runtime: node
+    plan: free
+    region: frankfurt
+    rootDir: unn_campus_life/server
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /
+    autoDeployTrigger: "off"

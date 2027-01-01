@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/world.gdshader" id="1_rgo2j"]
+[ext_resource type="CompressedTexture2DArray" path="res://art/close.png" id="2_wkyqq"]
+[ext_resource type="CompressedTexture2DArray" path="res://art/walls.png" id="3_axaar"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_rgo2j")
+shader_parameter/walls = ExtResource("3_axaar")
+shader_parameter/close = ExtResource("2_wkyqq")
