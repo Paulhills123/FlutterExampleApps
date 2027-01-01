@@ -9,7 +9,7 @@ var font: Font; var bold: Font
 var stick_at := Vector2.ZERO; var stick_id := -1; var look_id := -1; var held := {} # finger -> button name
 var pads := {} # button name -> [middle, radius, label]
 var clock := 0.; var place_name := ""; var note := ""; var mini: TextureRect; var menu: Control; var start: Control; var bar := 0.; var quality: Label; var sky_now: Label; var big: Control; var tip := 9.; var bench_by := false; var picking := false; var saying := false; var dark := 0.; var said := ""; var said_t := 0.; var house_by = null; var page: Page # picking: the list of moves is open. saying: the list of phrases. page: playing together
-var desk: Desk; var jump_there := true; var keyed := false; var down := {} # keys and gamepad buttons being held
+var desk: Desk; var trial: Trial; var jump_there := true; var keyed := false; var down := {} # keys and gamepad buttons being held
 
 func _ready():
 	font = load("res://fonts/overpass-latin-700-normal.woff2"); font.fallbacks = [load("res://fonts/overpass-latin-ext-700-normal.woff2")];  bold = load("res://fonts/overpass-latin-900-normal.woff2"); set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE
@@ -18,7 +18,8 @@ func _ready():
 	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: th.set_color(c, "Button", CREAM)
 	th.set_color("font_color", "Label", CREAM); theme = th
 	mini = TextureRect.new(); mini.texture = load("res://art/map.jpg"); mini.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; mini.size = Vector2(168, 168); mini.mouse_filter = MOUSE_FILTER_IGNORE; var m := ShaderMaterial.new(); m.shader = load("res://shaders/mini.gdshader"); mini.material = m; mini.show_behind_parent = true; mini.visible = false; add_child(mini)
-	make_start(); make_menu(); page = Page.new(self); add_child(page); desk = Desk.new(self); add_child(desk); get_viewport().size_changed.connect(layout); layout()
+	make_start(); make_menu(); page = Page.new(self); add_child(page); desk = Desk.new(self); add_child(desk); if Trial.on(): trial = Trial.new(self); add_child(trial)
+	get_viewport().size_changed.connect(layout); layout()
 
 func text(s: String, size_px: int, f: Font = null) -> Label:
 	var l := Label.new(); l.text = s; l.add_theme_font_size_override("font_size", size_px); if f: l.add_theme_font_override("font", f)
@@ -34,7 +35,7 @@ func make_start():
 	v.add_child(text("UNN Campus Life", 68, bold)); var t := text("Left thumb moves, right thumb looks around. Push the stick a little to walk, fully to jog. Jump also takes you over hedges and low walls. Tap Moves to sit, wave, phone or dance. Stand beside a parked car, bus, keke or bicycle and tap Drive or Ride." if OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios") else "W A S D to move, Shift to run, Space to jump or climb, C to crouch or roll, E to drive or sit, G for moves, V for the view. Hold the mouse button to look around. F11 for full screen. A gamepad works too.", 23); t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; v.add_child(t)
 	var b := button("Loading the campus...", play); b.name = "go"; b.disabled = true; b.add_theme_font_size_override("font_size", 30); var sb := StyleBoxFlat.new(); sb.bg_color = EARTH; sb.set_corner_radius_all(14); sb.content_margin_top = 16; sb.content_margin_bottom = 12; b.add_theme_stylebox_override("normal", sb); b.add_theme_stylebox_override("hover", sb); b.add_theme_stylebox_override("disabled", sb); b.add_theme_color_override("font_disabled_color", CREAM); v.add_child(b); var o := button("Play together", func(): page.open()); o.name = "online"; o.visible = false; v.add_child(o)
 	var c := text("Map data © OpenStreetMap contributors (ODbL). Some features traced from Esri World Imagery. A student project, not an official University of Nigeria product. Full credits are in the menu.", 16); c.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; c.modulate.a = .85; v.add_child(c)
-func busy() -> bool: return menu.visible or page.visible or desk.visible
+func busy() -> bool: return menu.visible or page.visible or desk.visible or (trial != null and trial.visible)
 func loading(f: float): bar = f; queue_redraw(); start.get_node("v/go").text = "Loading the campus... %d%%" % int(f * 100)
 func ready_to_play(): stage = 1; bar = 1.; queue_redraw(); var b: Button = start.get_node("v/go"); b.disabled = false; b.text = "Start"; start.get_node("v/online").visible = true; start.get_node("shade").color = Color(GREEN, .62); game.apply_reach()
 func say_now(s: String, secs := 2.5): said = s; said_t = secs
@@ -64,6 +65,7 @@ func travel(p: Array):
 	game.go(p[1], p[2], p[3]); close_menu()
 func close_menu(): menu.visible = false; clock = 9.; game.hold = 3.; game.save(); queue_redraw()
 func back():
+	if trial and trial.visible: return
 	if desk.visible: desk.shut(); return
 	if page.visible: page.shut(); return
 	if stage != 2: return
@@ -162,6 +164,7 @@ func hold_all():
 	for k in ["jump", "sink", "gas", "brake"]: set(k, held.values().has(k) or down.has(k))
 
 func _input(e: InputEvent):
+	if trial and trial.visible: return
 	if desk.visible:
 		if e is InputEventKey and e.pressed and not e.echo:
 			if e.keycode in [KEY_ESCAPE, KEY_TAB]: desk.shut(); get_viewport().set_input_as_handled()

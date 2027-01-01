@@ -129,3 +129,10 @@ Finish and test one stage before starting the next: (1) correct buildings from p
 2. Add interiors for a hostel room and a lecture hall.
 3. Online play works (see above). Next: ride along in a friend's car, races, the chosen look for the player's own body.
 4. Lectures, food, money and energy exist (`study.gd`). Football exists (`football.gd`). Next: races and football against friends online, real timetable and prices from Paul.
+
+## Trial copy (1 January 2027)
+
+- Export preset `Trial` makes a second APK with the feature `trial` (same package, version and signature as the full one): `godot --headless --path android --export-release Trial <file>.apk`. Only then does `hud.gd` add `android/trial.gd`, which lets the game open for `DAYS` (2) from the first opening and then shows a lock with a number. A code made from that number opens it for 1, 2, 7 or 30 days or for ever, once, on that phone.
+- `android/trial.key` makes the codes. It is not in Git (this repository is public) and must stay the same, or codes for copies already sent stop working. Paul's private page "Trial unlock codes" holds it too. Never put it in a full version, a commit or a public page.
+- Known limits: clearing the app's data or reinstalling starts the two days again. Turning the clock back does not help.
+- `tests/trial.gd` checks all of this.
