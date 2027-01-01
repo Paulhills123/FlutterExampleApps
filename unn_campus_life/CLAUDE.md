@@ -45,7 +45,7 @@ Goal: an open-world game about student life at the University of Nigeria, Nsukka
 - Run `football` in `android/tests/life.gd` after changing it: it plays six matches and 100 penalties. In GDScript `if a: if b: ...` on one line takes the next `elif` or `else` for itself.
 
 ## Playing together (version 0.9.7)
-- `server/README.md` explains it all. `android/net.gd` is the app's side. `server/online.json` holds the address of the internet server; empty means it is not switched on. Playing on one Wi-Fi or hotspot needs no server.
+- `server/README.md` explains it all. `android/net.gd` is the app's side. `server/online.json` holds the address of the internet server, on since 1 January 2027 on the free plan of Paul's Render account (it sleeps when nobody plays; new server code must be deployed by Paul, as automatic deploys are off). Playing on one Wi-Fi or hotspot needs no server.
 - Words are ready phrases only. Do not add free chat without a way to report and moderate, as students of any age may play.
 - Every online player is drawn by `crowd.gd` (5 bodies, 14 shirts). The player still sees their own old student body, whatever look they chose for others.
 
