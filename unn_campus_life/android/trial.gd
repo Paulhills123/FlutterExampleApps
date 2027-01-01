@@ -1,7 +1,7 @@
 class_name Trial extends Control
 # The lock of the trial copy (export preset "Trial"). It plays for DAYS from the first opening, then asks for a code.
 # A code fits one number shown on one phone, once. The key that makes codes is trial.key, never in Git; Paul's private page holds it too.
-const DAYS := 2.; const FILE := "user://pass.dat"; const TIMES := [1, 2, 7, 30, 0] # days a code can give, 0 for ever
+const DAYS := .5; const FILE := "user://pass.dat"; const TIMES := [1, 2, 7, 30, 0] # days a code can give, 0 for ever
 const ABC := "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 static var test := false
 static func on() -> bool: return test or OS.has_feature("trial")
@@ -29,7 +29,7 @@ func phone() -> String: # this phone's number. It changes after each code
 func rest() -> String:
 	var s := maxf(0., until - seen); var d := int(s / 86400. + .0005); var hours := int(fmod(s, 86400.) / 3600.)
 	if d > 0: return "%d day%s%s" % [d, "" if d == 1 else "s", " %d hours" % hours if hours > 0 and hours < 24 and s > d * 86400. + 3600. else ""]
-	return "%d hour%s" % [hours, "" if hours == 1 else "s"] if hours > 0 else "%d minutes" % maxi(1, ceili(s / 60.))
+	hours = ceili(s / 3600.); return "%d hours" % hours if hours > 1 else "%d minutes" % maxi(1, ceili(s / 60.))
 func look(): # locks or opens, and says how long is left
 	var shut := not ever and seen >= until; left.text = "" if ever else "Trial copy: %s left" % rest(); left.visible = not ever
 	if shut and not visible: number.text = phone(); typed.text = ""; note.text = ""; h.let_go(); h.game.save(); if h.game.net: h.game.net.leave()

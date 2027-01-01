@@ -132,7 +132,7 @@ Finish and test one stage before starting the next: (1) correct buildings from p
 
 ## Trial copy (1 January 2027)
 
-- Export preset `Trial` makes a second APK with the feature `trial` (same package, version and signature as the full one): `godot --headless --path android --export-release Trial <file>.apk`. Only then does `hud.gd` add `android/trial.gd`, which lets the game open for `DAYS` (2) from the first opening and then shows a lock with a number. A code made from that number opens it for 1, 2, 7 or 30 days or for ever, once, on that phone.
+- Export preset `Trial` makes a second APK with the feature `trial` (same package, version and signature as the full one): `godot --headless --path android --export-release Trial <file>.apk`. Only then does `hud.gd` add `android/trial.gd`, which lets the game open for `DAYS` (.5, so 12 hours) from the first opening and then shows a lock with a number. A code made from that number opens it for 1, 2, 7 or 30 days or for ever, once, on that phone.
 - `android/trial.key` makes the codes. It is not in Git (this repository is public) and must stay the same, or codes for copies already sent stop working. Paul's private page "Trial unlock codes" holds it too. Never put it in a full version, a commit or a public page.
-- Known limits: clearing the app's data or reinstalling starts the two days again. Turning the clock back does not help.
+- Known limits: clearing the app's data or reinstalling starts the 12 hours again. Turning the clock back does not help.
 - `tests/trial.gd` checks all of this.
